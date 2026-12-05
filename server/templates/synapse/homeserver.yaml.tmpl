@@ -59,6 +59,10 @@ matrix_rtc:
 # (MSC4512) to it and lets it check room membership (MSC4502).
 app_service_config_files:
   - /config/lk-jwt-service.yaml
+#%if INVITES_ENABLED
+  # The invite service's helper account (Discord-style invite links for spaces)
+  - /config/lattice-invites.yaml
+#%endif
 
 experimental_features:
   msc4108_enabled: true    # sign in with a QR code (needs MAS)

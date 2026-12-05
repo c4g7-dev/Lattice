@@ -25,6 +25,7 @@ import os
 import re
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from dataclasses import dataclass
 from typing import Callable, Dict, List, Optional, Tuple
@@ -50,6 +51,9 @@ class Component:
     # automatic updates): 2 = same major.minor. PostgreSQL's x.y releases are its bug-fix
     # releases within major x, so 1 there.
     patch_parts: int = 2
+    # Docker Hub only: a substring the tag must contain, so that repositories with thousands of
+    # tags (python) list the right ones first
+    hub_filter: str = ""
 
 
 def _same(tag: str) -> str:
@@ -89,6 +93,9 @@ COMPONENTS: List[Component] = [
               _same, r"^v\d+\.\d+\.\d+$", "https://github.com/binwiederhier/ntfy/releases/tag/{tag}"),
     Component("NGINX_IMAGE", "nginx (well-known files)", "docker.io/library/nginx", "dockerhub:library/nginx",
               _same, r"^\d+\.\d+\.\d+-alpine$", "https://nginx.org/en/CHANGES"),
+    Component("PYTHON_IMAGE", "Python (invite service)", "docker.io/library/python", "dockerhub:library/python",
+              _same, r"^\d+\.\d+\.\d+-alpine$", "https://docs.python.org/release/{version}/whatsnew/changelog.html",
+              hub_filter="-alpine"),
     Component("ELEMENT_WEB_IMAGE", "Element Web (optional)", "docker.io/vectorim/element-web",
               "github:element-hq/element-web", _same, r"^v\d+\.\d+\.\d+$",
               "https://github.com/element-hq/element-web/releases/tag/{tag}"),
@@ -156,10 +163,12 @@ def latest_github(repo: str, tag_re: str, current: str, allow_major: bool,
 
 
 def latest_dockerhub(repo: str, tag_re: str, current: str, allow_major: bool,
-                     patch_parts: Optional[int] = None) -> Tuple[str, Optional[str]]:
+                     patch_parts: Optional[int] = None, name_filter: str = "") -> Tuple[str, Optional[str]]:
     """Newest tag on Docker Hub matching tag_re (Docker Hub has no notion of a release)."""
     tags: List[str] = []
     url: Optional[str] = f"https://hub.docker.com/v2/repositories/{repo}/tags?page_size=100&ordering=last_updated"
+    if name_filter:
+        url += "&name=" + urllib.parse.quote(name_filter)
     pages = 0
     while url and pages < 5:
         data = _get_json(url)
@@ -200,7 +209,7 @@ def upstream_latest(c: Component, current_image_tag: str, allow_major: bool,
             current_upstream = "docker/" + current_image_tag
         tag, overall = latest_github(repo, c.tag_re, current_upstream, allow_major, parts)
     else:
-        tag, overall = latest_dockerhub(repo, c.tag_re, current_upstream, allow_major, parts)
+        tag, overall = latest_dockerhub(repo, c.tag_re, current_upstream, allow_major, parts, c.hub_filter)
     return tag, c.to_image_tag(tag), (c.to_image_tag(overall) if overall else None)
 
 

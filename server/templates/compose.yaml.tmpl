@@ -162,6 +162,44 @@ ${TRAEFIK_ALIASES_YAML}
       - ./config/wellknown/default.conf:/etc/nginx/conf.d/default.conf:ro
       - ./config/wellknown/matrix:/srv/matrix:ro
     networks: [lattice]
+#%if INVITES_ENABLED
+
+  invites:
+    # Lattice's invite service (invite links for spaces): one Python file from server/invites/
+    # on the official python image, mounted read-only; no image of its own. Unprivileged, with a
+    # read-only root file system; its SQLite database lives in data/invites.
+    image: ${PYTHON_IMAGE}
+    restart: unless-stopped
+    logging: *logging
+    labels:
+      # Changes when its configuration files change, so that `apply` restarts it
+      io.lattice.config: "${CONFIG_HASH_INVITES}"
+    user: "65534:65534"
+    read_only: true
+    tmpfs: [/tmp]
+    command: ["python", "-u", "/app/lattice_invites.py"]
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      LATTICE_INVITES_SERVER_NAME: "${DOMAIN}"
+      LATTICE_INVITES_HOMESERVER: "http://synapse:8008"
+      LATTICE_INVITES_LINK_BASE: "${INVITES_LINK_BASE}"
+      LATTICE_INVITES_AS_TOKEN_FILE: /run/secrets/invites_as_token
+      LATTICE_INVITES_HS_TOKEN_FILE: /run/secrets/invites_hs_token
+      LATTICE_INVITES_DB: /data/invites.sqlite3
+      LATTICE_INVITES_FEDERATION: "${FEDERATION_ENABLED}"
+      LATTICE_INVITES_INSECURE_TLS: "${INSECURE_TLS}"
+    secrets: [invites_as_token, invites_hs_token]
+    volumes:
+      - ./config/invites/lattice_invites.py:/app/lattice_invites.py:ro
+      - ./data/invites:/data
+    healthcheck:
+      test: ["CMD", "python", "/app/lattice_invites.py", "healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    depends_on: [synapse]
+    networks: [lattice]
+#%endif
 #%if NTFY_ENABLED
 
   ntfy:
@@ -279,3 +317,7 @@ secrets:
     file: ./config/secrets/livekit_secret
   turn_shared_secret:
     file: ./config/secrets/turn_shared_secret
+  invites_as_token:
+    file: ./config/secrets/invites_as_token
+  invites_hs_token:
+    file: ./config/secrets/invites_hs_token

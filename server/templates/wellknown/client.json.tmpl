@@ -5,5 +5,8 @@
     "account": "${MAS_URL}account/"
   },
   "org.matrix.msc4143.rtc_foci": ${RTC_FOCI_JSON},
+#%if INVITES_ENABLED
+  "io.lattice.invites": ${LATTICE_INVITES_JSON},
+#%endif
   "io.lattice.media": ${LATTICE_MEDIA_JSON}
 }

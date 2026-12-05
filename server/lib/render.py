@@ -41,6 +41,7 @@ OUTPUTS: List[Tuple[str, str, int, Optional[str]]] = [
     ("synapse/homeserver.yaml.tmpl", "config/synapse/homeserver.yaml", 0o644, None),
     ("synapse/log.config.tmpl", "config/synapse/log.config", 0o644, None),
     ("synapse/lk-jwt-service.yaml.tmpl", "config/synapse/lk-jwt-service.yaml", 0o644, None),
+    ("synapse/lattice-invites.yaml.tmpl", "config/synapse/lattice-invites.yaml", 0o644, "INVITES_ENABLED"),
     ("mas/config.yaml.tmpl", "config/mas/config.yaml", 0o644, None),
     ("livekit/livekit.yaml.tmpl", "config/livekit/livekit.yaml", 0o644, None),
     ("wellknown/default.conf.tmpl", "config/wellknown/default.conf", 0o644, None),
@@ -52,6 +53,12 @@ OUTPUTS: List[Tuple[str, str, int, Optional[str]]] = [
     ("ketesa/config.json.tmpl", "config/ketesa/config.json", 0o644, "ADMIN_UI_ENABLED"),
     ("draupnir/production.yaml.tmpl", "config/draupnir/production.yaml", 0o644, "DRAUPNIR_ENABLED"),
     ("coturn/turnserver.conf.tmpl", "config/coturn/turnserver.conf", 0o644, "COTURN_ENABLED"),
+]
+
+# Files copied as they are (no ${...} substitution), relative to server/: Lattice's own code
+# that runs on an upstream image, mounted read-only.
+COPIES: List[Tuple[str, str, int, Optional[str]]] = [
+    ("invites/lattice_invites.py", "config/invites/lattice_invites.py", 0o644, "INVITES_ENABLED"),
 ]
 
 # Secret files below config/secrets/, written from secrets.env (the only place a secret is
@@ -70,6 +77,8 @@ SECRET_FILES: List[Tuple[str, str]] = [
     ("mas_admin_client_secret", "MAS_ADMIN_CLIENT_SECRET"),
     ("livekit_secret", "LIVEKIT_API_SECRET"),
     ("turn_shared_secret", "TURN_SHARED_SECRET"),
+    ("invites_as_token", "INVITES_AS_TOKEN"),
+    ("invites_hs_token", "INVITES_HS_TOKEN"),
 ]
 
 # Files created once for the operator's own changes and never overwritten.
@@ -101,6 +110,7 @@ CONFIG_DEPS: Dict[str, List[str]] = {
     "KETESA": ["config/ketesa/"],
     "DRAUPNIR": ["config/draupnir/"],
     "COTURN": ["config/coturn/", "config/secrets/turn_shared_secret"],
+    "INVITES": ["config/invites/", "config/secrets/invites_as_token", "config/secrets/invites_hs_token"],
 }
 
 NAME_RE = re.compile(r"\$\{([A-Z][A-Z0-9_]*)\}")
@@ -157,9 +167,12 @@ def derive(v: Dict[str, str]) -> Dict[str, str]:
     d["LK_JWT_PUBLIC_URL"] = f"{d['MATRIX_URL']}/livekit-jwt-service"
     d["FEDERATION_TARGET"] = f"{d['MATRIX_HOST']}:{port}"
 
+    # On unless switched off (also for servers installed before the switch existed)
+    setdef(d, "INVITES_ENABLED", "yes")
     # Feature switches, normalised to yes/no so that #%if works on all of them
     for key in ("NTFY_ENABLED", "WEB_ENABLED", "ADMIN_UI_ENABLED", "DRAUPNIR_ENABLED", "COTURN_ENABLED",
-                "HTTP3_ENABLED", "SERVE_APEX", "FEDERATION_ENABLED", "NTFY_PRIVATE", "RTC_ADVERTISE_STABLE"):
+                "HTTP3_ENABLED", "SERVE_APEX", "FEDERATION_ENABLED", "NTFY_PRIVATE", "RTC_ADVERTISE_STABLE",
+                "INVITES_ENABLED"):
         d[key] = yn(truthy(d.get(key)))
     d["APEX_IS_MATRIX_HOST"] = yn(d["DOMAIN"] == d["MATRIX_HOST"])
     if d["APEX_IS_MATRIX_HOST"] == "yes":
@@ -230,6 +243,11 @@ def derive(v: Dict[str, str]) -> Dict[str, str]:
     d["UPLINK_MBPS"] = str(uplink)
     d["EGRESS_BUDGET_MBPS"] = str(budget)
     d["LATTICE_MEDIA_JSON"] = json.dumps({"server_egress_budget_mbps": budget})
+
+    # Invite links: the service's page and API on the matrix host, advertised in .well-known
+    d["INVITES_LINK_BASE"] = f"{d['MATRIX_URL']}/invite/"
+    d["INVITES_BASE_URL"] = f"{d['MATRIX_URL']}/_lattice/invites"
+    d["LATTICE_INVITES_JSON"] = json.dumps({"base_url": d["INVITES_BASE_URL"]})
 
     # Uploads
     mb = int(d.get("MAX_UPLOAD_MB") or "512")
@@ -336,7 +354,7 @@ def config_hashes(instance: str, rendered: Dict[str, str]) -> Dict[str, str]:
     files: Dict[str, bytes] = {}
     for top in ("config/traefik", "config/tls", "config/synapse", "config/mas", "config/livekit",
                 "config/wellknown", "config/ntfy", "config/element", "config/ketesa", "config/draupnir",
-                "config/coturn", "config/secrets"):
+                "config/coturn", "config/secrets", "config/invites"):
         for root, _dirs, names in os.walk(os.path.join(instance, top)):
             for n in names:
                 if n.endswith(".tmp"):
@@ -396,6 +414,15 @@ def main(argv: List[str]) -> int:
         rendered[f"config/secrets/{name}"] = content
         if write(os.path.join(args.instance, "config", "secrets", name), content, 0o644, args.dry_run):
             changed.append(f"config/secrets/{name}")
+    server_dir = os.path.dirname(os.path.abspath(args.templates))
+    for source, output, mode, condition in COPIES:
+        if condition and not truthy(values.get(condition)):
+            continue
+        with open(os.path.join(server_dir, source), encoding="utf-8") as f:
+            text = f.read()
+        rendered[output] = text
+        if write(os.path.join(args.instance, output), text, mode, args.dry_run):
+            changed.append(output)
     # compose.yaml last: it carries the hashes of the other files
     for template, output, mode, condition in OUTPUTS[1:] + OUTPUTS[:1]:
         if condition and not truthy(values.get(condition)):
