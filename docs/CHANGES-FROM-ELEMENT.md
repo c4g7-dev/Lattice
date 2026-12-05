@@ -29,7 +29,7 @@ button shown on its own) is the app itself.
 
 | The share button: share at once, or open the settings | The same dialog in a small window |
 | --- | --- |
-| ![The call's controls with the share button in two parts](images/share-button.png) | ![The share dialog in one column in a narrow window](images/share-dialog-small.png) |
+| ![The call's controls: the microphone and the camera, each with a chevron for its devices, the share button in two parts, reactions and hang up](images/share-button.png) | ![The share dialog in one column in a narrow window](images/share-dialog-small.png) |
 
 | Change | Element | Lattice | Since |
 | --- | --- | --- | --- |
@@ -99,7 +99,7 @@ sources in the share dialog above.
 
 | In a voice channel: who speaks, who is muted, who shares (LIVE) | A space's "+" menu |
 | --- | --- |
-| ![The Lounge voice channel joined: its people under it, a LIVE badge, the Voice connected panel, the call](images/voice-channel.png) | ![The room list with text and voice channels and the menu with New text channel and New voice channel](images/channels-menu.png) |
+| ![The Lounge voice channel joined: its people under it, bars beside the one who speaks, a struck-out microphone beside the one who is muted, a LIVE badge beside the one who shares, the Voice connected panel, the call](images/voice-channel.png) | ![The room list with text and voice channels and the menu with New text channel and New voice channel](images/channels-menu.png) |
 
 | Change | Element | Lattice | Since |
 | --- | --- | --- | --- |
