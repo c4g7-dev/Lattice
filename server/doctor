@@ -7,12 +7,13 @@
 
 It checks discovery (.well-known), the client API, Matrix Authentication Service, federation,
 the MatrixRTC transports, the MatrixRTC Authorization Service (lk-jwt-service), the LiveKit
-WebSocket and media ports, TURN and the ntfy push gateway. Every line says PASS, WARN or FAIL;
+WebSocket and media ports, TURN, the ntfy push gateway and Lattice's invite service. Every line says PASS, WARN or FAIL;
 a FAIL comes with how to fix it. Exit status: 0 without failures, 1 with.
 
 With --token (or --deep through lattice-server) it also creates a private room named
 "lattice-doctor", asks lk-jwt-service for a LiveKit token the way Lattice for Android does,
-opens the LiveKit WebSocket with it, and leaves and forgets the room again.
+opens the LiveKit WebSocket with it, asks the invite service about the room with the same
+OpenID token, and leaves and forgets the room again.
 
 Standard library only; nothing is installed or sent anywhere but the server under test.
 """
@@ -329,6 +330,8 @@ class Doctor:
         self.sfu_confirmed = False  # the SFU answered where we looked
         self.federation_base = ""   # https://host:port from .well-known/matrix/server
         self.user_id = ""
+        self.invites_base = ""      # io.lattice.invites base_url from .well-known/matrix/client
+        self.invites_ok = False
 
     # --- discovery
     def wellknown(self) -> None:
@@ -380,6 +383,9 @@ class Doctor:
             auth = data.get("org.matrix.msc2965.authentication") or {}
             if auth.get("issuer"):
                 r.ok("authentication issuer in .well-known", auth["issuer"])
+            invites = data.get("io.lattice.invites")
+            if isinstance(invites, dict) and isinstance(invites.get("base_url"), str):
+                self.invites_base = invites["base_url"].rstrip("/")
         if a.homeserver and a.homeserver.rstrip("/") != self.base_url:
             r.warn("homeserver", f"discovery says {self.base_url}, expected {a.homeserver}")
         u = urllib.parse.urlparse(self.base_url)
@@ -621,6 +627,58 @@ class Doctor:
         else:
             r.warn("ntfy health", describe(resp))
 
+    # --- invite links (Lattice Server's invite service)
+    def invites(self) -> None:
+        r, a = self.r, self.a
+        r.section("Invite links")
+        if not self.invites_base:
+            if a.invites:
+                r.fail(".well-known io.lattice.invites", "missing",
+                       "INVITES_ENABLED=yes in settings.env, then lattice-server apply (the key is in\n"
+                       "config/wellknown/matrix/client; copy it if another web server serves the domain)")
+            else:
+                r.info("invite service", "not advertised (io.lattice.invites): Lattice offers address links for "
+                       "public spaces only")
+            return
+        r.ok(".well-known io.lattice.invites", self.invites_base)
+        resp = self.http.get(f"{self.invites_base}/v1/info")
+        data = resp.json()
+        if resp.status != 200 or not isinstance(data, dict) or data.get("version") != 1:
+            r.fail("/_lattice/invites/v1/info", describe(resp),
+                   "route /_lattice/invites/ on the matrix host to the invite service: lattice-server logs invites")
+            return
+        bot, link_base = str(data.get("bot_user_id", "")), str(data.get("link_base", ""))
+        if bot.endswith(":" + a.domain) and link_base.startswith("https://"):
+            r.ok("/_lattice/invites/v1/info", f"helper account {bot}, links {link_base}…")
+        else:
+            r.fail("/_lattice/invites/v1/info", f"helper account {bot or '?'}, links {link_base or '?'}",
+                   f"the service must run for {a.domain} with an https:// link base")
+        if resp.headers.get("access-control-allow-origin") == "*":
+            r.ok("CORS on the invite API", "Access-Control-Allow-Origin: *")
+        else:
+            r.warn("CORS on the invite API", "header missing", "Lattice for the desktop cannot call the API without it")
+        resp = self.http.get(f"{self.invites_base}/v1/health")
+        health = resp.json()
+        if resp.status == 200 and isinstance(health, dict) and health.get("ok"):
+            ping = health.get("ping_ms")
+            self.invites_ok = True
+            r.ok("helper account (application service)",
+                 "Synapse accepts its token and reaches the service" + (f" ({ping} ms)" if ping is not None else ""))
+        elif isinstance(health, dict) and "homeserver" in health:
+            problems = [str(health[k]) for k in ("homeserver", "appservice") if health.get(k) != "ok"]
+            r.fail("helper account (application service)", "; ".join(problems),
+                   "Synapse must load config/synapse/lattice-invites.yaml (app_service_config_files) with the\n"
+                   "tokens of secrets.env, and reach http://invites:8080: lattice-server apply, then\n"
+                   "lattice-server logs synapse / lattice-server logs invites")
+        else:
+            r.warn("helper account (application service)", f"no health report ({describe(resp)})")
+        if link_base.startswith("https://"):
+            resp = self.http.get(link_base.rstrip("/") + "/AAAAAAAA", headers={"Accept": "text/html"})
+            if resp.status == 410 and resp.headers.get("content-type", "").startswith("text/html"):
+                r.ok("invite page", f"{link_base}… answers (an unknown code: \"invalid or has expired\")")
+            else:
+                r.fail("invite page", describe(resp), "route /invite/ on the matrix host to the invite service")
+
     # --- deep: the call path of Lattice for Android, with a real token
     def deep(self) -> None:
         r, a = self.r, self.a
@@ -673,6 +731,18 @@ class Doctor:
             else:
                 r.fail("LiveKit WebSocket with that token", line or "no answer",
                        "LiveKit refused the token: its API key and secret must match lk-jwt-service's")
+            if self.invites_ok:
+                # The helper account is not in the temporary room: an answer of 409 shows that the
+                # service verified the OpenID token with the homeserver and asked about the room
+                resp = self.http.get(f"{self.invites_base}/v1/spaces/{urllib.parse.quote(room, safe='')}/links",
+                                     headers={"Authorization": "Bearer " + str(openid.get("access_token")),
+                                              "X-Matrix-Server-Name": str(openid.get("matrix_server_name"))})
+                if resp.status == 409 and errcode(resp) == "LATTICE_BOT_NOT_IN_SPACE":
+                    r.ok("invite service with that OpenID token", "verified the token, asked about the room")
+                else:
+                    r.fail("invite service with that OpenID token", describe(resp),
+                           "the service checks tokens at the homeserver's federation openid endpoint:\n"
+                           "lattice-server logs invites")
         finally:
             rid = urllib.parse.quote(room, safe="")
             self.http.post(f"{self.base_url}/_matrix/client/v3/rooms/{rid}/leave", {}, token=a.token)
@@ -700,6 +770,8 @@ def main(argv: List[str]) -> int:
     p.add_argument("--coturn-port", type=int, default=0, help="also check coturn on this UDP port")
     p.add_argument("--public-ip", help="the address LiveKit announces, to compare with DNS")
     p.add_argument("--no-federation", action="store_true", help="the server does not federate")
+    p.add_argument("--invites", action="store_true",
+                   help="the server runs Lattice's invite service (its absence is a failure)")
     p.add_argument("--wellknown-port", type=int, default=443,
                    help="port of the domain's .well-known (always 443 in real use; for test setups)")
     p.add_argument("--insecure", action="store_true", help="accept any TLS certificate (test setups)")
@@ -726,6 +798,7 @@ def main(argv: List[str]) -> int:
     d.rtc()
     d.media_ports()
     d.push()
+    d.invites()
     try:
         d.deep()
     finally:
