@@ -19,6 +19,7 @@ import sys
 import tempfile
 import threading
 import unittest
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -175,6 +176,9 @@ class FakeHomeserver:
             try:
                 with urllib.request.urlopen(req, timeout=5):
                     return 200, {"duration_ms": 3}
+            except urllib.error.HTTPError as e:
+                e.close()
+                return 502, {"errcode": "M_BAD_STATUS", "error": "The application service returned an error"}
             except Exception:
                 return 502, {"errcode": "M_BAD_STATUS", "error": "The application service returned an error"}
         if seg[:1] == ["join"] and method == "POST":
@@ -820,6 +824,21 @@ class PreviewAndPageTests(Base):
         self.assertEqual(data, {"code": link["code"], "space_id": SPACE, "name": "Harbour", "topic": "Boats and tea",
                                 "member_count": 2, "expires_at": START + 3600_000})  # the helper is not counted
         self.assertEqual(resp.getheader("Access-Control-Allow-Origin"), "*")
+
+    def test_preview_follows_member_and_name_events(self):
+        link = self.create(expires=3600)
+        _, data, _ = self.call("GET", f"/v1/links/{link['code']}")
+        self.assertEqual(data["member_count"], 2)
+        # Cached: a change in the space alone doesn't show yet
+        self.space.members[CAROL] = "join"
+        self.space.state[("m.room.name", "")] = {"name": "Harbour two"}
+        _, data, _ = self.call("GET", f"/v1/links/{link['code']}")
+        self.assertEqual((data["name"], data["member_count"]), ("Harbour", 2))
+        # The event of the join reaches the helper and drops the cached preview
+        self.transaction("p1", [{"type": "m.room.member", "state_key": CAROL, "room_id": SPACE, "sender": CAROL,
+                                 "event_id": "$j", "content": {"membership": "join"}}])
+        _, data, _ = self.call("GET", f"/v1/links/{link['code']}")
+        self.assertEqual((data["name"], data["member_count"]), ("Harbour two", 3))
 
     def test_preview_without_name(self):
         room = self.home.add_room("!bare:example.org", ADA, members={ADA: "join", BOT: "join"}, users={ADA: 100})

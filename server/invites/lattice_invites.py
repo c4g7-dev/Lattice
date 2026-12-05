@@ -80,6 +80,8 @@ TXN_RETENTION_MS = 7 * DAY_MS       # application service transaction IDs, for d
 OPENID_CACHE_MS = 10 * MINUTE_MS
 OPENID_REFUSED_CACHE_MS = MINUTE_MS
 PREVIEW_CACHE_MS = 30_000
+# State events that change a preview: they drop the cached previews of their space
+PREVIEW_EVENTS = ("m.room.member", "m.room.name", "m.room.topic", "m.room.canonical_alias")
 WELLKNOWN_CACHE_MS = HOUR_MS
 WELLKNOWN_FAILED_CACHE_MS = 5 * MINUTE_MS
 HEALTH_MAX_AGE_MS = 30_000
@@ -1022,7 +1024,14 @@ class Service:
             finally:
                 self.events.task_done()
 
+    def forget_previews(self, room_id: str) -> None:
+        for code in [c for c, v in list(self.previews.items()) if v[0].get("space_id") == room_id]:
+            self.previews.pop(code, None)
+
     def handle_event(self, event: Mapping[str, Any]) -> None:
+        if event.get("type") in PREVIEW_EVENTS and "state_key" in event and isinstance(event.get("room_id"), str):
+            # Someone joined or left, or the name changed: the next preview reads it again
+            self.forget_previews(event["room_id"])
         if event.get("type") != "m.room.member" or event.get("state_key") != self.cfg.bot_user_id:
             return
         room_id, sender = event.get("room_id"), event.get("sender")
@@ -1070,8 +1079,7 @@ class Service:
         self.hs.call("POST", f"/_matrix/client/v3/rooms/{q(room_id)}/forget", {})
         with self.create_lock:
             self.creates.pop(room_id, None)
-        for code in [c for c, v in list(self.previews.items()) if v[0].get("space_id") == room_id]:
-            self.previews.pop(code, None)
+        self.forget_previews(room_id)
         log.info("%s by %s from %s: forgot the space, revoked %d link(s)",
                  "banned" if membership == "ban" else "removed", sender, room_id, revoked)
 
