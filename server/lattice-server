@@ -547,8 +547,10 @@ prepare_data_dirs() {
     own_data_dir "$DIR/data/synapse" 991 SYNAPSE_IMAGE
     # The invite service runs as nobody (65534) and keeps its database there
     if is_yes "$(setting INVITES_ENABLED yes)"; then
-        mkdir -p "$DIR/data/invites"
-        chmod 700 "$DIR/data/invites"
+        if [[ ! -d "$DIR/data/invites" ]]; then
+            mkdir -p "$DIR/data/invites"
+            chmod 700 "$DIR/data/invites"
+        fi
         own_data_dir "$DIR/data/invites" 65534 PYTHON_IMAGE
     fi
 }
@@ -1360,8 +1362,9 @@ cmd_restore() {
         mv "$DIR/data/postgres" "$DIR/data/postgres.before-restore-$stamp"
         say "the old database files are kept in data/postgres.before-restore-$stamp"
     fi
-    # The invite service's database likewise: a journal of the old one must not meet the restored one
-    if [[ -n "$(find "$DIR/data/invites" -mindepth 1 -maxdepth 1 2>/dev/null | head -n1)" ]]; then
+    # The invite service's database likewise: a journal of the old one must not meet the restored
+    # one. (Its directory belongs to the service's user: whether it is empty cannot be seen here.)
+    if [[ -d "$DIR/data/invites" ]]; then
         mv "$DIR/data/invites" "$DIR/data/invites.before-restore-$stamp"
         say "the old invite links are kept in data/invites.before-restore-$stamp"
     fi
