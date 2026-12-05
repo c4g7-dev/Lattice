@@ -846,7 +846,7 @@ class PreviewAndPageTests(Base):
         self.assertIn(f'href="lattice://invite?url={url}"', page)
         self.assertIn("Open in Lattice", page)
         self.assertIn("Join a space</strong> → paste this link", page)
-        self.assertIn('href="https://github.com/c4g7-dev/InterCom/releases/latest"', page)
+        self.assertIn('href="https://github.com/c4g7-dev/Lattice/releases/latest"', page)
         self.assertIsNone(re.search(r"(src|href)=\"https?://(?!github\.com/c4g7-dev)", page))  # no external assets
 
     def test_page_for_an_invalid_code(self):

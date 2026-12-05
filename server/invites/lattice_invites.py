@@ -95,7 +95,7 @@ SERVER_NAME_RE = re.compile(r"^(\[[0-9A-Fa-f:.]{2,45}\]|[A-Za-z0-9.-]{1,253})(:[
 ROOM_ID_RE = re.compile(r"^![\x21-\x2e\x30-\x7e]{1,254}$")  # printable, no "/" and no spaces
 USER_ID_RE = re.compile(r"^@[\x21-\x39\x3b-\x7e]+:[\x21-\x7e]+$")
 
-DEFAULT_RELEASES_URL = "https://github.com/c4g7-dev/InterCom/releases/latest"
+DEFAULT_RELEASES_URL = "https://github.com/c4g7-dev/Lattice/releases/latest"
 USER_AGENT = "lattice-invites/1"
 
 CORS_HEADERS = {
