@@ -638,13 +638,14 @@ def _level(value: Any, default: int) -> int:
 def user_level(create: Mapping[str, Any], power: Optional[Mapping[str, Any]], user_id: str) -> float:
     content = create.get("content") or {}
     if str(content.get("room_version", "1")) in PRIVILEGED_CREATOR_VERSIONS:
-        creators = {create.get("sender")} | set(content.get("additional_creators") or [])
+        extra = content.get("additional_creators")
+        creators = {create.get("sender")} | ({c for c in extra if isinstance(c, str)} if isinstance(extra, list) else set())
         if user_id in creators:
             return INFINITE
     if power is None:  # no power levels event: the creator has 100, everybody else 0
         return 100 if user_id == (content.get("creator") or create.get("sender")) else 0
-    users = power.get("users") or {}
-    if user_id in users:
+    users = power.get("users")
+    if isinstance(users, dict) and user_id in users:
         return _level(users[user_id], 0)
     return _level(power.get("users_default", 0), 0)
 

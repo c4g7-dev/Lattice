@@ -885,6 +885,10 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(inv.required_level(power, "state_default"), 50)
         v12 = {"sender": ADA, "content": {"room_version": "12", "additional_creators": [BOB]}}
         self.assertEqual(inv.user_level(v12, {"users": {}}, BOB), float("inf"))
+        odd = {"sender": ADA, "content": {"room_version": "12", "additional_creators": [{"x": 1}, BOB]}}
+        self.assertEqual(inv.user_level(odd, {"users": [BOB], "users_default": "x"}, CAROL), 0)
+        self.assertEqual(inv.user_level({"content": {"room_version": "12", "additional_creators": "nope"}},
+                                        {"users": "nope"}, CAROL), 0)
 
 
 if __name__ == "__main__":
