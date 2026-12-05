@@ -182,7 +182,7 @@ Why it looks like this: [DESIGN.md](DESIGN.md).
 
 | Settings → Lattice | The update card over the user panel |
 | --- | --- |
-| ![The Lattice settings tab: version, the four switches, Restart to update, Check now, and what is new in the update](images/settings-updates.png) | ![The update card over the user panel at four widths: Update ready with the release on a line of its own, two lines of what is new, What's new › and Later and Update across the card; a download with its bar; the same narrower; the mark and Update alone](images/update-card.png) |
+| ![The Lattice settings tab: version, the four switches, Restart to update, Check now, and what is new in the update](images/settings-updates.png) | ![The update card over the user panel at four widths: Update ready with Lattice 1.12.36-intercom.20 on a line of its own, two lines of the release's first highlight, What's new › and Later and Update across the card; a download with its bar; the same narrower; the mark and Update alone](images/update-card.png) |
 
 | Change | Element | Lattice | Since |
 | --- | --- | --- | --- |

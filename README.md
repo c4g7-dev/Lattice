@@ -168,7 +168,7 @@ stand-in, as there is no media server behind it. More, with every change:
   *Improved* and *Fixed*, with the full notes one click away
 - A near-black theme in layers and a light one; own profile, installs next to Element
 
-<p><img src="docs/images/update-card.png" width="760" alt="The update card at four widths: ready with Later and Update, downloading with its bar, narrower, and the mark with Update alone"></p>
+<p><img src="docs/images/update-card.png" width="760" alt="The update card at four widths for Lattice 1.12.36-intercom.20: ready with the first highlight, Later and Update; downloading with its bar; narrower; and the mark with Update alone"></p>
 
 </details>
 

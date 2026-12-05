@@ -19,7 +19,7 @@ it comes from, which catches a broken download but is no proof of who made it.
 
 | Settings → Lattice | The update card over the user panel |
 | --- | --- |
-| ![The Lattice settings tab: the four switches, Restart to update, and what is new in the update](images/settings-updates.png) | ![The update card over the user panel at four widths: Update ready, Lattice 1.12.35-intercom.17 under it, two lines of what is new, What's new with an arrow, Later and Update across the card; Downloading update with its bar and 41 % · 78 MB / 186 MB · 12 MB/s; the ready card narrower, the release wrapped onto two lines; the mark and Update alone](images/update-card.png) |
+| ![The Lattice settings tab: the four switches, Restart to update, and what is new in the update](images/settings-updates.png) | ![The update card over the user panel at four widths: Update ready, Lattice 1.12.36-intercom.20 under it, two lines of the release's first highlight (Roles with colours), What's new with an arrow, Later and Update across the card; Downloading update with its bar and 41 % · 78 MB / 186 MB · 12 MB/s; the ready card narrower; the mark and Update alone](images/update-card.png) |
 
 **When it looks.** At every start, before the window opens, and 30 seconds after the start.
 While it runs: every five minutes, and when you come back to the window, the computer wakes up
