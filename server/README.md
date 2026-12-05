@@ -22,6 +22,7 @@ pinned to a released version, and one command moves the pins to the newest relea
 - [Checking a server: the doctor](#checking-a-server-the-doctor)
 - [Staying current](#staying-current)
 - [Backups](#backups)
+- [Invite links](#invite-links)
 - [Your own settings](#your-own-settings)
 - [Two ways to run it: Compose or the playbook](#two-ways-to-run-it-compose-or-the-playbook)
 - [Playbook preset](#playbook-preset)
@@ -41,6 +42,7 @@ pinned to a released version, and one command moves the pins to the newest relea
 | Push | [ntfy](https://ntfy.sh/) | The UnifiedPush distributor and Matrix push gateway of Lattice for Android |
 | Front door | [Traefik](https://traefik.io/) | TLS from Let's Encrypt, routing, TURN over TLS on its own port |
 | Discovery | nginx | `/.well-known/matrix/{server,client,support}` |
+| Invite links | Lattice's invite service: one Python file of [`invites/`](invites), run on the official [Python](https://www.python.org/) image | Discord-style invite links for spaces (`https://matrix.example.org/invite/…`), private spaces included, with a helper account that only invites; on by default ([Invite links](#invite-links)) |
 | Optional | [Element Web](https://github.com/element-hq/element-web) (upstream for now: a Lattice web image follows after the next upstream sync), [Ketesa](https://github.com/etkecc/ketesa) (admin UI), [Draupnir](https://github.com/the-draupnir-project/Draupnir) (moderation), [coturn](https://github.com/coturn/coturn) (legacy one-to-one calls of other apps) | Asked during install, off by default |
 
 Tuned for Lattice out of the box: MatrixRTC transports and `rtc_foci` discovery, delayed events
@@ -113,7 +115,7 @@ such as lk-jwt-service checking a caller over federation, still reach it.
    (Only `server/` is needed: the app's code lives in submodules that are not checked out.)
 
 3. Answer the questions: your domain, the admin's name, whether `example.org` points here,
-   sign-up mode, ntfy, the optional parts, the public IP, the server's upload bandwidth and
+   sign-up mode, ntfy, invite links, the optional parts, the public IP, the server's upload bandwidth and
    the TURN relay ports. Every question has a default.
 4. The installer starts everything and prints the admin's initial password, a registration
    token, the URLs and the result of each step.
@@ -169,7 +171,7 @@ compose.override.yaml   yours, optional (Compose merges it)
 config/                 generated configuration; config/secrets/ rendered from secrets.env
 config/synapse/homeserver.d/   your own Synapse settings (never overwritten)
 config/mas/config.local.yaml   your own MAS settings (never overwritten)
-data/                   databases, media, certificates, ntfy and Draupnir state
+data/                   databases, media, certificates, invite links, ntfy and Draupnir state
 backups/                lattice-server backup and the dumps taken before updates
 ```
 
@@ -205,10 +207,12 @@ It checks `.well-known` (server, client, CORS, `rtc_foci`), the TLS certificate,
 versions, MAS discovery and dynamic client registration, MAS's `/login` compatibility layer,
 federation and signing keys, `/_matrix/client/v1/rtc/transports` (a `livekit` transport with
 `livekit_service_url`), lk-jwt-service (`/healthz`, `/sfu/get`), the LiveKit WebSocket,
-the media TCP port, TURN over UDP and TLS (with a real STUN request), and ntfy's Matrix gateway.
-With a token (`--token`, or `--deep`) it also creates a private room, gets a LiveKit token from
-`/sfu/get` like Lattice for Android, opens the LiveKit WebSocket with it, then leaves and forgets
-the room. Every line is PASS, WARN or FAIL, and a FAIL says how to fix it.
+the media TCP port, TURN over UDP and TLS (with a real STUN request), ntfy's Matrix gateway,
+and the invite service: the `io.lattice.invites` key, `/_lattice/invites/v1/info` and CORS, the
+helper account's registration (Synapse accepts its token and reaches the service) and the
+invite page. With a token (`--token`, or `--deep`) it also creates a private room, gets a
+LiveKit token from `/sfu/get` like Lattice for Android, opens the LiveKit WebSocket with it, has
+the invite service verify the same OpenID token, then leaves and forgets the room. Every line is PASS, WARN or FAIL, and a FAIL says how to fix it.
 
 ## Staying current
 
@@ -216,9 +220,10 @@ Lattice Server stays close to upstream so that new releases and security fixes a
 effort:
 
 - **No forks, no patches.** Synapse, MAS, LiveKit, lk-jwt-service, ntfy, PostgreSQL, Traefik,
-  nginx and the optional parts are the projects' own images, unchanged. Lattice adds only
-  configuration: the [templates](templates), the [playbook preset](ansible/lattice.yml), and
-  nothing else.
+  nginx, Python and the optional parts are the projects' own images, unchanged. Lattice adds
+  configuration (the [templates](templates), the [playbook preset](ansible/lattice.yml)) and one
+  small program, the [invite service](invites/lattice_invites.py), which runs on the official
+  Python image from a read-only mount: there is no image of Lattice's own to build or update.
 - **Pinned, never `:latest`.** [`versions.env`](versions.env) names one released version of
   each image; what runs is exactly what you can look up.
 - **Updating is one command.**
@@ -283,6 +288,7 @@ Where Lattice's settings live, if you want to compare with upstream's documentat
 | Routes, timeouts, TURN over TLS | [templates/traefik/](templates/traefik) |
 | Discovery (`rtc_foci`, MAS issuer) | [templates/wellknown/](templates/wellknown) |
 | Push | [templates/ntfy/server.yml.tmpl](templates/ntfy/server.yml.tmpl) |
+| Invite links | [invites/lattice_invites.py](invites/lattice_invites.py), [templates/synapse/lattice-invites.yaml.tmpl](templates/synapse/lattice-invites.yaml.tmpl), the `invites` service in [templates/compose.yaml.tmpl](templates/compose.yaml.tmpl) |
 
 ## Backups
 
@@ -294,7 +300,8 @@ lattice-server restore FILE.tar     # on this machine or a fresh one (install La
 ```
 
 A backup holds both databases (`pg_dump`), `settings.env`, `secrets.env`, `versions.env`,
-your own settings, media, certificates and the state of ntfy and Draupnir. **It contains every
+your own settings, media, certificates, the invite links (a consistent copy of the invite
+service's SQLite database, taken while it runs) and the state of ntfy and Draupnir. **It contains every
 secret**: keep it as private as the server and copy it off the machine. Without
 `secrets.env` (Synapse's signing key above all) a restored server cannot federate as before.
 
@@ -305,6 +312,69 @@ their owners kept.
 `restore` puts the files back, starts PostgreSQL with fresh databases (UTF-8, C collation, as
 Synapse requires), restores both dumps and empties `e2e_one_time_keys_json`, so that clients
 upload new one-time keys instead of reusing ones that were handed out after the dump.
+
+## Invite links
+
+Lattice's **Invite people** dialog shows a link like `https://matrix.example.org/invite/Ab3dE9xY`;
+whoever opens it lands in the space, private spaces included, whichever homeserver their
+account is on. Lattice Server's invite service makes these links work. It is on by default.
+
+- **The helper account** `@lattice-invites:example.org` is a Synapse application service
+  (registration `config/synapse/lattice-invites.yaml`, its two tokens generated into
+  `secrets.env`). It has no password and cannot sign in, and its namespace is that one user,
+  exclusively. It joins a space when someone who may invite there invites it (Lattice's **Turn
+  on invite links** does that), invites the people who redeem a link, and never sends messages.
+  Kicked or banned, it forgets the space and the space's links stop working (Lattice's **Turn
+  off invite links** kicks it).
+- **The page** at `https://matrix.example.org/invite/<code>` shows the space's name, topic and
+  number of members, **Open in Lattice** (`lattice://invite?url=…`), how to join from inside the
+  app, and a link to the latest release for people without Lattice. It loads nothing from
+  anywhere else.
+- **Discovery**: `.well-known/matrix/client` carries
+  `"io.lattice.invites": {"base_url": "https://matrix.example.org/_lattice/invites"}`. Where the
+  key is missing, Lattice offers address links (`matrix.to`) for public spaces only.
+- **Rules**: a link expires after 30 minutes, 1, 6 or 12 hours, 1 or 7 days, or never, and
+  allows 1, 5, 10, 25, 50 or 100 uses, or any number. People already in the space are not
+  counted; bans and the space's rules win. About 10 redeems a minute per address and per user,
+  and 20 new links an hour per user.
+- **Users of other servers**: the service learns who calls from an OpenID token, which it checks
+  with the caller's homeserver (`.well-known/matrix/server`, otherwise port 8448; this server's
+  own users are checked with Synapse directly inside the Docker network). With federation off,
+  only this server's users can use the links. Other servers must have public addresses.
+- **Storage**: SQLite in `data/invites/`, included in `lattice-server backup`. Links that expired,
+  were revoked or were used up are deleted 30 days later.
+- **The program** is one file, [`invites/lattice_invites.py`](invites/lattice_invites.py), Python's
+  standard library only, run on the official `python` image (`PYTHON_IMAGE` in `versions.env`,
+  updated like every other pin) as an unprivileged user with a read-only root file system.
+  Logs: `lattice-server logs invites`. Its tests: `python3 -m unittest discover -s server/tests`.
+- **Turning it off**: answer no during install, or set `INVITES_ENABLED=no` in `settings.env`
+  and run `lattice-server apply`. The service, its routes, the `.well-known` key and the
+  registration go away and existing links stop working; the helper account stays a member of
+  its spaces until their admins remove it.
+
+### The API in brief
+
+Base URL `https://matrix.example.org/_lattice/invites`, JSON in and out, CORS open. Calls marked
+*token* send an OpenID token from `POST /_matrix/client/v3/user/{userId}/openid/request_token`
+as `Authorization: Bearer <access_token>` and `X-Matrix-Server-Name: <matrix_server_name>`.
+
+| Method and path | Token | Does |
+| --- | --- | --- |
+| `GET /v1/info` | | `{"version": 1, "bot_user_id", "link_base"}` |
+| `POST /v1/spaces/{roomId}/links` | yes | creates a link: `{"expires_in_s": 604800 \| null, "max_uses": 10 \| null}`, 201 with the link object `{"code", "url", "space_id", "created_by", "created_at", "expires_at", "max_uses", "uses"}` (times in ms, null for no limit) |
+| `GET /v1/spaces/{roomId}/links` | yes | `{"links": [...]}`: the space's active links, newest first |
+| `DELETE /v1/links/{code}` | yes | revokes a link: its creator, or anyone with `state_default` power in the space |
+| `GET /v1/links/{code}` | | preview: `{"code", "space_id", "name", "topic", "member_count", "expires_at"}` |
+| `POST /v1/links/{code}/redeem` | yes | the helper account invites the caller: `{"space_id", "via"}` to join with |
+| `GET /v1/health` | | for the doctor: whether Synapse accepts the helper account's token and reaches the service |
+
+Creating and listing need the helper account in the space with the space's `invite` power,
+and the caller joined with the same. Errors are `{"errcode", "error"}`: `M_UNAUTHORIZED` (401),
+`M_FORBIDDEN` (403), `M_NOT_FOUND` (404), `M_LIMIT_EXCEEDED` (429, with `retry_after_ms`),
+`M_BAD_JSON` (400), `LATTICE_BOT_NOT_IN_SPACE` (409), `LATTICE_INVITE_INVALID` (410, with
+`reason`: `expired`, `used_up`, `revoked` or `unknown`), and `M_UNKNOWN` (502) when the
+homeserver cannot be reached. This is version 1 of the contract that Lattice for the desktop
+(1.12.36-intercom.21) and Lattice for Android (26.11.1-intercom.21) are built against.
 
 ## Your own settings
 
@@ -321,7 +391,7 @@ nothing overwrites them:
   restarts exactly the services whose configuration changed (each carries a hash of its files
   in a label), and nothing when nothing changed. A few more
   switches live there: `NTFY_PRIVATE=yes` (ntfy for accounts only; UnifiedPush keeps working),
-  `HTTP3_ENABLED`, `RTC_ADVERTISE_STABLE=yes` (also advertise the stable `m.livekit` transport;
+  `INVITES_ENABLED` ([invite links](#invite-links)), `HTTP3_ENABLED`, `RTC_ADVERTISE_STABLE=yes` (also advertise the stable `m.livekit` transport;
   off because Lattice for Android picks the first transport), `MAX_UPLOAD_MB`, ports,
   `BIND_IP`, `LATTICE_MTU`, `UPLINK_MBPS` and `EGRESS_BUDGET_MBPS` (see below).
 
@@ -418,6 +488,7 @@ Internet ──► Traefik ─┬─ matrix.example.org/_matrix ─────�
                       ├─ /livekit-jwt-service ───────────────► lk-jwt-service ──► LiveKit API
                       ├─ /livekit-server (WebSocket) ────────► LiveKit
                       ├─ /.well-known/matrix ────────────────► nginx
+                      ├─ /invite, /_lattice/invites ─────────► invite service ──► Synapse
                       └─ ntfy.example.org ───────────────────► ntfy
 Media:  clients ──► :7882/udp, :7881/tcp, :3478/udp (TURN), :30000-30199/udp ──► LiveKit
 ```
@@ -432,6 +503,9 @@ Media:  clients ──► :7882/udp, :7881/tcp, :3478/udp (TURN), :30000-30199/u
   tells it through a webhook when someone drops off, so nobody lingers in a voice channel.
 - Synapse delegates authentication to MAS; Traefik sends `/_matrix/client/*/login`, `logout`
   and `refresh` to MAS's compatibility layer, so older clients and bots sign in too.
+- The invite service is an application service of Synapse: Synapse sends it the helper
+  account's invites, kicks and bans (with `hs_token`), and it acts as the helper account on
+  Synapse's internal address (with `as_token`). Neither token leaves the machine.
 - Traefik reads its routes from files, so it needs no access to the Docker socket.
 
 ## Limits and open points
@@ -450,6 +524,8 @@ Media:  clients ──► :7882/udp, :7881/tcp, :3478/udp (TURN), :30000-30199/u
   `/etc/docker/daemon.json`.
 - **Element Web**, not a Lattice web build, is what the optional web client runs. A Lattice
   web image follows after the next upstream sync of the web fork; the switch will be one pin.
+- **Playbook variant, invite links**: the preset does not run the invite service yet; with
+  the playbook, Lattice offers address links for public spaces only.
 - **Playbook variant, account creation**: `lattice-playbook user` hands the password to Ansible
   in a mode-600 file, but upstream's `register-user` task then passes it to `mas-cli` on the
   server's command line. The Compose variant never does.
@@ -468,6 +544,7 @@ licences:
 | Traefik | MIT |
 | PostgreSQL | PostgreSQL License |
 | nginx | BSD-2-Clause |
+| Python | Python Software Foundation License 2.0 |
 | coturn | BSD-3-Clause |
 | Ketesa | Apache-2.0 |
 | Draupnir | AFL-3.0 (with parts under other free licences, see its LICENSES folder) |
