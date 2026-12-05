@@ -24,7 +24,9 @@ jobs:
       - name: shellcheck
         run: shellcheck -x server/lattice-server server/lattice-playbook server/tools/bump-pins
       - name: Python syntax
-        run: python3 -m py_compile server/doctor server/lib/render.py server/lib/versions.py
+        run: python3 -m py_compile server/doctor server/lib/render.py server/lib/versions.py server/invites/lattice_invites.py
+      - name: Invite service tests
+        run: python3 -m unittest discover -s server/tests -v
       - name: Pins are versions that exist upstream
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
