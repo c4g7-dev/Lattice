@@ -682,7 +682,7 @@ print_summary() {
     fi
     say "Account page:      $url/auth/account/"
     [[ -f "$DIR/.state/first-token" ]] && say "Registration token: $(cat "$DIR/.state/first-token")   (10 sign-ups; more: lattice-server token)"
-    is_yes "$(setting NTFY_ENABLED)" && say "Push (ntfy):       https://$(setting NTFY_HOST)$(https_suffix)  (org.lattice.push in .well-known; in the ntfy app: default server)"
+    is_yes "$(setting NTFY_ENABLED)" && say "Push (ntfy):       https://$(setting NTFY_HOST)$(https_suffix)  (io.lattice.push in .well-known; in the ntfy app: default server)"
     is_yes "$(setting WEB_ENABLED)" && say "Web client:        https://$(setting WEB_HOST)$(https_suffix)"
     say "Call budget:       $(python3 "$LIB/render.py" --templates "$TEMPLATES" --instance "$DIR" --print-value EGRESS_BUDGET_MBPS) Mbit/s for screen shares (io.lattice.media in .well-known)"
     is_yes "$(setting ADMIN_UI_ENABLED)" && say "Admin interface:   $url/admin/"

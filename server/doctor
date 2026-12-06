@@ -7,7 +7,7 @@
 
 It checks discovery (.well-known), the client API, Matrix Authentication Service, federation,
 the MatrixRTC transports, the MatrixRTC Authorization Service (lk-jwt-service), the LiveKit
-WebSocket and media ports, TURN, the ntfy push server (its Matrix gateway, the org.lattice.push key
+WebSocket and media ports, TURN, the ntfy push server (its Matrix gateway, the io.lattice.push key
 that Lattice for Android's own push connection reads, subscriptions without an account) and Lattice's
 invite service. Every line says PASS, WARN or FAIL;
 a FAIL comes with how to fix it. Exit status: 0 without failures, 1 with.
@@ -177,7 +177,7 @@ def describe(resp: Response) -> str:
 
 
 def ntfy_url_problem(url: Any) -> str:
-    """Why Lattice for Android would not use url, the ntfy_url of org.lattice.push, as its push
+    """Why Lattice for Android would not use url, the ntfy_url of io.lattice.push, as its push
     server; empty if it would. The app takes an https URL of a host and an optional port only."""
     if not isinstance(url, str) or not url:
         return "no ntfy_url"
@@ -366,7 +366,7 @@ class Doctor:
         self.user_id = ""
         self.invites_base = ""      # io.lattice.invites base_url from .well-known/matrix/client
         self.invites_ok = False
-        self.push_advertised = False  # whether .well-known/matrix/client has org.lattice.push
+        self.push_advertised = False  # whether .well-known/matrix/client has io.lattice.push
         self.push_ntfy_url: Any = None  # its ntfy_url, as it is there
 
     # --- discovery
@@ -422,9 +422,9 @@ class Doctor:
             invites = data.get("io.lattice.invites")
             if isinstance(invites, dict) and isinstance(invites.get("base_url"), str):
                 self.invites_base = invites["base_url"].rstrip("/")
-            if "org.lattice.push" in data:
+            if "io.lattice.push" in data:
                 self.push_advertised = True
-                push = data["org.lattice.push"]
+                push = data["io.lattice.push"]
                 self.push_ntfy_url = push.get("ntfy_url") if isinstance(push, dict) else None
         if a.homeserver and a.homeserver.rstrip("/") != self.base_url:
             r.warn("homeserver", f"discovery says {self.base_url}, expected {a.homeserver}")
@@ -656,22 +656,22 @@ class Doctor:
         if self.push_advertised:
             problem = ntfy_url_problem(self.push_ntfy_url)
             if problem:
-                r.fail(".well-known org.lattice.push", f"{self.push_ntfy_url!r}: {problem}",
-                       f"\"org.lattice.push\": {{\"ntfy_url\": \"https://ntfy.{a.domain}\"}} (https, a host, no path);\n"
+                r.fail(".well-known io.lattice.push", f"{self.push_ntfy_url!r}: {problem}",
+                       f"\"io.lattice.push\": {{\"ntfy_url\": \"https://ntfy.{a.domain}\"}} (https, a host, no path);\n"
                        "until then Lattice for Android's own push connection uses ntfy.sh")
             else:
                 advertised = str(self.push_ntfy_url).rstrip("/")
                 if base and advertised.lower() != base.lower():
-                    r.warn(".well-known org.lattice.push", f"{advertised}, expected {base}",
+                    r.warn(".well-known io.lattice.push", f"{advertised}, expected {base}",
                            "the key must name this server's ntfy: lattice-server apply")
                 else:
-                    r.ok(".well-known org.lattice.push", f"{advertised} (Lattice for Android's own push connection)")
+                    r.ok(".well-known io.lattice.push", f"{advertised} (Lattice for Android's own push connection)")
         elif base:
-            r.warn(".well-known org.lattice.push", "missing",
+            r.warn(".well-known io.lattice.push", "missing",
                    "lattice-server apply (the key is in config/wellknown/matrix/client; copy it if another\n"
                    "web server serves the domain); until then Lattice for Android's own push connection uses ntfy.sh")
         else:
-            r.info("push server", "not advertised (org.lattice.push): Lattice for Android's own push connection uses ntfy.sh")
+            r.info("push server", "not advertised (io.lattice.push): Lattice for Android's own push connection uses ntfy.sh")
         base = base or advertised
         if not base:
             r.info("ntfy", "not checked (no --ntfy); Lattice for Android then needs another distributor such as ntfy.sh")

@@ -62,19 +62,19 @@ def client_wellknown(**settings: str) -> Dict:
 class ClientWellKnown(unittest.TestCase):
     def test_advertises_ntfy_for_the_apps_own_push_connection(self):
         data = client_wellknown()
-        self.assertEqual(data["org.lattice.push"], {"ntfy_url": "https://ntfy.example.org"})
+        self.assertEqual(data["io.lattice.push"], {"ntfy_url": "https://ntfy.example.org"})
 
     def test_the_url_carries_the_https_port(self):
         data = client_wellknown(HTTPS_PORT="8443")
-        self.assertEqual(data["org.lattice.push"], {"ntfy_url": "https://ntfy.example.org:8443"})
+        self.assertEqual(data["io.lattice.push"], {"ntfy_url": "https://ntfy.example.org:8443"})
 
     def test_private_ntfy_is_advertised_too(self):
         data = client_wellknown(NTFY_PRIVATE="yes")
-        self.assertEqual(data["org.lattice.push"]["ntfy_url"], "https://ntfy.example.org")
+        self.assertEqual(data["io.lattice.push"]["ntfy_url"], "https://ntfy.example.org")
 
     def test_nothing_without_ntfy(self):
         data = client_wellknown(NTFY_ENABLED="no")
-        self.assertNotIn("org.lattice.push", data)
+        self.assertNotIn("io.lattice.push", data)
         self.assertIn("io.lattice.media", data)
 
     def test_valid_json_with_every_optional_part_on_or_off(self):
@@ -83,11 +83,11 @@ class ClientWellKnown(unittest.TestCase):
                 data = client_wellknown(NTFY_ENABLED=ntfy, INVITES_ENABLED=invites)
                 self.assertEqual(data["m.homeserver"], {"base_url": "https://matrix.example.org"})
                 self.assertEqual("io.lattice.invites" in data, invites == "yes")
-                self.assertEqual("org.lattice.push" in data, ntfy == "yes")
+                self.assertEqual("io.lattice.push" in data, ntfy == "yes")
 
     def test_the_url_is_one_the_app_takes(self):
         for port in ("443", "8443"):
-            url = client_wellknown(HTTPS_PORT=port)["org.lattice.push"]["ntfy_url"]
+            url = client_wellknown(HTTPS_PORT=port)["io.lattice.push"]["ntfy_url"]
             self.assertEqual(doctor.ntfy_url_problem(url), "")
 
 
@@ -152,15 +152,15 @@ class WholeInstance(unittest.TestCase):
     def test_ntfy_on(self):
         self.run_render(NTFY_PRIVATE="yes")
         data = self.read_json("config/wellknown/matrix/client")
-        self.assertEqual(data["org.lattice.push"], {"ntfy_url": "https://ntfy.example.org"})
+        self.assertEqual(data["io.lattice.push"], {"ntfy_url": "https://ntfy.example.org"})
         with open(os.path.join(self.dir, "config/ntfy/server.yml"), encoding="utf-8") as f:
             self.assertIn('"*:up*:read-write"', f.read())
 
     def test_ntfy_turned_off_takes_the_key_away(self):
         self.run_render()
-        self.assertIn("org.lattice.push", self.read_json("config/wellknown/matrix/client"))
+        self.assertIn("io.lattice.push", self.read_json("config/wellknown/matrix/client"))
         self.run_render(NTFY_ENABLED="no")
-        self.assertNotIn("org.lattice.push", self.read_json("config/wellknown/matrix/client"))
+        self.assertNotIn("io.lattice.push", self.read_json("config/wellknown/matrix/client"))
 
 
 class DoctorNtfyUrl(unittest.TestCase):
@@ -232,10 +232,10 @@ class DoctorPush(unittest.TestCase):
     def test_lattice_server_with_its_ntfy_advertised(self):
         lines, urls = self.run_push(
             "https://ntfy.example.org",
-            self.a_wellknown(**{"org.lattice.push": {"ntfy_url": "https://ntfy.example.org"}}),
+            self.a_wellknown(**{"io.lattice.push": {"ntfy_url": "https://ntfy.example.org"}}),
             self.ntfy_answers("https://ntfy.example.org"),
         )
-        self.assertEqual(lines[".well-known org.lattice.push"], "PASS")
+        self.assertEqual(lines[".well-known io.lattice.push"], "PASS")
         self.assertEqual(lines["ntfy Matrix gateway"], "PASS")
         self.assertEqual(lines["ntfy subscription without an account"], "PASS")
         subscription = [u for u in urls if u.startswith("https://ntfy.example.org/up")][0]
@@ -244,40 +244,40 @@ class DoctorPush(unittest.TestCase):
     def test_private_ntfy_which_refuses_phones(self):
         lines, _urls = self.run_push(
             "https://ntfy.example.org",
-            self.a_wellknown(**{"org.lattice.push": {"ntfy_url": "https://ntfy.example.org"}}),
+            self.a_wellknown(**{"io.lattice.push": {"ntfy_url": "https://ntfy.example.org"}}),
             self.ntfy_answers("https://ntfy.example.org", subscribe_status=403),
         )
         self.assertEqual(lines["ntfy subscription without an account"], "FAIL")
 
     def test_key_missing(self):
         lines, _urls = self.run_push("https://ntfy.example.org", self.a_wellknown(), self.ntfy_answers("https://ntfy.example.org"))
-        self.assertEqual(lines[".well-known org.lattice.push"], "WARN")
+        self.assertEqual(lines[".well-known io.lattice.push"], "WARN")
         self.assertEqual(lines["ntfy Matrix gateway"], "PASS")
 
     def test_key_names_another_server(self):
         lines, _urls = self.run_push(
             "https://ntfy.example.org",
-            self.a_wellknown(**{"org.lattice.push": {"ntfy_url": "https://push.example.net"}}),
+            self.a_wellknown(**{"io.lattice.push": {"ntfy_url": "https://push.example.net"}}),
             self.ntfy_answers("https://ntfy.example.org"),
         )
-        self.assertEqual(lines[".well-known org.lattice.push"], "WARN")
+        self.assertEqual(lines[".well-known io.lattice.push"], "WARN")
 
     def test_key_the_app_ignores(self):
         for value in ({"ntfy_url": "http://ntfy.example.org"}, {"ntfy_url": "https://ntfy.example.org/ntfy"}, {}, "x"):
             lines, _urls = self.run_push(
                 "https://ntfy.example.org",
-                self.a_wellknown(**{"org.lattice.push": value}),
+                self.a_wellknown(**{"io.lattice.push": value}),
                 self.ntfy_answers("https://ntfy.example.org"),
             )
-            self.assertEqual(lines[".well-known org.lattice.push"], "FAIL", value)
+            self.assertEqual(lines[".well-known io.lattice.push"], "FAIL", value)
 
     def test_without_ntfy_option_the_advertised_server_is_checked(self):
         lines, urls = self.run_push(
             None,
-            self.a_wellknown(**{"org.lattice.push": {"ntfy_url": "https://push.example.net/"}}),
+            self.a_wellknown(**{"io.lattice.push": {"ntfy_url": "https://push.example.net/"}}),
             self.ntfy_answers("https://push.example.net"),
         )
-        self.assertEqual(lines[".well-known org.lattice.push"], "PASS")
+        self.assertEqual(lines[".well-known io.lattice.push"], "PASS")
         self.assertEqual(lines["ntfy Matrix gateway"], "PASS")
         self.assertIn("https://push.example.net/_matrix/push/v1/notify", urls)
 
