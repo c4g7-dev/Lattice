@@ -211,8 +211,9 @@ the media TCP port, TURN over UDP and TLS (with a real STUN request), ntfy's Mat
 and the invite service: the `io.lattice.invites` key, `/_lattice/invites/v1/info` and CORS, the
 helper account's registration (Synapse accepts its token and reaches the service) and the
 invite page. With a token (`--token`, or `--deep`) it also creates a private room, gets a
-LiveKit token from `/sfu/get` like Lattice for Android, opens the LiveKit WebSocket with it, has
-the invite service verify the same OpenID token, then leaves and forgets the room. Every line is PASS, WARN or FAIL, and a FAIL says how to fix it.
+LiveKit token from `/sfu/get` like Lattice for Android, opens the LiveKit WebSocket with it,
+asks the invite service about the room with the access token, checks that the service refuses
+the OpenID token for that and verifies it for a redeem, then leaves and forgets the room. Every line is PASS, WARN or FAIL, and a FAIL says how to fix it.
 
 ## Staying current
 
@@ -337,10 +338,15 @@ account is on. Lattice Server's invite service makes these links work. It is on 
   allows 1, 5, 10, 25, 50 or 100 uses, or any number. People already in the space are not
   counted; bans and the space's rules win. About 10 redeems a minute per address and per user,
   and 20 new links an hour per user.
-- **Users of other servers**: the service learns who calls from an OpenID token, which it checks
-  with the caller's homeserver (`.well-known/matrix/server`, otherwise port 8448; this server's
-  own users are checked with Synapse directly inside the Docker network). With federation off,
-  only this server's users can use the links. Other servers must have public addresses.
+- **Who may do what**: creating, listing and revoking links take the caller's Matrix access
+  token, which the service checks with Synapse inside the Docker network (`/account/whoami`), so
+  only this server's users manage links. Redeeming takes an OpenID token instead, which the
+  service checks with the caller's homeserver (`.well-known/matrix/server`, otherwise port 8448;
+  this server's own users with Synapse directly), so people of any server can join; it only ever
+  invites the token's own user. An OpenID token never manages links: the apps give one to the
+  invite service of whichever server a link comes from, which could otherwise replay it here.
+  With federation off, only this server's users can redeem. Other servers must have public
+  addresses.
 - **Storage**: SQLite in `data/invites/`, included in `lattice-server backup`. Links that expired,
   were revoked or were used up are deleted 30 days later.
 - **The program** is one file, [`invites/lattice_invites.py`](invites/lattice_invites.py), Python's
@@ -354,27 +360,36 @@ account is on. Lattice Server's invite service makes these links work. It is on 
 
 ### The API in brief
 
-Base URL `https://matrix.example.org/_lattice/invites`, JSON in and out, CORS open. Calls marked
-*token* send an OpenID token from `POST /_matrix/client/v3/user/{userId}/openid/request_token`
-as `Authorization: Bearer <access_token>` and `X-Matrix-Server-Name: <matrix_server_name>`.
+Base URL `https://matrix.example.org/_lattice/invites`, JSON in and out, CORS open. Two kinds of
+token:
+
+- *access*: the session's Matrix access token, `Authorization: Bearer <access token>`, for an
+  account on this server. The apps send it only to the invite service their own homeserver
+  names in its well-known, on the homeserver's own origin. A good token is remembered for up to
+  5 minutes, a refused one for 1 minute, both by the token's SHA-256 only.
+- *OpenID*: a token from `POST /_matrix/client/v3/user/{userId}/openid/request_token`, sent as
+  `Authorization: Bearer <access_token>` and `X-Matrix-Server-Name: <matrix_server_name>`. The
+  apps ask for one after **Join** is pressed and give it to that link's service only.
 
 | Method and path | Token | Does |
 | --- | --- | --- |
 | `GET /v1/info` | | `{"version": 1, "bot_user_id", "link_base"}` |
-| `POST /v1/spaces/{roomId}/links` | yes | creates a link: `{"expires_in_s": 604800 \| null, "max_uses": 10 \| null}`, 201 with the link object `{"code", "url", "space_id", "created_by", "created_at", "expires_at", "max_uses", "uses"}` (times in ms, null for no limit) |
-| `GET /v1/spaces/{roomId}/links` | yes | `{"links": [...]}`: the space's active links, newest first |
-| `DELETE /v1/links/{code}` | yes | revokes a link: its creator, or anyone with `state_default` power in the space |
+| `POST /v1/spaces/{roomId}/links` | access | creates a link: `{"expires_in_s": 604800 \| null, "max_uses": 10 \| null}`, 201 with the link object `{"code", "url", "space_id", "created_by", "created_at", "expires_at", "max_uses", "uses"}` (times in ms, null for no limit) |
+| `GET /v1/spaces/{roomId}/links` | access | `{"links": [...]}`: the space's active links, newest first |
+| `DELETE /v1/links/{code}` | access | revokes a link: its creator, or anyone with `state_default` power in the space |
 | `GET /v1/links/{code}` | | preview: `{"code", "space_id", "name", "topic", "member_count", "expires_at"}` |
-| `POST /v1/links/{code}/redeem` | yes | the helper account invites the caller: `{"space_id", "via"}` to join with |
+| `POST /v1/links/{code}/redeem` | OpenID | the helper account invites the caller: `{"space_id", "via"}` to join with |
 | `GET /v1/health` | | for the doctor: whether Synapse accepts the helper account's token and reaches the service |
 
 Creating and listing need the helper account in the space with the space's `invite` power,
-and the caller joined with the same. Errors are `{"errcode", "error"}`: `M_UNAUTHORIZED` (401),
-`M_FORBIDDEN` (403), `M_NOT_FOUND` (404), `M_LIMIT_EXCEEDED` (429, with `retry_after_ms`),
-`M_BAD_JSON` (400), `LATTICE_BOT_NOT_IN_SPACE` (409), `LATTICE_INVITE_INVALID` (410, with
-`reason`: `expired`, `used_up`, `revoked` or `unknown`), and `M_UNKNOWN` (502) when the
-homeserver cannot be reached. This is version 1 of the contract that Lattice for the desktop
-(1.12.36-lattice.21) and Lattice for Android (26.11.1-lattice.21) are built against.
+and the caller joined with the same. Errors are `{"errcode", "error"}`: `M_MISSING_TOKEN` and
+`M_UNKNOWN_TOKEN` (401, no or a refused access token: an OpenID token is refused there too),
+`M_UNAUTHORIZED` (401, no or a refused OpenID token), `M_FORBIDDEN` (403), `M_NOT_FOUND`
+(404), `M_LIMIT_EXCEEDED` (429, with `retry_after_ms`), `M_BAD_JSON` (400),
+`LATTICE_BOT_NOT_IN_SPACE` (409), `LATTICE_INVITE_INVALID` (410, with `reason`: `expired`,
+`used_up`, `revoked` or `unknown`), and `M_UNKNOWN` (502) when the homeserver cannot be reached.
+This is version 1 of the contract that Lattice for the desktop (1.12.36-lattice.21) and Lattice
+for Android (26.11.1-lattice.21) are built against.
 
 ## Your own settings
 
