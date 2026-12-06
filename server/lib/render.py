@@ -244,6 +244,10 @@ def derive(v: Dict[str, str]) -> Dict[str, str]:
     d["EGRESS_BUDGET_MBPS"] = str(budget)
     d["LATTICE_MEDIA_JSON"] = json.dumps({"server_egress_budget_mbps": budget})
 
+    # Push: Lattice for Android's own push connection uses this ntfy instead of ntfy.sh. It reads
+    # it from .well-known/matrix/client; empty (and the key left out) when ntfy is off.
+    d["LATTICE_PUSH_JSON"] = json.dumps({"ntfy_url": d["NTFY_URL"]}) if d["NTFY_ENABLED"] == "yes" else ""
+
     # Invite links: the service's page and API on the matrix host, advertised in .well-known
     d["INVITES_LINK_BASE"] = f"{d['MATRIX_URL']}/invite/"
     d["INVITES_BASE_URL"] = f"{d['MATRIX_URL']}/_lattice/invites"

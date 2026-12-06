@@ -1,6 +1,7 @@
-# Lattice Server: ntfy, as the UnifiedPush distributor for Lattice for Android (which has no
-# Firebase). Generated from server/templates/ntfy/server.yml.tmpl.
-# Reference: https://docs.ntfy.sh/config/
+# Lattice Server: ntfy, the push server of Lattice for Android (which has no Firebase): for its
+# own push connection, which finds this server in .well-known/matrix/client ("io.lattice.push"),
+# and as the UnifiedPush distributor for the ntfy app. Generated from
+# server/templates/ntfy/server.yml.tmpl. Reference: https://docs.ntfy.sh/config/
 #
 # In the ntfy app on the phone: Settings -> Default server -> ${NTFY_URL}
 # Synapse pushes to ${NTFY_URL}/_matrix/push/v1/notify (ntfy's built-in Matrix gateway).
@@ -15,13 +16,15 @@ cache-duration: "12h"
 auth-file: /var/lib/ntfy/user.db
 
 #%if NTFY_PRIVATE
-# Private: nobody subscribes without an account; servers may still publish to UnifiedPush
-# topics, which is how push works. Accounts for the phones (entered in the ntfy app):
+# Private: accounts only, except for UnifiedPush topics ("up" and 12 random characters), which
+# anybody may publish to (the homeserver) and subscribe to (the phones, which have no account):
+# the long random name of such a topic is its secret, as with UnifiedPush everywhere. Other
+# topics need an account:
 #   lattice-server compose exec ntfy ntfy user add NAME
-#   lattice-server compose exec ntfy ntfy access NAME 'up*' read-write
+#   lattice-server compose exec ntfy ntfy access NAME 'mytopic' read-write
 auth-default-access: deny-all
 auth-access:
-  - "*:up*:write-only"
+  - "*:up*:read-write"
 enable-login: true
 #%else
 # Open, like ntfy.sh: anybody can use it, rate limited. UnifiedPush topics have long random names.

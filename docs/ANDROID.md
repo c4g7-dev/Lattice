@@ -155,11 +155,22 @@ login. With ntfy or another distributor installed, that one is used as before.
   server never sees the text, the sender, the room's name or your Matrix ID, but it does see the
   topic, the phone's and the homeserver's IP addresses, when pushes arrive, and their event and
   room IDs and unread count.
-- **The push server** is ntfy.sh unless you set another under Settings → Notifications →
-  Advanced → *Push server*, such as the ntfy of [Lattice Server](../server/README.md) at
-  `ntfy.<your domain>` (not a private one, `NTFY_PRIVATE=yes`: the connection has no account).
-  It is checked by asking for its Matrix gateway, and an empty field goes back to ntfy.sh.
+- **The push server** is chosen in this order: the one you set under Settings → Notifications →
+  Advanced → *Push server*; else the one your homeserver offers, as
+  [Lattice Server](../server/README.md#push-iolatticepush-in-well-known) does with its own ntfy
+  (`io.lattice.push` in `.well-known/matrix/client`, read again each time the app starts);
+  else ntfy.sh. *Push server* says which: "From your server: ntfy.example.org", "Chosen by you:
+  …" or "Default: ntfy.sh". A server you set is checked by asking for its Matrix gateway and
+  subscribing once without an account; an empty field goes back to the automatic choice.
   *Push provider* shows "Lattice" for this connection.
+- **When your homeserver's ntfy can't be used** (unreachable, no Matrix gateway, or refusing the
+  subscription, as a private ntfy of an older Lattice Server does), the app uses ntfy.sh. It
+  tries your homeserver's again when it starts, at most once a day, at once when the homeserver
+  names another server, and when you empty *Push server*. A short outage of a server already in
+  use moves nothing: the connection keeps trying, as before.
+- **Several accounts** each use their own homeserver's ntfy; the connection keeps one
+  subscription per server. A server set by hand applies to every account on the phone, each
+  moving to it when it next registers.
 - **Its notification.** While the connection runs, Android requires a notification, "Lattice is
   connected for notifications": silent, at the bottom. A tap on it, or *Hide the connection
   notification*, turns it off; the connection goes on.
