@@ -90,7 +90,7 @@ sources in the share dialog above.
 | Focus a tile | No click action on a tile | **One click** shows a tile large with the others in a strip; another click or Escape goes back. A camera clicked while a screen share is large becomes the large one, and every share that is not large gets a tile at the top of the strip, a click away; in the expanded view, a click on the picture-in-picture brings the strip back | .4, .21 |
 | Fullscreen | Only the spotlight tile | Every tile that shows video: its button or a double click | .1 |
 | Pop-out | — | **Open in a separate window**: any video tile in a window of its own, with volume and fullscreen | .1 |
-| Call above the chat | The call fills the room; the chat is a side panel | **The call above the timeline and composer** of an ordinary room, with a bar to drag (or arrow keys, Home, End). The chevron folds the call away; *Call only* gives it the whole room. Height and choice are remembered | .4 |
+| Call above the chat | The call fills the room; the chat is a side panel | **The call above the timeline and composer** of an ordinary room, with a bar to drag (or arrow keys, Home, End). The chevron folds the call away; *Call only* gives it the whole room. Height and choice are remembered. In a short call the controls fade in over it when pointed at and no tile moves; a wide, short call keeps the people beside the large tile, in a second column where one is not enough | .4, .21 |
 | Room list during a call | Folds away when you join | Stays | .5 |
 
 ## Channels & voice channels

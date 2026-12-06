@@ -30,13 +30,15 @@ up to 1.12.35-intercom.14; the entries below say what the app was called when th
 - New · **Welcome screens for spaces.** New members see the space's description and a few channels to start in, written by its admins in the space's settings.
 - New · **Settings take the whole window.** User, space and room settings fill the window, with their menu down the side.
 - Improved · **Switching rooms.** The room you click is marked at once, and its header and messages appear together, without an empty frame or pictures fading in.
+- Fixed · **Calm call controls.** The tiles no longer jump when the call's controls appear, and a wide, short call keeps the people beside the share instead of at the far edge.
 - Fixed · **Clicking a camera during a screen share.** The camera becomes the large one, and the share moves into the strip, a click away.
 - Fixed · **Screen share settings from another chat.** The arrow beside the share button opens them over the window where you are, without moving the call.
 - Improved · **The version says Lattice.** It reads 1.12.36-lattice.21, and installs up to .20 update to it as usual.
 
 ### Details
 
-Based on Element Web 1.12.36 and Element Call 0.29.0, as 1.12.36-intercom.20.
+Based on Element Web 1.12.36 and Element Call 0.29.0, as 1.12.36-intercom.20; the call is
+Lattice's package of it, 0.29.0-intercom.2.
 
 #### Link previews and videos
 
@@ -301,11 +303,39 @@ built desktop app.
 - **The expanded view.** With the call expanded and only the small picture-in-picture beside the
   share, clicking it makes that camera large and brings the strip back, with the share in it, so
   everyone else can be reached again.
+- **The controls no longer push the tiles around.** In a short call above the chat, the bar and
+  the layout buttons fade in over the call when you point at it and fade out again, and no tile
+  moves: the small tiles beside the large one stay where they are, clear of the bar, so the
+  buttons never cover anyone's name. The small tiles, the picture-in-picture of the expanded view
+  and of a call of two, and the large tile's name, mute icon and buttons always keep out of the
+  bar's way, whether it shows or not; only the large picture goes under the bar, which has a soft
+  shade behind it so it reads over any video. A column of people too long for the call still
+  scrolls, now far enough for the last one to come out from under the bar.
+- **Wide, short calls.** When the call is much wider than it is tall, the large tile and the
+  people beside it sit together in the middle with the usual gap, instead of the large tile in
+  the middle and the others at the far edge; more people than fit in one column get a second
+  column instead of a strip to scroll. The bar's buttons sit under the large tile and the people,
+  with the layout buttons under the column, instead of out at the window's edges.
+- **A call of two.** In a narrow or short window, your own picture in the corner no longer grows
+  and shrinks, or jumps up and down, as the pointer crosses the call, and the bar no longer covers
+  your name on it.
 
-Checked: the new browser tests failed on the code before and showed the bug in a real Chromium;
-with the fix, all 14 pass in headless Chromium (windows 1200×800, 1100×560 and 500×900, and the
-expanded view), with the call view's browser test; the call's unit tests (1,693 in 171 files),
-tsc, oxlint, knip and the format check. Not tried in the built app.
+Checked, the camera: the new browser tests failed on the code before and showed the bug in a
+real Chromium; with the fix, all 14 pass in headless Chromium (windows 1200×800, 1100×560 and
+500×900, and the expanded view), with the call view's browser test; the call's unit tests (1,693
+in 171 files), tsc, oxlint, knip and the format check. The controls and wide calls: in headless
+Chromium, calls of made-up people in five window shapes (1200×800, 1100×560, 2560×420, 500×900,
+760×1100) and seven arrangements each (a share with two, three and four people, a camera made
+large, the grid, the expanded view, a call of two), with the pointer away from the call and on
+it; the tiles were measured before the pointer came, in every frame while the controls came and
+went, and after. Before the change tiles moved by up to 45 px in short and wide calls (your own
+picture in a call of two by 164 px, changing size); now no tile moves by a single pixel in any of
+the 35, and the layout buttons cover no small tile in a wide call. What the controls still
+overlap is a tile cut off by the call's edge in a column too long for it, which scrolls clear.
+New tests of the arrangement (10), the layouts (3), your picture in a call of two (1) and, in
+Chromium, the controls in five calls and the wide arrangement (6); all 1,717 unit tests, the
+other browser tests, the type check, lint, format and the unused-code check pass. Neither was
+tried in the built app.
 
 #### The version and the repository
 
