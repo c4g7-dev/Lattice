@@ -39,7 +39,7 @@ pinned to a released version, and one command moves the pins to the newest relea
 | Calls | [LiveKit](https://github.com/livekit/livekit) SFU | Calls, voice channels, screen share; VP9 and AV1 enabled for sharp shared text |
 | Call access | [MatrixRTC Authorization Service](https://github.com/element-hq/lk-jwt-service) (lk-jwt-service) | Turns a Matrix sign-in into a LiveKit token; advertised as a `livekit` transport with `livekit_service_url`, which Lattice for Android needs |
 | TURN | LiveKit's built-in TURN (UDP and TLS) | Calls through NAT and firewalls that allow only HTTPS |
-| Push | [ntfy](https://ntfy.sh/) | The UnifiedPush distributor and Matrix push gateway of Lattice for Android |
+| Push | [ntfy](https://ntfy.sh/) | The UnifiedPush distributor and Matrix push gateway of Lattice for Android, for the ntfy app or the app's own push connection (*Push server*) |
 | Front door | [Traefik](https://traefik.io/) | TLS from Let's Encrypt, routing, TURN over TLS on its own port |
 | Discovery | nginx | `/.well-known/matrix/{server,client,support}` |
 | Invite links | Lattice's invite service: one Python file of [`invites/`](invites), run on the official [Python](https://www.python.org/) image | Discord-style invite links for spaces (`https://matrix.example.org/invite/…`), private spaces included, with a helper account that only invites; on by default ([Invite links](#invite-links)) |
@@ -374,7 +374,7 @@ and the caller joined with the same. Errors are `{"errcode", "error"}`: `M_UNAUT
 `M_BAD_JSON` (400), `LATTICE_BOT_NOT_IN_SPACE` (409), `LATTICE_INVITE_INVALID` (410, with
 `reason`: `expired`, `used_up`, `revoked` or `unknown`), and `M_UNKNOWN` (502) when the
 homeserver cannot be reached. This is version 1 of the contract that Lattice for the desktop
-(1.12.36-intercom.21) and Lattice for Android (26.11.1-intercom.21) are built against.
+(1.12.36-lattice.21) and Lattice for Android (26.11.1-lattice.21) are built against.
 
 ## Your own settings
 
@@ -390,8 +390,10 @@ nothing overwrites them:
 - **Everything the installer asked**: `settings.env`, then `lattice-server apply`. `apply`
   restarts exactly the services whose configuration changed (each carries a hash of its files
   in a label), and nothing when nothing changed. A few more
-  switches live there: `NTFY_PRIVATE=yes` (ntfy for accounts only; UnifiedPush keeps working),
-  `INVITES_ENABLED` ([invite links](#invite-links)), `HTTP3_ENABLED`, `RTC_ADVERTISE_STABLE=yes` (also advertise the stable `m.livekit` transport;
+  switches live there: `NTFY_PRIVATE=yes` (ntfy for accounts only; UnifiedPush keeps working
+  through the ntfy app signed in, not through Lattice for Android's own push connection, which
+  has no account), `INVITES_ENABLED` ([invite links](#invite-links)), `HTTP3_ENABLED`,
+  `RTC_ADVERTISE_STABLE=yes` (also advertise the stable `m.livekit` transport;
   off because Lattice for Android picks the first transport), `MAX_UPLOAD_MB`, ports,
   `BIND_IP`, `LATTICE_MTU`, `UPLINK_MBPS` and `EGRESS_BUDGET_MBPS` (see below).
 

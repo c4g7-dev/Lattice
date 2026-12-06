@@ -131,6 +131,23 @@ stand-in, as there is no media server behind it. More, with every change:
 </details>
 
 <details>
+<summary><b>Invite links and welcome screens</b></summary>
+
+- Invite links, as on Discord: *Invite people* gives a link to copy that lasts from 30 minutes to
+  forever, for any number of uses or a few, and opens private spaces too where the server runs
+  [Lattice Server](server/README.md#invite-links); the space's settings list its links, to revoke
+  them
+- *Join with an invite link* in the rail's + menu, and invite links in messages and on the invite
+  page open in the app, with the space's name, topic and members before you join
+- A welcome screen for a space's new members: its description and up to five channels to start
+  in, each a click away, written in the space's settings and shown once, on the desktop and
+  Android
+
+<p><img src="docs/images/welcome.png" width="760" alt="The Welcome screen tab of a space's settings, with the description and four channels to get started in, each with an emoji and a title, beside the welcome screen it makes: Welcome to Weather Harbour!, the description, and a row per channel under Get started"></p>
+
+</details>
+
+<details>
 <summary><b>Roles</b></summary>
 
 - Roles with colours, as on Discord: a name, a colour and a rank, made in the space's settings
@@ -156,6 +173,13 @@ stand-in, as there is no media server behind it. More, with every change:
 - Pictures start uploading at once; a failed upload is tried once more
 - Discord's way back: *You're viewing older messages* and **Jump to present** above the composer,
   *12 new messages since 14:32* and **Mark as read** along the top, which stays gone once read
+- Links become cards with the site's name, the page's title, a description and its picture;
+  YouTube, Vimeo and video links play in their card, and go on in a small player in a corner
+  while you scroll away or change chats
+- In encrypted chats, the preview each sender sent with their link, and your messages carry the
+  previews of yours, so no server has to fetch the links
+
+<p><img src="docs/images/link-previews.png" width="420" alt="Three messages with link cards: a news article with a wide picture, a YouTube video with a play button, and a wiki page with a small picture beside its text"></p>
 
 </details>
 
@@ -169,6 +193,9 @@ stand-in, as there is no media server behind it. More, with every change:
 - After an update, **What's new** shows the release's picture and its highlights under *New*,
   *Improved* and *Fixed*, with the full notes one click away
 - A near-black theme in layers and a light one; own profile, installs next to Element
+- Settings over the whole window, with their menu down the side; a call in its floating window
+  stays above them
+- A room you click is marked at once, and its header and messages come in together
 
 <p><img src="docs/images/update-card.png" width="760" alt="The update card at four widths for Lattice 1.12.36-intercom.20: ready with the first highlight, Later and Update; downloading with its bar; narrower; and the mark with Update alone"></p>
 
@@ -190,6 +217,13 @@ stand-in, as there is no media server behind it. More, with every change:
   new text and voice channels in a space
 - The desktop's roles: names in their role's colour, roles shown separately as groups in the
   member list, a member's roles on their profile
+- Link previews, as on the desktop; a card's video plays in a small window you drag to a corner
+- Invite links to copy or share, and a space's welcome screen, as on the desktop
+- Notifications without ntfy or Google: a push connection of its own where no distributor app
+  is installed; a chat read on another device clears its notification
+- The desktop's call controls: Decline on a ringing call, camera and screen share in the call
+  bar, the share presets and one-tap sharing, mute and deafen without a call, a 1080p camera and
+  a Calls section in Settings; a call goes on without a microphone
 - Updates itself and finds a release within minutes; after an update, What's new with the
   release's picture and highlights; no Firebase
 
@@ -204,11 +238,12 @@ stand-in, as there is no media server behind it. More, with every change:
 | <img src="docs/images/brand/icons/volume.svg" width="20" alt=""> | **Volume** | 0–100 % in a menu, forgotten | 0–200 % on the tile, +12 dB through a limiter, remembered |
 | <img src="docs/images/brand/icons/grid.svg" width="20" alt=""> | **Layouts and windows** | Grid and spotlight | Equal grid, click to focus, fullscreen and pop-out per tile, the call above the chat |
 | <img src="docs/images/brand/icons/voice.svg" width="20" alt=""> | **Voice** | Video rooms with a lobby; mute per call; the browser's noise suppression, on or off | Voice channels: one click, no ringing, who is in them; mute and deafen for the whole app, with shortcuts; voice activity or push to talk; RNNoise as *Strong* noise suppression |
-| <img src="docs/images/brand/icons/roles.svg" width="20" alt=""> | **Roles** | Power levels: Admin, Moderator, a number | Roles with a name, colour and rank on top of them: coloured names, groups in the member list, chips on a profile; on the desktop and Android |
+| <img src="docs/images/brand/icons/roles.svg" width="20" alt=""> | **Spaces and roles** | Invites by name, or a public space's address; power levels: Admin, Moderator, a number | Invite links that open private spaces too (with Lattice Server); a welcome screen for new members; roles with a name, colour and rank on top of the power levels: coloured names, groups in the member list, chips on a profile; on the desktop and Android |
+| <img src="docs/images/brand/icons/messages.svg" width="20" alt=""> | **Links** | Previews from the homeserver in unencrypted rooms (Element X: none); videos open in the browser | Cards in the site's colour; YouTube, Vimeo and video links play in the card and go on in a mini player; in encrypted chats the sender's own previews, and yours sent with your links; on the desktop and Android |
 | <img src="docs/images/brand/icons/picture.svg" width="20" alt=""> | **Pictures and files** | A dialog per upload, one tile per picture | Attachments above the composer while you type; galleries with a lightbox; faster uploads |
-| <img src="docs/images/brand/icons/look.svg" width="20" alt=""> | **Look** | Element's themes | Near-black layers, one accent, no shadows, a Discord-like arrangement |
+| <img src="docs/images/brand/icons/look.svg" width="20" alt=""> | **Look** | Element's themes | Near-black layers, one accent, no shadows, a Discord-like arrangement, settings over the whole window |
 | <img src="docs/images/brand/icons/desktop.svg" width="20" alt=""> | **Desktop app** | Squirrel updates on Windows and macOS | Self-updater on Linux and Windows that finds a release within minutes and shows what is new, call diagnostics, VA-API video on Linux |
-| <img src="docs/images/brand/icons/android.svg" width="20" alt=""> | **Android** | Calls in a web view; the native path (off) shares 1280 px / 15 fps without audio | Native calls, 1440p / 30 fps share with phone audio, per-tile volume, deafen, the same look and sounds, galleries, a self-updater that finds a release within minutes |
+| <img src="docs/images/brand/icons/android.svg" width="20" alt=""> | **Android** | Calls in a web view; the native path (off) shares 1280 px / 15 fps without audio | Native calls, 1440p / 30 fps share with phone audio, per-tile volume, deafen, the same look and sounds, galleries, push without Firebase or an extra app, a self-updater that finds a release within minutes |
 
 Every change, with screenshots and the release that brought it:
 [docs/CHANGES-FROM-ELEMENT.md](docs/CHANGES-FROM-ELEMENT.md).
@@ -315,14 +350,15 @@ set of tokens: [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Server requirements
 
-Lattice talks to standard Matrix servers; nothing specific to it is needed. Calls have the
+Lattice talks to standard Matrix servers; nothing specific to it is needed, except for invite
+links to private spaces, which need Lattice Server's invite service. Calls have the
 requirements of Element Call.
 
 **No server yet?** [Lattice Server](server/README.md) sets one up on a single Linux machine with
 one interactive installer: Synapse, Matrix Authentication Service, LiveKit with the MatrixRTC
-Authorization Service, TURN, ntfy for push and TLS, tuned for Lattice and built only from the
-official upstream images (one command updates them). It includes a doctor that checks any
-server from outside: `server/doctor example.org`.
+Authorization Service, TURN, ntfy for push, the service behind invite links and TLS, tuned for
+Lattice and built only from the official upstream images (one command updates them). It
+includes a doctor that checks any server from outside: `server/doctor example.org`.
 
 <details>
 <summary>What calls need</summary>
@@ -374,6 +410,13 @@ Lattice is an independent community fork, published as is.
 - Roles are Lattice's own state events (`io.lattice.roles`, `io.lattice.member_roles`): other
   clients show no colours, groups or chips. Roles grant nothing (permissions stay the power
   levels), and on Android they are shown but not made or given.
+- A space's welcome screen is Lattice's own state event too (`io.lattice.welcome`): other clients
+  show none, and on Android it is shown but not set up. Invite links need Lattice Server's invite
+  service (on another server Lattice offers a public space's address); on Android a space's links
+  cannot be listed or revoked.
+- Lattice for Android's own push connection, used where no distributor app such as ntfy is
+  installed, goes through ntfy.sh unless another push server is set: it sees when pushes arrive
+  and their room and event IDs, never the text, the sender or the room's name.
 - On Samsung Galaxy phones, **Auto Blocker** blocks installing the APK and the app's own
   updates until it is switched off (Settings → Security and privacy → Auto Blocker). See
   [docs/ANDROID.md](docs/ANDROID.md#if-the-apk-does-not-install).

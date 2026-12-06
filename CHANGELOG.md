@@ -1,8 +1,573 @@
 # Changelog
 
-Versions are `<Element Web version>-intercom.<n>`: the upstream release Lattice is based on,
-followed by Lattice's revision. The app was called InterCom up to 1.12.35-intercom.14, and the
-numbers keep that name; the entries below say what the app was called when they were written.
+Versions are `<Element Web version>-lattice.<n>`: the upstream release Lattice is based on,
+followed by Lattice's revision. They read `-intercom.<n>` up to 1.12.36-intercom.20, and each
+release since 1.12.36-lattice.21 also goes out under that label as a bridge for the installs
+from before ([docs/UPDATES.md](docs/UPDATES.md#the-version-label)). The app was called InterCom
+up to 1.12.35-intercom.14; the entries below say what the app was called when they were written.
+
+## 1.12.36-lattice.21
+
+| Link previews as cards | The mini player |
+| --- | --- |
+| ![Three messages with link cards under them: Nora Quayle's link to news.example.org with a card edged in orange, Harbour News, the title "The harbour's new lights go on this weekend", two lines of description and a wide picture of the sun setting over the sea; Tomas Ferrand's youtu.be link with a YouTube card, "Building a weather station from a jam jar", a 16:9 picture with a play button and YouTube in its corner; Ida Brekke's link to wiki.example.org with a card, "Weather station", its description and a small square picture beside it](https://raw.githubusercontent.com/c4g7-dev/Lattice/v1.12.36-lattice.21/docs/images/link-previews.png) | ![Tomas Ferrand's YouTube card saying "Playing in the mini player" where its video was, Nora Quayle's answer under it, and in the corner the mini player: YouTube, "Building a weather station fro…", the buttons Back to the message, Full screen and Close over the playing video](https://raw.githubusercontent.com/c4g7-dev/Lattice/v1.12.36-lattice.21/docs/images/mini-player.png) |
+
+| A space's welcome screen and its settings | Settings over the whole window |
+| --- | --- |
+| ![On the left, the Welcome screen tab of a space's settings: "Show a welcome screen to new members" turned on, the description "A harbour for people who build weather stations. Say hi, then show us yours. New here? Start with the rules." at 108/300, and under "Channels to get started in" 4/5 numbered rows, each with its channel picked from the space (#rules, #hello, #builds, Deck · Voice channel), an emoji field with a button for the emoji picker (a scroll, a waving hand, none, none), its title with a counter (Read the rules, Say hello, Show your station, Hang out on deck) and buttons to move it up or down and remove it; under them Add channel, then Save, Cancel and Preview. On the right, the welcome screen itself: the space's picture of a sun rising over the sea, "Welcome to Weather Harbour!", the description in grey, and under Get started a row per channel with its emoji (a # for #builds and a speaker for Deck), its title in bold, its name under it and a chevron, then Got it](https://raw.githubusercontent.com/c4g7-dev/Lattice/v1.12.36-lattice.21/docs/images/welcome.png) | ![User settings over the whole window: on the left a darker panel with the menu under the headings User settings (Account, Devices, Appearance, Notifications, Preferences, Keyboard, Sidebar, Voice & Video, Security & Privacy, Encryption), App settings (Labs, Help & About) and Lattice; on the right the Account page under its heading, with Ada's picture, display name and username @ada:example.org; at the top right a round close button with ESC under it](https://raw.githubusercontent.com/c4g7-dev/Lattice/v1.12.36-lattice.21/docs/images/settings-full-window.png) |
+
+<sub>The app's own views and settings, drawn in Chromium with made-up people, links and spaces on example.org.</sub>
+
+### Highlights
+
+- New · **Link previews as cards.** A link in a message gets a card with the site's name, the page's title, a short description and its picture.
+- New · **Videos in the chat, and a mini player.** YouTube, Vimeo and video links play in their card and go on in a small window in a corner when you scroll away or change chats.
+- New · **Invite links.** Invite people gives a link to copy, and whoever opens it joins the space, a private one too, on servers with Lattice Server.
+- New · **Welcome screens for spaces.** New members see the space's description and a few channels to start in, written by its admins in the space's settings.
+- New · **Settings take the whole window.** User, space and room settings fill the window, with their menu down the side.
+- Improved · **Switching rooms.** The room you click is marked at once, and its header and messages appear together, without an empty frame or pictures fading in.
+- Fixed · **Clicking a camera during a screen share.** The camera becomes the large one, and the share moves into the strip, a click away.
+- Fixed · **Screen share settings from another chat.** The arrow beside the share button opens them over the window where you are, without moving the call.
+- Improved · **The version says Lattice.** It reads 1.12.36-lattice.21, and installs up to .20 update to it as usual.
+
+### Details
+
+Based on Element Web 1.12.36 and Element Call 0.29.0, as 1.12.36-intercom.20.
+
+#### Link previews and videos
+
+- **Link cards**, in place of Element's previews. A link in a message gets a card under it, at
+  most 430 px wide, with a thin bar on its left in the site's colour (the accent where the site
+  has none): the site's name, the page's title as a link that opens in the browser (two lines at
+  most) and its description (three lines at most). A wide picture spans the card, a small or
+  square one sits beside the text, and a click on it opens it large. A message shows up to three
+  cards, in the order of its links, and a card keeps its size while its picture loads, so the
+  chat does not jump.
+- **Videos play in their card.** A YouTube link (youtube.com, youtu.be, Shorts and live links,
+  with their start time), a Vimeo link, or a link to an .mp4, .webm, .m4v or .mov file gets a
+  16:9 card with ▶ and the site's name, and ▶ starts the video in the card. Nothing is loaded
+  from the video site before that: YouTube plays from youtube-nocookie.com, Vimeo with "do not
+  track".
+- **The mini player.** Scroll a playing video's message out of view, or go to another chat or
+  space, and it goes on in a small window (320 × 180) in a corner, without starting over. Its
+  bar shows the site and the title, with **Back to the message**, **Full screen** and **Close**
+  (and Play and Pause for a video file); drag the bar to move it to another corner. Beside a
+  call's floating window it sits under it, lined up with it, rather than on top of it. **Back to
+  the message** opens the chat with all of the video in view, and the video goes back into its
+  card. One video plays at a time; it stops when you leave its chat for good or sign out. A
+  video sent as a file moves to the mini player the same way once you have started it yourself
+  (one that starts by itself, muted, stays where it is).
+- **Previews in encrypted chats.** Settings → Preferences → *Chat* has three switches in place
+  of *Link previews*: **Link previews** (on) shows the cards in every chat; **In encrypted
+  chats: only previews made by the sender** (on) shows there only the preview that came with the
+  message, and turned off lets your homeserver fetch the others too, which then sees the links;
+  **Send previews with my links** (on) sends each link's preview with your message
+  (`com.beeper.linkpreviews`, MSC4095, encrypted in an encrypted chat), so the others see it
+  without their server fetching the link. Element has the senders' previews in Labs. While
+  *Link previews* is off, the other two cannot be changed. Unencrypted chats get their previews
+  from your homeserver, as before; in an encrypted chat the links you write go to your own
+  homeserver to make the preview you send, and with *Send previews with my links* off they do
+  not.
+
+Checked: the web app's tests of everything this touches, 509 in 27 files (177 new: which links
+play and how, the cards, the mini player and its store, uploaded videos, the settings, the
+composer), with upstream's tests of previews, the composer, the message tiles, the call's
+floating window and the Preferences page changed where Lattice differs; the shared views' (15)
+and the desktop's new test of YouTube's Referer (16 of 16); the typechecks of the web app, the
+shared views and the desktop, lint and formatting. In the real web app, driven in Playwright
+against a made-up homeserver (the video is a made-up clip of colour bars, sent as a video and
+linked from a made-up file host), 81 of 81 checks for an uploaded video, a video link (in a
+window of normal height and in one 560 px high) and a call: the video plays where it was
+started, goes to the mini player when scrolled away and back into its message when scrolled
+back, as the same element and without loading again; it plays on in another chat; Back to the
+message brings all of the video into view; Close stops it and leaving the room closes it;
+nothing is fetched from the file host before ▶ is pressed; with a call, the mini player sits
+under the call's floating window without overlapping it. The player's per-frame loop runs only
+while a video plays and costs about 0.09 ms a frame in a card and 0.02 ms in the mini player;
+scrolling keeps a frame every 16.7 ms, as without it. **Not checked: YouTube in the packaged
+app.** The desktop app gives YouTube's player a Referer naming the app, which it needs (without
+one it shows "Error 153"); that YouTube accepts it is to be tried in the installed app.
+
+#### Spaces: invite links and welcome screens
+
+- **Invite links.** *Invite people* (the space's menu, its home, the room list's +) opens
+  **Invite friends to Harbour** (the space's name): a search field at the top (typing opens
+  Element's invite dialog with what was typed), then *Or send an invite link to a friend* with
+  the link, **Copy**, and how long it lasts (*Your invite link expires in 7 days.*, *… or after
+  10 uses.*, *never expires*). Whoever opens the link joins the space, a private one included,
+  whichever homeserver their account is on.
+  - **One link, not one per opening.** The first time, the dialog makes a link of 7 days
+    without a limit; after that it shows the newest link you made for the space with the same
+    choices, as long as it has at least half of its time left. **Edit invite link** sets *Expire
+    after* (30 minutes, 1, 6 or 12 hours, 1 or 7 days, Never) and *Max number of uses* (No
+    limit, 1, 5, 10, 25, 50, 100) for **Generate a new link**; the choices are kept for the next
+    one.
+  - **What invite links need: Lattice Server**, whose invite service (below) makes and redeems
+    them, named by the homeserver's `.well-known/matrix/client` (`io.lattice.invites`). Where the
+    server has none, a public space gives its address (`https://matrix.to/#/#harbour:example.org`)
+    to copy, a public space without an address offers to create one (or asks an admin to), and a
+    private space says *Invite links for private spaces need Lattice Server. You can still invite
+    people by name.* With invite links, a public space keeps its address one click away.
+  - **Turn on invite links.** Where the server has the service but its helper account is not in
+    the space, an admin gets this button with one sentence on what the helper account does:
+    Lattice gives the account the level to invite where it lacks it, invites it, waits up to 20
+    seconds for it to join, then shows the link. Others see *An admin can turn on invite links
+    for this space.*
+  - **Join with an invite link**, new in the space rail's + menu, takes
+    `https://<host>/invite/<code>` (not the bare code) and shows the space's name, topic and
+    member count; **Join** has the link's server invite you, joins the space and opens it, with
+    its welcome screen if it has one. A `https://matrix.to/#/…` address joins the way Element
+    joins an address. A click on an invite link in a message opens the same dialog instead of the
+    browser, and so does the invite page's **Open in Lattice**: the desktop app registers
+    `lattice://` beside `intercom://` (macOS: the app's URL types; Linux: the .deb's desktop file
+    and xdg-settings; Windows: the registry, when the app starts), and the link brings it to the
+    front with the link filled in, also when it starts it (after signing in).
+  - **Space settings → Invites**, for those who may invite, where the server has invite links:
+    the space's active links (code, who made it, uses as `3 / 10`, when it expires), **Revoke**
+    for your own links or anyone's if you may change the space's settings, and **Turn off invite
+    links**, which removes the helper account after a confirmation and stops every link of the
+    space.
+  - Errors are one line, never a code: *This invite is invalid or has expired.*, *You were
+    banned from this space.*, *Too many tries, wait a minute.*, *Can't reach the server of this
+    invite.*, and a few for the admin's side.
+- **Lattice Server's invite service**
+  ([server/README.md](https://github.com/c4g7-dev/Lattice/blob/v1.12.36-lattice.21/server/README.md#invite-links)),
+  one Python file run on the official `python` image, on by default and asked during install.
+  Its helper account `@lattice-invites` is an application service of Synapse without a
+  password: it joins a space when someone who may invite there invites it, invites whoever
+  redeems a link and never sends messages; kicked or banned, it forgets the space and its links.
+  It also serves the page `https://<server>/invite/<code>` with the space's name, topic and
+  members, **Open in Lattice** and a link to the releases. Users of other servers are checked
+  with an OpenID token of their own homeserver; with federation off, only the server's own users
+  can use the links. The links are kept in SQLite under `data/invites`, in the backups;
+  `update` and `restore` add its secrets and its pin, and the doctor checks its well-known key,
+  its API, its health and the page of an unknown link (with `--deep`, a real OpenID token). The
+  playbook route does not run it yet.
+- **A welcome screen for each space**, like Discord's: the space's picture, **Welcome to
+  Weather Harbour!**, a short description, and under **Get started** up to five channels to
+  start in, each with an emoji (or `#` for a text channel and a speaker for a voice channel), a
+  title in bold and the channel's name under it. A click opens the channel; one you are not in
+  yet is joined first, through the servers the space names for it, with a spinner in the row,
+  and if that fails the reason shows under the row and the dialog stays open. **Got it**, the
+  close button, Escape and a click outside close it. It lives in the space's state,
+  `io.lattice.welcome`, and Lattice for Android (26.11.1-lattice.21) reads the same event.
+  - **When it shows:** once per space and account, the first time you open the space after
+    joining it. What you have seen is kept in your account data, `io.lattice.welcome_seen`, so a
+    space welcomed on the desktop is not welcomed again on the phone, and leaving and joining
+    again does not bring it back. Spaces you were in before this update count as seen the first
+    time Lattice starts, without showing anything; nothing shows before the first sync, nor over
+    a ringing call or another dialog (it waits for the next time you open the space). The
+    space's menu in the rail has **Welcome screen** for everyone, whenever there is one.
+  - **Space settings → Welcome screen**, for those the power levels let send
+    `io.lattice.welcome`: **Show a welcome screen to new members**; a description of up to 300
+    characters, plain text with its line breaks; and up to five channels in order, each picked
+    from the space's channels, with a title of up to 40 characters, an emoji (typed, or from the
+    emoji picker) and buttons to move it up, down or out. **Preview** opens the real welcome
+    screen with what is not saved yet, **Save** writes the whole event, **Cancel** throws the
+    changes away. Turning it off keeps the rest, so it comes back as it was, and fields Lattice
+    does not know are kept.
+  - A channel is shown only while its room is a child of the space; a description is cut at 300
+    characters and a channel without a valid title is left out, so another app's mistakes cannot
+    break it. With no description and no channel, there is no welcome screen.
+
+Checked, welcome screens: 123 new tests (the event and the list of what was seen, broken and
+foreign events included; the views of the screen and its settings; their view models, with
+joining, errors, editing, moving and saving; the dialog; the settings tab; showing it once, with
+the first start, another device, a ringing call and an open dialog; the entry in the space's
+menu), and the web app's tests in the folders this touches, 2,758, all passing but the Voice &
+Video tab of the user settings, which fails the same way on 1.12.36-intercom.20; the typechecks,
+`pnpm i18n`, lint and formatting. The welcome screen and its settings were drawn in Chromium from
+the shared views with made-up data, dark and light, joining and with an error; they were not
+tried in the running app. Invite links, on their branch merged with this release's other work:
+the builds of the shared packages, the typechecks of the web app and the desktop, `pnpm i18n`,
+the shared views' tests (38 of 38: Invite people in every state, Join with its preview, the
+Invites tab, the one-liners and lifetimes) and the desktop's (627; the two files with the
+`lattice://` tests could not load Electron there and were not run again). Not run when these
+notes were written: those two files, the web app's tests of the invite service's calls, the
+view models, link clicks, deep links and the settings tab, and the web build. Nothing of it was
+tried against a real server from the app. The invite service: 65 unit tests against a stand-in
+homeserver, shellcheck, the stack rendered and validated with every option on, with invites off
+and for an older install; and live on a test machine (Synapse 1.166 with Matrix Authentication
+Service, a made-up domain): the helper account registered itself, an end-to-end script of every
+call passed, `doctor --local --deep` 33 of 33, and a backup held the links. Not run live:
+`update`, `rollback` and `restore`.
+
+#### Settings over the whole window
+
+- **User, space and room settings cover the whole window**, the space rail included: on the
+  left a darker panel with the menu against its right edge, on the right the open page, at most
+  740 px wide, which scrolls on its own. They open from the same places as before and can still
+  be opened straight at a page. Other dialogs are still popups, and so are those opened from the
+  settings (confirmations, signing out a device, cropping a picture), which dim the settings as
+  they would the app.
+- **A menu in groups**: User settings' menu is grouped under *User settings* (Account to
+  Encryption), *App settings* (Labs, Ignored users, Help & About) and *Lattice*, whose page is
+  now last. A space's and a room's settings show its avatar and name at the top of the menu.
+  User settings' pages start with their name ("Account", "Lattice") instead of "Settings:
+  Account" above everything.
+- **Closing**: a round ✕ at the top right, with *ESC* under it, which stays put while the page
+  scrolls; Escape and the mouse's back button close the settings too, and whatever opened them
+  gets the keyboard back. There is no outside to click any more.
+- **Narrow windows**: below 900 px the menu's panel is only as wide as the menu, below 640 px
+  the menu shows icons only, with their names when pointed at. Between 640 and 1024 px the menu
+  no longer shows a tooltip repeating the name beside it, which also swallowed the first Escape.
+- **Motion**: the settings come in with a short fade and a slight zoom (150 ms) and leave the
+  same way; with reduced motion, only the fade.
+- **A call keeps running.** A call in its floating window stays in view above the settings, in
+  the same place, and can still be used and moved; while it is there, the ✕ moves up so the
+  window never covers it. A call shown in its room is hidden under the settings and goes on.
+
+Checked: the components' tests of the settings, 76 in 9 files, 23 of them new (the full-window
+layer and its motion, the menu's order and headings, the page's heading, Escape only once the
+motion is over, the mouse's back button over the settings and not elsewhere, the tooltips, the
+floating window kept above); 75 pass, and the one that fails, the Voice & Video tab, failed the
+same way before. The typechecks, the components' build, oxlint, oxfmt, stylelint and the strings
+through `pnpm i18n`. The web app was built and drawn in Chromium against a made-up homeserver,
+with 67 checks passing: User settings on Account and Lattice, dark and light, a space's and a
+room's settings, windows 1600, 800 and 600 px wide with nothing past the edge, focus kept inside
+and given back, opening straight at a page, Escape, the close button and the mouse's back
+button, a dialog opened from the settings above them, the motion with and without reduced
+motion, and a call's floating window kept above the settings and usable. Not checked: the
+desktop app was not built or started, so the macOS title bar over the settings and the mouse's
+back button on Windows were not seen. The high-contrast and legacy themes have none of Lattice's
+styles and still show the settings as a popup.
+
+#### Switching rooms, and the share settings anywhere
+
+- **The room you click is marked at once** in the room list, in the very next frame, before the
+  room itself is drawn, which takes a few frames. The header and the messages then change
+  together, in one go: the app no longer shows the header over an empty space while it checks
+  whether the room is encrypted.
+- **Pictures and link cards come with the messages.** Pictures and the small pictures in replies
+  that you have already seen in this session appear at once when you come back to their room,
+  without a spinner or a fade; in a room you have opened before, link cards appear with the
+  messages. The room list's rows no longer fade their highlight.
+- **The share settings open where you are.** The arrow beside the screen share button in your
+  user panel opens the share settings centred over the whole window, the rest dimmed, wherever
+  the call is: in its own chat, in the small picture in a corner, or hidden. Until now it took
+  you to the call's chat and moved the call. Closing them leaves everything where it was.
+
+Checked, as the median of 12 switches to rooms already in memory, with made-up content and timed
+from the click: the highlight after 15 ms, the first frame (48 ms before); the header and the
+messages together after 141 ms (the header after 48 ms over an empty space and the messages after
+130 ms before); no empty frame (23 before) and no frame with a picture fading in (220 before);
+the last reply picture done after 174 ms at worst (797 before). With the CPU four times slower,
+the highlight after 31 ms (171 before) and the messages after 595 ms (530 before), with no empty
+frame or fading picture: the messages come about 10 ms later (65 ms on the slow CPU) because
+everything is drawn in one go after the highlight. In a CPU profile of a switch, the link cards
+take 1 to 2 ms of about 96 ms of JavaScript, the full-window settings and the welcome screen none.
+The share settings opened from another chat or space left the view and the call's picture in its
+corner where they were, and appeared after 83 ms (150 to 184 before); in a narrow window they fill
+it and close back to the same room. The web tests of the changed parts and the call's tests of
+the overlay and the share dialog (59) pass, and both typechecks are clean. Not tried in the
+built desktop app.
+
+#### Calls
+
+- **A camera clicked during a screen share becomes the large one.** Until now, with a share
+  large, clicking someone's camera (or your own) left the share large. Now the camera takes its
+  place, and while you have clicked a tile to see it large, every screen share that is not the
+  large one has a tile of its own at the top of the strip (beside the call, or under it in a
+  narrow window), which the strip scrolls back up to show. A click on a share's tile makes it
+  large again; a click on the large tile, or Escape, goes back to the automatic layout. The same
+  with two shares at once, and when the share was the tile you had clicked.
+- **The expanded view.** With the call expanded and only the small picture-in-picture beside the
+  share, clicking it makes that camera large and brings the strip back, with the share in it, so
+  everyone else can be reached again.
+
+Checked: the new browser tests failed on the code before and showed the bug in a real Chromium;
+with the fix, all 14 pass in headless Chromium (windows 1200×800, 1100×560 and 500×900, and the
+expanded view), with the call view's browser test; the call's unit tests (1,693 in 171 files),
+tsc, oxlint, knip and the format check. Not tried in the built app.
+
+#### The version and the repository
+
+- **The version reads `lattice`**: `1.12.36-lattice.21`, tagged `v1.12.36-lattice.21`, in the
+  settings, the update card and What's new. The app has been called Lattice since
+  1.12.35-intercom.15, but its versions kept the old label, because every install finds its
+  updates by it and the ones out there read no other; the bridge below lets it change without
+  leaving them behind. The revision goes on from .20.
+- **Installs up to .20 update through a bridge.** They read versions labelled `intercom` alone,
+  so this release is also published as `v1.12.36-intercom.21`: the same two files under the
+  names those versions ask for, with their `SHA256SUMS`. They show *1.12.36-intercom.21* in their
+  update card, install it like any update and start as 1.12.36-lattice.21; What's new then shows
+  this release's notes, not the bridge's (if only the bridge's are known yet, it waits for the
+  next check). The updater reads both labels and puts a release above its bridge, so a bridge is
+  never offered as an update. Every later release has its bridge too, until no install that old
+  is left ([how](https://github.com/c4g7-dev/Lattice/blob/v1.12.36-lattice.21/docs/UPDATES.md#the-version-label)).
+- **The release has `Lattice-…` files only.** The copies under `InterCom-…` were for installs up
+  to .14, which take no file from the renamed repository anyway.
+- **The repository is `c4g7-dev/Lattice`**, renamed from `c4g7-dev/InterCom` after .20. The app
+  asks the new name for releases, the feed and release pages, and still takes files and pages
+  under the old one; GitHub forwards every old address. Installs up to 1.12.35-intercom.14 take
+  files under the old name only and find no update since the rename: install a newer release
+  once by hand.
+- Unchanged on purpose: the profile directory (`~/.config/InterCom`, `%APPDATA%\InterCom`), the
+  program `intercom`, the sign-in, and the version numbers of the releases up to .20 wherever
+  they are shown.
+
+Checked: unit tests of reading, ordering and choosing releases of both labels and their bridges,
+among them what .15 to .20 make of a bridge by their own rules (the desktop's 208 in 9 files,
+the web app's of the bundled picture and What's new, 14); the release scripts' version checks
+and the files they collect, on stand-in builds. Not tested: an update from .20 through a
+published bridge, which this release is the first of.
+
+Not checked for any of the above: the desktop app was not built, packaged or started. YouTube's
+player, a `lattice://` link from a browser, the mouse's back button on Windows and the update
+through the bridge are to be tried in the installed app.
+
+## Android 26.11.1-lattice.21
+
+| Link previews | A space's welcome screen | Decline a ringing call |
+| --- | --- | --- |
+| ![A chat: Sender's message with a link to example.org and under it a card edged in the accent, Example Harbour News, "A walk along the old harbour, from the lighth…", three lines of description and a small picture beside them; then your own message with a youtu.be link and a YouTube card, "Making bread at home: a slow sourdough, step by step", with a close button and a 16:9 black frame with a play button and YouTube in its corner](https://raw.githubusercontent.com/c4g7-dev/Lattice/android-v26.11.1-lattice.21/docs/images/android-link-previews.png) | ![A sheet from the bottom over the dimmed screen: the space's avatar, a green W, "Welcome to Weather Station Builders!", the line "A harbour for people who build weather stations. Say hi, then show us yours." and "New here? Start with the rules." in grey, then GET STARTED with three rows: a scroll emoji with "Read the rules" over #rules, a # with "Say hello" over #hello, and a speaker with "Hang out on a call" over "Lounge · Voice channel", each with a chevron; Got it at the bottom right](https://raw.githubusercontent.com/c4g7-dev/Lattice/android-v26.11.1-lattice.21/docs/images/android-welcome.png) | ![Call tiles in a chat: Ada started a call, with Join; You started a call, In call; Ben is calling, with a round red hang-up button beside Join; Call ended · 6 s](https://raw.githubusercontent.com/c4g7-dev/Lattice/android-v26.11.1-lattice.21/docs/images/android-call-decline.png) |
+
+| Invite friends to a space | Join with an invite link |
+| --- | --- |
+| ![Invite friends to Harbour Club: a search field, Search for people to invite, then Or send an invite link to a friend, the link https://matrix.example.org/invite/Ab3dE9xY, Copy and Share, Your invite link expires in 7 days., and Edit invite link](https://raw.githubusercontent.com/c4g7-dev/Lattice/android-v26.11.1-lattice.21/docs/images/android-invite-link.png) | ![Join with an invite link: the link https://matrix.example.org/invite/… in its field over Paste an invite link, or a matrix.to address., then You've been invited to join, Harbour Club, Boats, tides and the odd sea shanty., 42 members, and Join](https://raw.githubusercontent.com/c4g7-dev/Lattice/android-v26.11.1-lattice.21/docs/images/android-join-invite.png) |
+
+<sub>Drawn from the app's own previews, with made-up people, links and a made-up space of example.org; the link's picture is the previews' sample.</sub>
+
+### Highlights
+
+- New · **Link previews.** Links in messages show a card with the site's name, a title, a description and a picture, as on the desktop.
+- New · **Videos in a mini player.** A YouTube, Vimeo or video-file link has a ▶ on its card that plays it in a small window you can drag to any corner.
+- New · **Notifications without an extra app.** On a phone without ntfy or Google, Lattice keeps its own connection to a push server, so notifications arrive straight after login.
+- New · **Read elsewhere, gone here.** A chat you read on the PC, the web or another phone no longer leaves its notifications on this phone.
+- New · **Invite links.** Invite people in a space's menu gives a link to copy or share, and whoever opens it joins the space, on servers with Lattice Server.
+- New · **Welcome screens for spaces.** A space's welcome, set up on the desktop, greets you the first time you open it, with its channels a tap away.
+- New · **The desktop's call controls.** Decline a ringing call, camera and screen share on the call bar, the share presets, a 1080p camera and a Calls section in Settings.
+- Improved · **Calls without a microphone.** A refused or missing microphone no longer ends the call: you join to listen, and the button says why.
+- Improved · **The version says Lattice.** It reads 26.11.1-lattice.21, and installs up to .20 update to it as usual.
+
+### Details
+
+`android-v26.11.1-lattice.21`, based on Element X Android 26.11.1. Call library 0.1.2-intercom.11, RTC core
+0.5.0-intercom.5 (26.11.1-intercom.20 had the call library 0.1.2-intercom.10).
+
+#### Link previews and videos
+
+- **The cards**, as on the desktop, under a message's bubble before its reactions: at most three, one per link
+  (links in code, in a reply's quote and Matrix permalinks have none). A rounded card at most 400 dp wide with a bar
+  on the left in the site's colour (otherwise the accent), the site's name (otherwise the address's host), the title
+  on two lines at most and the description on three. A wide picture spans the card under the text, any other is a
+  72 dp thumbnail on the right, and the card's height is known before the picture loads, so the timeline does not
+  jump. A tap on the card opens the link; your own messages' cards have a ✕ that hides them, for you only, until the
+  app is closed.
+- **Where a preview comes from.** In a chat that is not encrypted, your own server makes it. In an encrypted chat
+  only the preview sent with the message is shown, unless you turn off *In encrypted chats: only previews made by
+  the sender*: then your server makes the others too, and so sees the links. A picture is only ever loaded from your
+  server, never from the site.
+- **Your links carry their previews.** With *Send previews with my links* on, a message with links waits up to
+  three seconds for their previews, made by your server, and goes out with them (`com.beeper.linkpreviews`, MSC4095,
+  as the desktop sends them) through the normal send queue, so it still shows at once as sending and is retried. In
+  an encrypted chat the picture is encrypted with a key of its own before it is uploaded again; if that fails, the
+  preview goes without a picture. Messages still go out in the order you sent them.
+- **Videos.** YouTube (youtube.com, www., m., youtu.be, youtube-nocookie.com: watch, shorts, live and embed links,
+  with their start time), Vimeo (unlisted ones included) and links to .mp4, .webm, .m4v and .mov files get a ▶ on
+  their card, by the desktop's rules. Nothing is loaded from the video site until you press it: YouTube plays from
+  youtube-nocookie.com, Vimeo without tracking, files in the app's own player. Other sites (Twitch, TikTok,
+  Instagram, X) have a normal card.
+- **The mini player**: a window 60 % of the screen's width with the video in 16:9 and a bar under it, with play and
+  pause (YouTube and Vimeo show their own controls), **Back to the message**, **Full screen** and **Close**. Dragged,
+  it snaps to the nearest corner, clear of the top bar, the message field and the keyboard. It stays while you move
+  between chats and the settings, until you close it; one video plays at a time, and leaving its chat or logging out
+  closes it. A video sent in a chat has a new button in its full-screen view that moves it into the mini player.
+- **Settings → Chat**, a new screen: *Link previews* (on), *In encrypted chats: only previews made by the sender*
+  (on; off says that your server then sees the links) and *Send previews with my links* (on).
+
+#### Notifications
+
+- **A built-in push connection.** A phone with no UnifiedPush distributor (such as ntfy) and no Google got no push
+  at all: the homeserver had nowhere to send it. Now Lattice uses its own connection there, automatically, at login
+  or the next time the app opens, also for accounts that were set up for UnifiedPush but never had a distributor
+  (the troubleshooter said "No push distributors found") or whose distributor was uninstalled. With ntfy or another
+  distributor nothing changes. Settings → Notifications → Advanced → *Push provider* lists it as "Lattice".
+  - **How it works.** Each account gets a random topic on the push server (ntfy.sh unless you pick another). Your
+    homeserver posts to that server's Matrix gateway and the app holds one long connection that receives the posts.
+    A push carries no message text, sender or room name, only which event to fetch, which the app then fetches
+    from your homeserver, as with ntfy. ntfy.sh sees the topic, the phone's and the homeserver's IP addresses, when
+    pushes arrive, and each one's event ID, room ID and unread count, but no text, sender, room name or Matrix ID;
+    your own server keeps even that in-house.
+  - **The connection's notification.** While it runs, Android requires a notification: "Lattice is connected for
+    notifications", silent, at the bottom. A tap on it, or *Hide the connection notification*, turns its channel
+    off; the connection keeps running.
+  - **Staying connected.** It reconnects after 5 seconds, then waits longer after each failure, up to 2 minutes;
+    at once when the phone changes networks; and after a restart or an app update. Pushes sent while the phone was
+    offline arrive when it reconnects, if they are less than 12 hours old. Phones that stop apps in the background
+    (Xiaomi, Huawei, Samsung and others) can cut it: *Allow running in the background* and the troubleshooter ask
+    Android to exempt Lattice from battery optimisation (offered, not required; on Xiaomi also turn on Autostart).
+  - **Your own push server.** *Push server* takes any ntfy server that lets anyone subscribe, such as the one of
+    Lattice Server unless it is private (`NTFY_PRIVATE=yes`), checked by asking it for its Matrix gateway; empty goes
+    back to ntfy.sh.
+  - **The troubleshooter** offers *Use the built-in connection* for "No push distributors found", and with the
+    built-in connection checks the connection to the push server (and can reconnect) and running in the background.
+- **Read elsewhere, gone here.** A chat you read on another device no longer leaves its notification on the phone.
+  Reading a chat makes your homeserver send the phone a small push with your new unread count, which the app used
+  to drop. When the count is 0, every message notification goes, thread ones included; missed calls stay, and so
+  does a notification posted less than 3 seconds before, which may be for a message that came after you read. When
+  other chats are still unread, the app syncs for up to 10 seconds, as after a message push, and dismisses the
+  notification of each chat it knows to be read: it has the newest message the notification shows, and the chat has
+  nothing unread and is not marked unread. While the app syncs (open, or the short sync after a push), a chat read
+  elsewhere clears as soon as its read receipt arrives. When in doubt the notification stays: a chat counts as read
+  up to the notified message only if its last message has that sender and exact time, or is at least 2 seconds
+  newer; thread notifications go only when nothing at all is unread. Always on, as on the desktop.
+
+#### Spaces
+
+- **Invite links**, as on the desktop, through Lattice Server's invite service (see the desktop's notes of
+  1.12.36-lattice.21). *Invite people* in a space's menu, and the invite button of a space's member list, open
+  **Invite friends to Harbour** (the space's name): a search field (a tap opens Element's invite screen), then
+  *Or send an invite link to a friend* with the link, **Copy** (*Copied* for two seconds), **Share**, and how long
+  it lasts. The first time it makes a link of 7 days without a limit, and after that shows the newest link you made
+  with the same choices while it has at least half its time left; **Edit invite link** offers the desktop's choices
+  and remembers them. It is there for who may invite, and for anyone in a public space; a room's invite buttons
+  still open Element's invite screen.
+  - **Where the server has no invite links**, a public space gives its address to copy or share, one without an
+    address offers to create one (from the space's name, editable) or asks an admin to, and a private space says
+    that invite links for private spaces need Lattice Server. **Turn on invite links** brings in the server's
+    helper account as on the desktop.
+  - **Join with an invite link**, in a new menu (⋮) on the Chats and Spaces tabs, takes the whole link (the bare
+    code is refused) and shows the space's name, topic and member count; **Join** has the link's server invite you,
+    joins through the servers it names and opens the space, so its welcome screen shows if it has one. A tap on an
+    invite link in a message, a thread or the pinned messages opens it too, as does `lattice://invite?url=…`, the
+    invite page's **Open in Lattice**. Discord's invite links still open the browser.
+  - Errors in one line, in English and German, never a code. The service is the one the homeserver's well-known
+    names (`io.lattice.invites`, https only); it signs you in with an OpenID token of your homeserver, asked again
+    once when refused. Its requests go out with Android's own HTTP client, without the app's request logging, so no
+    token reaches the logs.
+- **A space's welcome screen**, as on the desktop and shown only: it is set up in the space's settings on the
+  desktop. A space's `io.lattice.welcome` is read exactly as the desktop reads it (nothing unless `enabled` is
+  `true`, the description cut at 300 characters with its line breaks and never as Markdown, the first five valid
+  channels, a channel shown only while the space links to it). It opens as a sheet from the bottom once per space
+  and account, the first time you open the space's screen after joining it; not while a call rings or a dialog, a
+  sheet or the space's menu is open (then the next time). **Welcome screen** in the space's menu opens it again,
+  for everyone. What has welcomed you is kept in your account data (`io.lattice.welcome_seen`), shared with the
+  desktop, so a space that welcomed you there does not on the phone; leaving and joining again does not bring it
+  back, and every space you are in when this version first starts counts as welcomed, once the first sync is done.
+  A tap on a channel opens it and closes the sheet; a channel you are not in is joined first, through the space's
+  link, with a spinner in its row, and a failed join says so under the row. With the voice channels of Labs on, a
+  voice channel's row joins its call. **Got it**, Back, a swipe down or a tap above the sheet close it; TalkBack
+  reads the title as a heading and the rows as buttons. The sync cannot be asked for this event, so it is read from
+  your homeserver with the session's token, as the roles are, each time the space's screen opens.
+
+#### Calls
+
+- **Decline a ringing call**, as on the desktop: a call ringing for you in a chat has a round red hang-up button
+  beside Join (read as *Decline*), so the caller's name keeps its room. Only a call that rings for you and that you
+  are not in has it: not your own, and not one answered on another device, picked up by somebody else or no longer
+  ringing. Declining stops the ringing on your other devices and, in a direct chat, tells the caller; you can still
+  join while the call runs.
+- **The call bar** at the top of the app during a call has the camera and the screen share beside mute and deafen.
+  The camera works as on the call screen, with its four looks (on, off, not allowed, no camera), and asks for the
+  permission where it is missing; the share button stops a share at once, or starts one.
+- **Mute and deafen without a call**, as in the desktop's user panel: two switches in Settings under your status.
+  During a call they change it at once; outside one they set how the next call starts. Deafening mutes you too, and
+  undeafening puts the microphone back as it was.
+- **Settings → Calls**: the call's layout (Auto or Grid; a running call changes at once), how long you stay alone in
+  a private call (3, 5 or 10 min, or Never) and the camera's quality, 720p or 1080p, from the next call. The same
+  choices are in the call's own Preferences.
+- **The camera at 1080p**, up to 6 Mbit/s as on the desktop, where the camera can reach it; your server's budget
+  still applies. 720p stays the default: at 1080p the phone handles more than twice the pixels for the whole call,
+  so it gets warm and uses more battery.
+- **The share sheet's presets**, the desktop's: *Text / sharp* (up to 1440p at 30 fps), *Motion / smooth* (1080p at
+  60 fps, with more bitrate) and *Low bandwidth* (720p at 15 fps); the resolution and frame rate can still be chosen
+  by hand. When the server allows less than the choice would send, the sheet says so: *Limited by the server to
+  2.5 Mbps*.
+- **Share in one tap.** After the first share started from the sheet, the share button, the More menu's row and the
+  call bar's button go straight to Android's screen recording prompt with the same choices (Android still asks every
+  time). A long press on the share button, or the settings button beside the More menu's row, opens the sheet.
+- **Calls without a microphone.** A refused microphone no longer ends the call: it connects and you listen. The
+  microphone's button shows it is blocked; a tap asks again, or says how to allow it in the app's settings once
+  Android stops asking, and allowing it during the call turns the microphone on with the mute you had chosen. On a
+  device without a microphone the button says so and does nothing. On Android 14 and newer the call keeps running in
+  the background without the microphone's permission.
+- **Leaving when the phone drops out.** On joining, the app asks the server to take it out of the call when it stops
+  hearing from it, and keeps postponing that while the call runs, as Element Call does on the desktop: a phone that
+  loses its connection, or an app that is closed, no longer stays listed in the call. This needs a server with
+  delayed events (MSC4140), which are sent over the homeserver's API with the session's token; other servers work as
+  before.
+
+#### Chats
+
+- **Every picture waits in the tray.** Pictures from the keyboard (GIFs, stickers, a screenshot suggestion), pasted
+  from the text field's menu or dropped on it, are copied into the app's cache at once and wait in the tray instead
+  of being sent. Media shared from another app into a single chat open that chat with them in the tray and the shared
+  text in the message field; shared into several chats, or plain text, they are sent at once as before.
+- **The tray remembers**, per chat and thread, while you look at other chats, until the app is closed.
+- **Two photos from the camera.** A second photo or video taken with the camera no longer replaces the first one
+  waiting in the tray: each gets a file of its own.
+- **A flat chat list.** The header of the Chats and Spaces tabs lies flat on the screen's background, without the
+  gradient that showed a hard edge under the call bar.
+
+#### The version and the repository
+
+- **The version reads `lattice`**: `26.11.1-lattice.21`, tagged `android-v26.11.1-lattice.21`. The revision goes on
+  from .20, and the version code, which has no label in it, keeps rising: 2026110141. Installs up to
+  26.11.1-intercom.20 read versions labelled `intercom` alone, so this release is also published as
+  `android-v26.11.1-intercom.21`: the same APK as `InterCom-Android-26.11.1-intercom.21-arm64-v8a.apk`, with an
+  `android-update.json` naming that version and the real version code. They offer *26.11.1-intercom.21*, install it
+  like any update and start as 26.11.1-lattice.21, which reads both labels, puts a release above its bridge and
+  takes the release's notes for What's new (after an update through the bridge, from the next check). The release
+  has its APK as `Lattice-Android-…` alone. The package `com.c4g7.intercom.android` and the sign-in are unchanged.
+- **The repository is `c4g7-dev/Lattice`**, renamed from `c4g7-dev/InterCom` after .20: the app asks the new name and
+  still accepts files under the old one, and GitHub forwards every old address. 26.11.1-intercom.14 and older accept
+  only the old name and find no update since the rename: install a newer release once by hand.
+
+#### Checks and limitations
+
+- **Not tested on a phone.** No phone or emulator was used for any of this, and nothing was tried against a real
+  server from the app: the phone tests, among them the built-in push on a phone without ntfy and YouTube in the
+  mini player, are still to be done. What was checked:
+  - *Link previews, the mini player and the tray:* the touched modules' unit tests, 1,422, none failing (messages
+    747, 33 of them new: the rules for cards, bundled previews with an encrypted picture, the layout, the privacy
+    rules, previews sent with a message and the tray; share 35; text composer 57; settings 278 and preferences 10;
+    media viewer 164; app navigation 112; the mini player 16, among them the video URL rules against
+    youtube.com.evil.org, http: and music.youtube.com; the gallery's encryption 3). The cards, a timeline with cards,
+    the mini player and the Chat settings were drawn in Paparazzi, dark and light, and looked at. Not checked:
+    playback of YouTube and Vimeo in the web view (YouTube needs a Referer naming the app, which is set as its
+    documentation says), files and sent videos, dragging, a picture read back by the desktop or another phone,
+    keyboard pictures, drops and shares.
+  - *The built-in push connection:* 842 unit tests, 74 of them new: the ntfy stream parser on real ntfy lines, the
+    backoff with 429 and Retry-After, topics and server addresses, the subscription with dedupe and `since`, the HTTP
+    subscriber against a stand-in server, the connection through network loss and change, the registrar, the push
+    handler, which provider is chosen with and without a distributor app, the troubleshooter's fix and checks, and
+    the settings. Android lint on the new module; the settings drawn in Paparazzi. Not checked: a phone without
+    ntfy receiving a push, the connection over hours, and phones that stop apps in the background.
+  - *Read elsewhere:* 484 unit tests, 45 of them new: the badge push exactly as Synapse sends it, an unread count
+    of 0 dismissing all but fresh notifications and missed calls, the sweep and its rules (stale, unknown, unread,
+    mentioned and marked-unread chats kept), the timestamps, and the watch while syncing.
+  - *The welcome screen:* 55 new tests (the event against the spec's example and every invalid case it names, the
+    account data, the reading from the homeserver against a stand-in client, which spaces are welcomed, the sheet's
+    presenter, the space's screen); the sheet drawn in Paparazzi in four states, dark and light. Not tried with a
+    welcome screen made on the desktop.
+  - *Invite links:* 78 new unit tests, all passing (pasted links, links in messages and `lattice://`; every answer of
+    the service as built, its errors and the one-line messages; the OpenID token's reuse and its one retry; discovery;
+    the link choices and their store; the helper account; Invite friends in 15 cases, Join in 10), with spaces 108,
+    home 177, room details 94 and app navigation 114; Invite friends drawn in 14 states, Join in 9 and the new menu on
+    both tabs, dark and light, and looked at. Not tried: anything against a real server or on a phone, among them
+    `lattice://` from the browser's invite page, Copy and Share, Turn on with the real helper account, and a join end
+    to end against Lattice Server, a user of another server included.
+  - *Calls:* the call library's 691 unit tests; in the app, native calls 30, settings 283, Matrix 399, home 177 and
+    timeline 752, with the new previews drawn (the chat and space lists under the call bar, the Settings sections,
+    the call tiles). Not tried: a call between two phones with any of it, 1080p's heat, and leaving on a dropped
+    connection against a server with delayed events.
+  - *The version label:* the updater's 155 tests, among them what .15 to .20 make of a bridge by their own rules; the
+    release script's version checks and files on stand-in builds. Not tested: an update from .20 through a published
+    bridge.
+  - Code checks: ktlint, detekt and Konsist on the touched modules; the debug app compiles.
+- Known limitations: the welcome screen cannot be set up on Android, and a space's invite links cannot be listed,
+  revoked or turned off there (that is the desktop's Space settings → Invites). A `lattice://` link received with no
+  account signed in is not kept through the login, the invite screen's search field does not carry what was typed,
+  and a `matrix.to` address opens the room's preview with its own Join. Replies, edits and messages in threads are
+  sent without link previews (the SDK cannot add them there yet), a hidden card shows again after the app restarts,
+  a sent video moved into the mini player starts again from the beginning, and a card's video plays only in the
+  mini player, not in the card. The built-in push connection keeps one notification while it runs, and on phones
+  that stop apps in the background it may need the battery exemption. A space joined on another device while this
+  version first starts, before its first sync, may count as welcomed. The welcome screen's and the invite
+  service's requests go out with Android's own HTTP client, as the roles' do, so they do not follow the app's
+  proxy setting. Leaving on a dropped connection needs MSC4140 on the server. The server's budget for calls still
+  counts the people in the call when a share starts or the camera is first turned on (26.11.1-intercom.19).
 
 ## 1.12.36-intercom.20
 

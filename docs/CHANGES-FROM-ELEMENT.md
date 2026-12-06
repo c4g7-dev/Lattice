@@ -17,9 +17,10 @@ button shown on its own) is the app itself.
 
 **Contents:** [Calls & screen share](#calls--screen-share) ·
 [Audio](#audio) · [Layouts & windows](#layouts--windows) ·
-[Channels & voice channels](#channels--voice-channels) · [Roles](#roles) ·
-[Messages, galleries & uploads](#messages-galleries--uploads) · [Look](#look) ·
-[App, updates & diagnostics](#app-updates--diagnostics) · [Android](#android)
+[Channels & voice channels](#channels--voice-channels) ·
+[Invite links & welcome screens](#invite-links--welcome-screens) · [Roles](#roles) ·
+[Messages, galleries & uploads](#messages-galleries--uploads) · [Link previews & videos](#link-previews--videos) ·
+[Look](#look) · [App, updates & diagnostics](#app-updates--diagnostics) · [Android](#android)
 
 ## Calls & screen share
 
@@ -36,6 +37,7 @@ button shown on its own) is the app itself.
 | Before a share | Straight to the system's picker. Quality only behind a developer setting, off by default | The share button has two parts. The button **shares at once** with the settings of the last share (the first time on a device it opens the dialog); the chevron opens **"Share your screen"**: *Optimise for* as cards, *Resolution*, *Frame rate*, *Advanced*, and *Share audio* with the sources in groups, a search, *All* / *None* and a volume per source. A line says what the share will be. Every choice is kept in the profile, over restarts | .1, .14 |
 | A saved audio source that is gone | — | The share starts without it and says so in a notice; the source stays chosen for when it is back | .14 |
 | The call's dialogs | Inside the call's frame, as small as the part of the window the call has | Over the **whole window**, the app dimmed behind: the share dialog, the audio sources of a running share, the call's settings, reactions, the device menus. The call stays in place and is not loaded again, and nothing in it moves while one is open: it keeps its size and its layout, the same tiles in the same places (until .15 the tiles were laid out anew for the window's size and went back on closing). In the pop-out, a browser tab or another client: inside the call, as before | .14, .16 |
+| The share settings from the user panel | — | The chevron beside the share button in the user panel opens the share dialog over the whole window **where you are**, the rest dimmed, wherever the call is (its own room, the small picture in a corner, hidden); until .20 it took you to the call's room and moved the call | .21 |
 | The microphone's and camera's menus | A long device name wraps over several lines; the system's scrollbar | A long device name is **cut off with "…"** and whole in its tooltip; the devices on the menu's own background, without dark bands under the section names and between the sections; a thin scrollbar of the menu's own; never taller than the window, the list fading out at the bottom while more is below | .16 |
 | Presets | — | **Text / sharp** (30 fps, resolution never given up), **Motion / smooth** (60 fps), **Low bandwidth** (720p, 15 fps) | .1 |
 | Resolution | 1920 × 1080 at most | **Auto (native, max 1440p)**: the screen's own size up to 1440 lines; a larger screen is scaled down by a whole factor, so 4K is sent at 1080p. **Native (no cap)**, 1440p, 1080p | .1 |
@@ -85,7 +87,7 @@ sources in the share dialog above.
 | Change | Element | Lattice | Since |
 | --- | --- | --- | --- |
 | Equal grid | Grid and Spotlight; a screen share switches the call to Spotlight | A third layout, **Equal grid**: every tile 16:9 and the same size, screen shares included and uncropped, nothing promoted. Kept for the next call | .1 |
-| Focus a tile | No click action on a tile | **One click** shows a tile large with the others in a strip; another click or Escape goes back | .4 |
+| Focus a tile | No click action on a tile | **One click** shows a tile large with the others in a strip; another click or Escape goes back. A camera clicked while a screen share is large becomes the large one, and every share that is not large gets a tile at the top of the strip, a click away; in the expanded view, a click on the picture-in-picture brings the strip back | .4, .21 |
 | Fullscreen | Only the spotlight tile | Every tile that shows video: its button or a double click | .1 |
 | Pop-out | — | **Open in a separate window**: any video tile in a window of its own, with volume and fullscreen | .1 |
 | Call above the chat | The call fills the room; the chat is a side panel | **The call above the timeline and composer** of an ordinary room, with a bar to drag (or arrow keys, Home, End). The chevron folds the call away; *Call only* gives it the whole room. Height and choice are remembered | .4 |
@@ -109,6 +111,18 @@ sources in the share dialog above.
 | Ringing | The first to join sends a call notification; others get an incoming-call toast | A voice channel rings nobody: Lattice sends no notification and shows no toast for one (other clients still send it when they join first) | .7 |
 | Creating | *New room*, *New video room* | In a space's "+" menu and context menu: **New text channel**, **New voice channel**, which every member of the space can join (anyone, if the space is public). Outside a space: *New voice room* | .7 |
 | User panel | — | Under the room list: your avatar, name, presence, microphone and deafen. In a call, a **Voice connected** strip with the room (a way back to the call), camera, screen share (share at once, and a chevron for its settings) and leave. A settings button with a dot appears only while an update waits | .5, .6, .9 |
+
+## Invite links & welcome screens
+
+![The Welcome screen tab of a space's settings, with the switch on, the description and four channels to get started in, each picked from the space with an emoji and a title, and beside it the welcome screen it makes: the space's picture, Welcome to Weather Harbour!, the description, and under Get started a row per channel with its emoji, title and name, then Got it](images/welcome.png)
+
+| Change | Element | Lattice | Since |
+| --- | --- | --- | --- |
+| Invite links | *Invite people* by name or email; a public space's address (`matrix.to`) to copy | **Invite links**, as on Discord: *Invite friends to …* shows a link (`https://<server>/invite/<code>`) to copy, by default for 7 days without a limit, and reuses it while at least half its time is left; *Edit invite link* sets 30 minutes to never and 1 to 100 uses. Whoever opens it joins the space, **a private one too**, from any homeserver. Needs [Lattice Server](../server/README.md#invite-links)'s invite service, which the homeserver names in its well-known (`io.lattice.invites`); elsewhere a public space gives its address, a private one says links need Lattice Server. *Turn on invite links* brings in the server's helper account, which only invites | .21, A.21 |
+| Joining with a link | A `matrix.to` address | **Join with an invite link** (the rail's + menu; on Android the ⋮ menu of the Chats and Spaces tabs) shows the space's name, topic and members before joining; an invite link in a message opens it instead of the browser, and so does the invite page's *Open in Lattice* (`lattice://invite?url=…`) | .21, A.21 |
+| A space's links | — | **Space settings → Invites**: the active links with who made them, their uses and expiry, *Revoke*, and *Turn off invite links*. Desktop only | .21 |
+| Welcome screen | — | **A welcome screen per space**, as on Discord: the space's picture and name, a description and up to five channels to get started in, each with an emoji and a title; a click opens or joins the channel. Shown once per space and account, the first time it is opened after joining, and again from the space's menu; what was seen is kept in account data (`io.lattice.welcome_seen`), so the desktop and the phone welcome you once. A state event of the space, `io.lattice.welcome`; other clients ignore it | .21, A.21 |
+| Setting it up | — | **Space settings → Welcome screen**, for those who may send the event: on or off, a description of up to 300 characters, up to five channels in order with a title of up to 40 characters and an emoji, *Preview*, *Save*. Android shows welcome screens and does not set them up | .21 |
 
 ## Roles
 
@@ -155,11 +169,28 @@ sources in the share dialog above.
 | Labs *New timeline* after a sync with a gap | Stays on the old timeline: a sent message vanishes, nothing new is shown | Follows the new live timeline | .11 |
 | Account settings | Sections flash up and vanish on servers with Matrix Authentication Service | Drawn once the server has answered | .6 |
 
+## Link previews & videos
+
+| Link cards | The mini player |
+| --- | --- |
+| ![Three messages with link cards: a news article edged in orange with a wide picture of a sunset, a YouTube video with a play button, and a wiki page with a small picture beside its text](images/link-previews.png) | ![A YouTube card saying Playing in the mini player, and the mini player in the corner with the video's site and title, Back to the message, Full screen and Close](images/mini-player.png) |
+
+| Change | Element | Lattice | Since |
+| --- | --- | --- | --- |
+| Link previews | A preview from the homeserver under a message in unencrypted rooms, off by default in encrypted ones (a setting per room); Element X: none | **Cards**: a bar in the site's colour, the site's name, the title (two lines), the description (three lines), a wide picture across the card or a small one beside the text; up to three a message, their size known before the picture loads, so the timeline does not jump | .21, A.21 |
+| Videos | The link opens in the browser | YouTube (watch, youtu.be, Shorts, live, with the start time), Vimeo and links to .mp4, .webm, .m4v or .mov files get a **▶** in their card, and nothing is loaded from the video site before it is pressed: YouTube from youtube-nocookie.com, Vimeo with "do not track". On the desktop the video plays in its card; on Android in the mini player | .21, A.21 |
+| Mini player | — | A playing video goes on in **a small window in a corner** when its message is scrolled away or another chat is opened, without starting over: *Back to the message*, *Full screen*, *Close*, dragged to another corner. One video at a time; leaving its chat closes it. On the desktop a video sent as a file does the same once played, and the mini player stays clear of a call's floating window | .21, A.21 |
+| Previews in encrypted chats | Off; the senders' own previews (MSC4095) in Labs | **On, from the sender only**: the preview that came with the message is shown, and no server fetches the link; *In encrypted chats: only previews made by the sender* turned off lets your homeserver fetch the others. **Send previews with my links** (on) sends each link's preview with your message (`com.beeper.linkpreviews`), its picture encrypted in an encrypted chat. Settings → Preferences → *Chat* on the desktop, Settings → *Chat* on Android | .21, A.21 |
+
 ## Look
 
 | Lattice Dark | Lattice Light |
 | --- | --- |
 | ![A space with text and voice channels and a conversation in Lattice Dark](images/overview.png) | ![The same view in Lattice Light](images/light-theme.png) |
+
+| Settings over the whole window |
+| --- |
+| ![User settings over the whole window: the menu down the side in a darker panel under User settings, App settings and Lattice, the Account page under its heading with Ada's picture, name and username, and a round close button with ESC under it at the top right](images/settings-full-window.png) |
 
 | Change | Element | Lattice | Since |
 | --- | --- | --- | --- |
@@ -171,6 +202,8 @@ sources in the share dialog above.
 | Composer | Element's composer | One rounded bar with the upload button (+) first | .7 |
 | Dialogs | Wide translucent frame | A hairline and a 16 px radius, the call's dialogs included | .7, .14 |
 | Calls | Element Call's look | The call is the darkest surface, tiles have a 12 px radius, the name is a dark pill, the ring around who speaks is green | .7 |
+| Settings | A dialog over the app | User, space and room settings **over the whole window**: a darker panel with the menu down the side, grouped under *User settings*, *App settings* and *Lattice* (a space's or room's avatar and name on top), the open page at most 740 px wide with its name as its heading, a round ✕ with *ESC* under it; Escape and the mouse's back button close them. Below 640 px the menu shows icons only. A call's floating window stays above them, usable. Dialogs opened from the settings dim them as they would the app. Not in the high-contrast and legacy themes | .21 |
+| Opening a room | The header shows over an empty space while the room's encryption is checked; pictures fade in again | The room list marks the clicked room in the next frame; the header and the messages then come in together; pictures seen before in the session, and link cards of a room opened before, appear with the messages, without a spinner or fade | .21 |
 
 Why it looks like this: [DESIGN.md](DESIGN.md).
 
@@ -186,7 +219,7 @@ Why it looks like this: [DESIGN.md](DESIGN.md).
 
 | Change | Element | Lattice | Since |
 | --- | --- | --- | --- |
-| Name and profile | Element's (`~/.config/Element`) | Own name, icon, profile directory (`~/.config/InterCom`, `%APPDATA%\InterCom`) and URL scheme: installs next to Element without sharing data with it. The name is **Lattice** from .15 on (InterCom before), with a new icon; the profile directory and the program file kept the old name, so an update keeps the sign-in ([details](UPDATES.md#from-intercom-to-lattice)). The version numbers read `-lattice.N` from .21 on (`-intercom.N` before); every release also has a bridge under the old label for the installs up to .20 ([details](UPDATES.md#the-version-label)) | .1, .15, .21 |
+| Name and profile | Element's (`~/.config/Element`) | Own name, icon, profile directory (`~/.config/InterCom`, `%APPDATA%\InterCom`) and URL scheme (`intercom://`, and `lattice://` from .21 for invite links): installs next to Element without sharing data with it. The name is **Lattice** from .15 on (InterCom before), with a new icon; the profile directory and the program file kept the old name, so an update keeps the sign-in ([details](UPDATES.md#from-intercom-to-lattice)). The version numbers read `-lattice.N` from .21 on (`-intercom.N` before); every release also has a bridge under the old label for the installs up to .20 ([details](UPDATES.md#the-version-label)) | .1, .15, .21 |
 | The mark, moving | A spinner | Lattice's mark is the sign that something is on its way: its bars rise and fall while an update is put in place at the start and while the app loads; a light goes round a ring of dots while a call is joined; three bars move beside the name of whoever talks in a voice channel's list. Still with reduced motion | .15 |
 | Tray icon on Linux | The app's icon | The mark alone in white, as panels show their other icons; `INTERCOM_TRAY_ICON=colour` for the app's icon | .15 |
 | Updates | Element Desktop updates on Windows and macOS; on Linux not at all | **Updates itself** from this repository's GitHub releases, checked against `SHA256SUMS`: before the window opens, and while it runs, with a status bar and *Restart to update* (also in the tray). Linux swaps the install directory; Windows runs the installer silently. See [UPDATES.md](UPDATES.md) | .5 – .10 |
@@ -215,6 +248,10 @@ Why it looks like this: [DESIGN.md](DESIGN.md).
 | --- | --- |
 | ![Three pictures as one grid in a message bubble](images/android-gallery.png) | ![The message field with one line and with several: the buttons on the line of the text](images/android-composer.png) |
 
+| Link previews | A space's welcome screen | Decline a ringing call |
+| --- | --- | --- |
+| ![A message with a link card from Example Harbour News with a small picture, and one with a YouTube card with a play button](images/android-link-previews.png) | ![A sheet from the bottom: Welcome to Weather Station Builders!, the description, and under Get started three channels with an emoji, a # and a speaker, then Got it](images/android-welcome.png) | ![Call tiles: Ada started a call with Join, You started a call, Ben is calling with a round red hang-up button beside Join, Call ended](images/android-call-decline.png) |
+
 | Names in their roles' colours | Roles as groups in the member list | A member's roles on their profile |
 | --- | --- | --- |
 | ![A conversation: Ada's name in red, Bruno's in green, Dmitri's in blue, Elif's in a colour made lighter to read on the dark theme, and Fiona, who has no role, in Element's colour for the user ID](images/android-roles-timeline.png) | ![The People screen: 1 Invited, then Admin — 1 with Ada in red, Moderator — 2 with Bruno and Chiara in green, then 3 People](images/android-roles-member-list.png) | ![Bruno's profile: the name in green, and under the user ID the chips Moderator, Regulars, Night owls and Event team, each with its colour's dot](images/android-roles-profile.png) |
@@ -230,29 +267,38 @@ The pictures are drawn from the app's own previews, with made-up people and text
 | A shared screen's sound | Not played | Played in stereo with the voices, through the call's output | A.3 |
 | Volume per tile | — | Press and hold a tile: **0–200 %** and *Mute for me*, per person and for their share, remembered; the desktop's curve and limiter | A.3 |
 | Equal grid | — | Call settings → Preferences → Layout → **Equal grid** | A.2 |
-| Push | Firebase or UnifiedPush, depending on the build | UnifiedPush only: a distributor such as ntfy is needed | A.1 |
+| Push | Firebase or UnifiedPush, depending on the build | UnifiedPush, and where no distributor app such as ntfy is installed, **a push connection of its own** to ntfy.sh or another ntfy server (*Push server*), kept in a quiet notification; no Firebase. A push names only the event to fetch | A.1, A.21 |
+| Notifications of chats read elsewhere | Stay on the phone | Go when the chat is read on another device: on the homeserver's unread-count push, or as the read receipt arrives while the app syncs; when in doubt, kept | A.21 |
 | Updates | Through the store | **Updates itself** from the GitHub releases: downloads on Wi-Fi unless mobile data is allowed, never during a call, checks the SHA-256 and the signing key | A.4, A.5 |
 | Finding an update | — | Within minutes: the releases feed with its ETag when the app is opened, the network returns and every half hour; the GitHub API only when the feed changed | A.14 |
 | Knowing of an update | — | A **red dot** on the avatar that leads to the settings, and **Update available** at their top | A.14 |
 | What's new | — | The notes of the release and of those it skips, in the update dialog and once after an update; text and lists only, nothing loaded | A.14 |
 | What's new, redesigned | — | As on the desktop: the release's picture built into the app, the highlights under **New**, **Improved** and **Fixed**, skipped releases as rows that open, **Full release notes ›** and **Got it** | A.20 |
 | Roles | — | The desktop's roles, shown: names in their role's colour in the timeline, the member list and a profile; roles shown separately as groups in the member list; a member's roles as chips on their profile. Made and given on the desktop | A.20 |
+| Link previews, invite links, welcome screens | — | As on the desktop: [link previews and the mini player](#link-previews--videos) (a card's video plays in the mini player, not in the card; Settings → *Chat*), [invite links and welcome screens](#invite-links--welcome-screens) (*Invite people* in a space's menu, with *Share*; *Join with an invite link* in the ⋮ menu of the Chats and Spaces tabs). A space's links are listed and revoked, and its welcome screen set up, on the desktop | A.21 |
 | An update that does not install | — | Says what to do: **Samsung Auto Blocker** (with a button to the security settings), storage, an unsupported phone, another build | A.14 |
-| Look | Compound: Element's greys and green | **Lattice's palette**: near-black neutral surfaces, hairlines, one accent (`#6875f5`), a light variant; green only for success and speaking | A.14 |
+| Look | Compound: Element's greys and green | **Lattice's palette**: near-black neutral surfaces, hairlines, one accent (`#6875f5`), a light variant; green only for success and speaking. The header of the Chats and Spaces tabs is flat, without Element X's gradient | A.14, A.21 |
 | Pictures sent together | One bubble per picture; `m.gallery` messages as a grid | **One gallery** for consecutive pictures of one sender (within two minutes, or one batch), a tap pages through them; compatible with the desktop | A.14 |
 | Choosing several items | One at a time; behind a labs switch, one `m.gallery` message | Several at once, sent as a message each, pictures marked as one batch (`io.intercom.gallery`) | A.14 |
 | Deafen | — | A **deafen** button in the call: nobody is heard, the microphone is muted with it and comes back as it was | A.14 |
 | Mute across calls | Every call starts unmuted | Mute and deafen are **kept across calls** | A.14 |
 | Sounds | Element's chimes; the phone's ringtone | **Lattice's own**: join and leave, cues for mute and deafen, the ringback, and the ringtone for incoming calls (the phone's can be chosen) | A.14 |
 | The message field's buttons | Lifted by a fixed distance: below the text's line with a larger font | In the middle of a field of one line whatever its height, on the last line of several; placed on the line the text reports as it is measured, in the same layout pass; 48 dp each | A.14, A.16, A.17 |
-| Adding pictures and files | The preview screen per item | **A tray above the message field**: what is picked with **+** waits there as a card (a thumbnail, or the name and size) with a ✕ while you type. *Send* sends the files each as a message, then the pictures as one gallery with the text as its caption (or the text after the files); a spinner while it is sent, a failed card stays for the next *Send*, a file over the server's limit is marked *Too large*. Not while a message is edited; Labs → *Attachment tray* turns it off. Sharing into the app is unchanged | A.17 |
+| Adding pictures and files | The preview screen per item | **A tray above the message field**: what is picked with **+** waits there as a card (a thumbnail, or the name and size) with a ✕ while you type. *Send* sends the files each as a message, then the pictures as one gallery with the text as its caption (or the text after the files); a spinner while it is sent, a failed card stays for the next *Send*, a file over the server's limit is marked *Too large*. Not while a message is edited; Labs → *Attachment tray* turns it off. From A.21 pictures from the keyboard, pasted or dropped, and media shared into a single chat, wait there too, and the tray is kept per chat and thread until the app is closed | A.17, A.21 |
 | Unread messages above | A round button with a chevron | A bar along the top: *12 new messages since 14:32*, which shows the first, and **Mark as read**; below the pinned messages | A.17 |
 | Back to the newest messages | A round button with a chevron | Far back (one and a half screens, or the newest not loaded) a bar above the message field, *You're viewing older messages* or *New messages below*, with **Jump to present**; closer, the round button | A.17 |
 | Calls in the timeline | Element Call's notices, one per announcement | **One tile per call** with a coloured status: running with who is in it and **Join**, ringing, ended with its length, missed with **Call back**, declined; two announcements of one call are one tile | A.18 |
 | Uploads | A failed upload is retried with the whole message | Each card of the tray and each picture or file of yours in the timeline shows its **percentage**; a failed one has its own **Retry** | A.18 |
 | Connection quality | — | **Signal bars** beside the call's name (the desktop's limits); a tap opens a card with the ping and a graph of the last minute, loss and jitter of what you receive, the server, the encryption, the video codec, the camera's and the share's size, frame rate and bitrate | A.18 |
 | Focus a tile | — | From three tiles on, a tap shows a tile **large with the others in a strip** (a column when held sideways); fullscreen and *back to everyone* in its corner; Back leaves fullscreen, then the focus, then minimises | A.18 |
-| The minimised call | A bar with the microphone and leave | **Deafen** beside the microphone, as in the desktop's user panel | A.18 |
+| The minimised call | A bar with the microphone and leave | **Deafen** beside the microphone, as in the desktop's user panel; the **camera** and the **screen share** beside them | A.18, A.21 |
+| A call ringing in a chat | Declined on the ringing screen | A round red **Decline** beside Join on the tile of a call that rings for you: it stops the ringing on your other devices and, in a direct chat, tells the caller | A.21 |
+| Mute and deafen without a call | — | Two switches in Settings, as in the desktop's user panel: during a call they change it, outside one they set how the next call starts | A.21 |
+| Call settings | In the call only | **Settings → Calls**: the call's layout (Auto or Grid), how long you stay alone in a private call, the camera's quality; the same in the call's Preferences | A.21 |
+| Camera quality | 720p | 720p by default; **1080p** at up to 6 Mbit/s to choose, as the desktop sends | A.21 |
+| The share sheet | Resolution and frame rate | The desktop's presets, **Text / sharp**, **Motion / smooth** and **Low bandwidth**, and *Limited by the server to …* when the server's budget holds the share lower. After the first share, the share button goes **straight to Android's prompt** with the last settings; a long press opens the sheet | A.21 |
+| A call without a microphone | — | A refused or missing microphone no longer ends the call: you join to listen, the button shows why, and a tap asks again or leads to the settings; on Android 14 and newer the call goes on in the background | A.21 |
+| Leaving when the phone drops out | Native calls: the membership stays until it expires (delayed events are not in the SDK's bindings) | The server takes you out of the call when it stops hearing from the app (MSC4140 delayed events, sent over the homeserver's API), on servers that have them | A.21 |
 | Voice channels | A call room opens as a room | Labs → *Voice channels*: call rooms under **Voice channels** in a space with a speaker, **who is in each** under its row (speaking, muted, LIVE, deafened in a native call), **one tap joins** without ringing anybody, *New text channel* / *New voice channel* in a space's menu, made as the desktop makes them | A.18 |
 | Version | — | The same revision as the desktop release of the round, from 14 on | A.14 |
 | Name and icon | Element X | **Lattice** (InterCom up to A.14): its own icon, also themed and as the notification's, an animated splash screen; the package and the sign-in are unchanged, so it updates in place | A.15 |

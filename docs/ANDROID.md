@@ -31,7 +31,10 @@ After that the app [updates itself](UPDATES.md#android).
 
 - **Native calls.** Calls use the native MatrixRTC stack instead of a web view.
 - **Screen share** at the phone's own resolution: up to 1440p on the long edge at 30 fps; 1080p,
-  720p and 15 fps can be chosen in the sheet the share button opens. The choice is remembered.
+  720p and 15 fps can be chosen in the sheet the share button opens, or the desktop's presets,
+  *Text / sharp*, *Motion / smooth* and *Low bandwidth*. The choice is remembered, and after the
+  first share the button goes straight to Android's prompt with it; a long press opens the sheet.
+  When the server's budget holds the share lower, the sheet says so.
 - **Share phone audio** (Android 10 or newer, on by default): viewers also hear what the phone
   plays, music, videos, games, as stereo Opus at 160 kbit/s (128 or 192 under *Audio quality*).
   Apps that forbid being recorded (many streaming and banking apps) and phone calls stay silent;
@@ -52,8 +55,19 @@ After that the app [updates itself](UPDATES.md#android).
   *Stay* (which starts the time over) and *Leave now*. If they come back the countdown goes
   away; if nobody does you are disconnected and told so the next time you look at the app. Only
   in direct chats: a room's call or a voice channel is never left for you. The time can be
-  chosen in a call under settings → Preferences → *Alone in a private call*: 3, 5 or 10 minutes,
-  or never.
+  chosen in Settings → *Calls* or in a call under settings → Preferences → *Alone in a private
+  call*: 3, 5 or 10 minutes, or never.
+- **Settings → Calls** also has the call's layout (Auto or Grid) and the camera's quality: 720p,
+  or 1080p at up to 6 Mbit/s as the desktop sends it, which makes the phone warmer.
+- **Mute and deafen without a call**, two switches in Settings, as in the desktop's user panel:
+  outside a call they set how the next one starts.
+- **The call bar** at the top of the app during a call has the camera and the screen share beside
+  mute and deafen.
+- **Decline a ringing call** from its tile in the chat: a round red button beside *Join*, which
+  stops the ringing on your other devices too.
+- **Calls without a microphone**: a refused or missing microphone no longer ends the call; you
+  join to listen, the microphone's button shows why, and a tap asks again or leads to the
+  settings.
 - **The camera button says when the camera cannot be used**: a small red badge on it when
   Android refused the permission (a tap asks again or leads to the settings) or the phone has no
   camera.
@@ -70,12 +84,29 @@ After that the app [updates itself](UPDATES.md#android).
   sent as a message each, marked as one batch, so every client shows them and Lattice shows
   them together.
 - **Pictures and files wait above the message field**, as on the desktop: what is picked with
-  **+** (gallery, camera, files) becomes a card there, a thumbnail or the file's name and size,
+  **+** (gallery, camera, files), pictures from the keyboard, pasted or dropped, and what another
+  app shares into one chat become a card there, a thumbnail or the file's name and size,
   with a ✕, and you go on typing. *Send* sends it all: the files each as a message, then the
   pictures as one gallery with the text as its caption (without pictures the text comes after
   the files). A card that fails stays and is tried again with the next *Send*; one over the
-  server's limit is marked *Too large*. Labs → *Attachment tray* goes back to the preview screen
+  server's limit is marked *Too large*. The tray of each chat and thread is kept while you look
+  elsewhere, until the app is closed. Labs → *Attachment tray* goes back to the preview screen
   per item.
+- **Link previews**, as on the desktop: a card under a message with the site's name, the title,
+  a description and a picture, loaded only from your own server. In encrypted chats only the
+  preview the sender's app sent is shown, and your messages carry the previews of your links
+  (Settings → *Chat*).
+- **Videos in a mini player**: a YouTube, Vimeo or video-file link has a ▶ on its card, and the
+  video plays in a small window you drag to any corner, which stays while you move between chats.
+  Nothing is loaded from the video site before ▶.
+- **Invite links**, as on the desktop: *Invite people* in a space's menu gives a link to copy or
+  share, and *Join with an invite link* in the ⋮ menu of the Chats and Spaces tabs, a tap on an
+  invite link in a message or the invite page's *Open in Lattice* show the space before you join.
+  Private spaces need [Lattice Server](../server/README.md#invite-links).
+- **A space's welcome screen**, set up on the desktop: a sheet with the space's description and
+  the channels to start in, the first time you open the space, and again from its menu.
+- **The desktop's roles**: names in their role's colour, roles shown separately as groups in the
+  member list, a member's roles as chips on their profile.
 - **The bars of a chat**, as on the desktop: unread messages above are a bar along the top,
   *12 new messages since 14:32* and **Mark as read**; far back, a bar above the message field,
   *You're viewing older messages* and **Jump to present**.
@@ -97,23 +128,59 @@ After that the app [updates itself](UPDATES.md#android).
 
 <sub>Drawn from the app's own previews, with made-up people and text.</sub>
 
-Voice channels of the desktop app are rooms of the type `org.matrix.msc3417.call`; the Android
-app shows them as ordinary rooms with a call button. Joining works, without the channel view or
-the list of people in the call.
+| Link previews | A space's welcome screen | Decline a ringing call |
+| --- | --- | --- |
+| ![A message with a link card from Example Harbour News with a small picture, and one with a YouTube card with a play button](images/android-link-previews.png) | ![A sheet from the bottom: Welcome to Weather Station Builders!, the description, and under Get started three channels, then Got it](images/android-welcome.png) | ![Call tiles: Ada started a call with Join, You started a call, Ben is calling with a round red hang-up button beside Join, Call ended](images/android-call-decline.png) |
+
+| Invite friends to a space | Join with an invite link |
+| --- | --- |
+| ![Invite friends to Harbour Club: a search field, then Or send an invite link to a friend, the link https://matrix.example.org/invite/Ab3dE9xY, Copy and Share, Your invite link expires in 7 days., and Edit invite link](images/android-invite-link.png) | ![Join with an invite link: the link in its field, then You've been invited to join, Harbour Club, Boats, tides and the odd sea shanty., 42 members, and Join](images/android-join-invite.png) |
+
+<sub>Drawn from the app's own previews, with made-up people, links and spaces.</sub>
+
+Voice channels of the desktop app are rooms of the type `org.matrix.msc3417.call`. With Labs →
+*Voice channels* on, the Android app shows them as the desktop does, with who is in each and one
+tap to join; otherwise as ordinary rooms with a call button.
 
 ## Push notifications
 
-The app contains no Google Firebase, so push needs a
-[UnifiedPush distributor](https://unifiedpush.org/users/distributors/):
+The app contains no Google Firebase. Since 26.11.1-lattice.21 it needs nothing else either:
+where no [UnifiedPush distributor](https://unifiedpush.org/users/distributors/) is installed, it
+keeps **a connection of its own** to an ntfy server, and notifications arrive straight after
+login. With ntfy or another distributor installed, that one is used as before.
 
-1. Install [ntfy](https://f-droid.org/packages/io.heckel.ntfy/) (or another distributor) and open
-   it once.
-2. In Lattice: Settings → Notifications → *Push notification provider*, and choose it.
+- **How it works.** Each account gets a random topic on the push server. Your homeserver posts to
+  the server's Matrix gateway, and the app holds one long connection that receives the posts. A
+  push names only the event to fetch, which the app then fetches from your homeserver: the push
+  server never sees the text, the sender, the room's name or your Matrix ID, but it does see the
+  topic, the phone's and the homeserver's IP addresses, when pushes arrive, and their event and
+  room IDs and unread count.
+- **The push server** is ntfy.sh unless you set another under Settings → Notifications →
+  Advanced → *Push server*, such as the ntfy of [Lattice Server](../server/README.md) at
+  `ntfy.<your domain>` (not a private one, `NTFY_PRIVATE=yes`: the connection has no account).
+  It is checked by asking for its Matrix gateway, and an empty field goes back to ntfy.sh.
+  *Push provider* shows "Lattice" for this connection.
+- **Its notification.** While the connection runs, Android requires a notification, "Lattice is
+  connected for notifications": silent, at the bottom. A tap on it, or *Hide the connection
+  notification*, turns it off; the connection goes on.
+- **Staying connected.** It reconnects after 5 seconds and then less often, up to every 2
+  minutes, at once when the phone changes networks, and after a restart or an update; pushes
+  sent while the phone was offline arrive when it is back, up to 12 hours later. Phones that stop
+  apps in the background (Xiaomi, Huawei, Samsung and others) can cut it: *Allow running in the
+  background* asks Android to exempt Lattice from battery optimisation, and on Xiaomi turn on
+  Autostart for Lattice too.
+- The troubleshooter (Settings → Notifications) offers *Use the built-in connection* when it finds
+  no distributor, and checks the connection and running in the background.
 
-The homeserver must reach the distributor's Matrix gateway over HTTPS (for ntfy.sh:
-`https://ntfy.sh/_matrix/push/v1/notify`). Without a distributor, messages arrive only while the
-app is open. [Lattice Server](../server/README.md) runs its own ntfy at `ntfy.<your domain>`:
-set it in the ntfy app as the default server.
+To use a distributor instead: install [ntfy](https://f-droid.org/packages/io.heckel.ntfy/) (or
+another), open it once, and choose it under Settings → Notifications → *Push notification
+provider*. The homeserver must reach the distributor's Matrix gateway over HTTPS (for ntfy.sh:
+`https://ntfy.sh/_matrix/push/v1/notify`).
+
+**Read elsewhere.** A chat you read on the desktop, the web or another phone takes its
+notifications off this phone: the homeserver sends a small push with the new unread count, and
+the app syncs briefly and dismisses what is read. Missed calls stay, and so does a notification
+the app cannot be sure about.
 
 ## Sign-in
 
@@ -189,14 +256,15 @@ that line, the phone and its Android version into an
 - A gallery made of several picture messages is its first picture for everything you do to it:
   a reaction, a reply and removing it apply to that picture. The pictures of a batch appear in
   the chat when their upload is done, not while it runs.
-- A microphone that is not permitted ends the call with a way to the settings: a call without
-  a microphone needs another kind of background service on Android 14, which is not done yet.
-  The camera has states of its own.
 - With another device of your own in the same call, being alone is noticed once the call's
   media shows only your devices.
-- A call joins without a "dead man's switch" (MSC4140 delayed events are not in the SDK's
-  bindings): a phone that loses its connection mid-call stays listed in the call until its
-  membership expires.
+- A phone that loses its connection mid-call is taken out of it by the server only where the
+  server has delayed events (MSC4140); elsewhere it stays listed until its membership expires.
+- Welcome screens are set up, and a space's invite links listed, revoked or turned off, on the
+  desktop only. A `lattice://` invite link opened with no account signed in is not kept through
+  the login.
+- Replies, edits and messages in threads are sent without link previews; a card's video plays in
+  the mini player, not in the card, and a hidden card shows again after a restart.
 - A shared screen's audio is played as part of the call, so over a Bluetooth headset it is in
   the headset's call mode, mono and narrow.
 - A 1440p or 1080p share at 30 fps is demanding for a phone.
