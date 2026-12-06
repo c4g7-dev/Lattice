@@ -1,12 +1,13 @@
 #!/usr/bin/env bash
-# Collects and publishes a release of Lattice for Android (called InterCom for Android up to 26.11.1-intercom.14).
+# Collects and publishes a release of Lattice for Android (called InterCom for Android up to 26.11.1-intercom.14,
+# and its versions read "intercom" up to 26.11.1-intercom.20).
 #
-#   tools/android-release.sh <version> [--build] [--no-publish] [--prerelease] [--bridge <version>]
+#   tools/android-release.sh <version> [--build] [--no-publish] [--prerelease] [--no-bridge]
 #
-#   <version>      e.g. 26.11.1-intercom.15: the Element X version the app is based on, then the
-#                  revision (1 to 79, the same as the desktop release of the round; "intercom"
-#                  in it is part of the version's format, which the installed apps parse, and
-#                  stays). CHANGELOG.md must have a "## Android <version>" section.
+#   <version>      e.g. 26.11.1-lattice.21: the Element X version the app is based on, then
+#                  "lattice" and the revision (1 to 79, the same as the desktop release of the
+#                  round; it goes on from 26.11.1-intercom.20). CHANGELOG.md must have a
+#                  "## Android <version>" section.
 #   --build        build the app first (element-x-android, :app:assembleFdroidRelease). The RTC
 #                  core and the call library must already be in ~/.m2, see docs/BUILDING.md.
 #                  Without it, the APK that is already built is taken.
@@ -14,28 +15,34 @@
 #                  no push, no GitHub release
 #   --prerelease   mark the GitHub release as a pre-release; the app offers it only to those
 #                  who turned on "Offer pre-releases"
-#   --bridge <v>   also publish the same APK as release android-v<v>, for the installs that
-#                  cannot read this release's tag: 26.11.1-intercom.7 and older understand a
-#                  revision of one digit only, so they do not see android-v26.11.1-intercom.14.
-#                  `--bridge 26.11.1-intercom.9` gives them a release they do see; its
-#                  android-update.json names the bridge's version and file but the version code
-#                  of the real APK, which is what they compare and check. Once on the new
-#                  version they follow the ordinary releases. <v> must sort below <version>.
+#   --no-bridge    publish the release alone, without its bridge (below). Only once no install
+#                  up to 26.11.1-intercom.20 is left to update.
+#
+# The bridge. Installs up to 26.11.1-intercom.20 read versions and tags "<yy.mm.n>-intercom.<r>"
+# alone: a release labelled lattice is not one to them. So each release also goes out as
+# android-v<yy.mm.n>-intercom.<r>, the same revision under the old label (the same version code),
+# with the APK as InterCom-Android-<that version>-arm64-v8a.apk and an android-update.json that
+# names that version and that file but the version code of the real APK, which is what they
+# compare and what Android checks: the layout every release from 26.11.1-intercom.15 to .20 had.
+# They install it like any release and are then the release itself, which reads both labels,
+# puts a release above its bridge and takes the notes of the release, not the bridge's, for
+# "What's new". The bridge is published after the release. (26.11.1-intercom.9 was a bridge of
+# this kind for 26.11.1-intercom.7 and older, which read a revision of one digit; they and every
+# version up to .14 take files only from c4g7-dev/InterCom and are out of reach since the rename.)
 #
 # What it does:
 #   1. checks the APK: package, version name and version code as expected for <version>, one
 #      signer, the same certificate as the release before (ANDROID_CERT_SHA256 below), arm64-v8a
 #      only, and no path of this machine in InterCom's own native library
 #   2. writes to release/android-<version>/:
-#        Lattice-Android-<version>-arm64-v8a.apk    the APK under the app's name
-#        InterCom-Android-<version>-arm64-v8a.apk   the same file under the name it had before:
-#                              26.11.1-intercom.14 and older take a release only if it has the
-#                              APK under exactly this name, and android-update.json naming it
+#        Lattice-Android-<version>-arm64-v8a.apk    the APK
 #        android-update.json   what the app's updater reads, see below
-#        SHA256SUMS            over all three
+#        SHA256SUMS            over both
 #        notes.md              the section of CHANGELOG.md
-#   3. commits the submodule pointers, tags this repository android-v<version> and the three
-#      forks intercom-android-v<version>, pushes branches and tags
+#      and the bridge's files to release/android-<version>/bridge-<bridge>/
+#   3. commits the submodule pointers, tags this repository android-v<version> (and the bridge's
+#      tag on the same commit) and the three forks lattice-android-v<version>, pushes branches
+#      and tags
 #   4. creates the GitHub release as a draft, uploads the files, then publishes it, never as
 #      "latest": that is the desktop's newest release, which the desktop app's updater and
 #      the README's download links follow.
@@ -44,14 +51,15 @@
 #   {
 #     "schema": 1,
 #     "package": "com.c4g7.intercom.android",
-#     "versionCode": 2026110124,          what Android compares; read from the APK
-#     "versionName": "26.11.1-intercom.4",
+#     "versionCode": 2026110141,          what Android compares; read from the APK
+#     "versionName": "26.11.1-lattice.21",   the tag's version
 #     "abi": "arm64-v8a",
 #     "minSdk": 24,
-#     "apk": "InterCom-Android-26.11.1-intercom.4-arm64-v8a.apk",   a file of the same release;
-#                                         the old name, which every version accepts: the ones
-#                                         from 26.11.1-intercom.15 on download whichever of the
-#                                         two names this states
+#     "apk": "Lattice-Android-26.11.1-lattice.21-arm64-v8a.apk",   a file of the same release;
+#                                         from 26.11.1-intercom.15 on the app downloads whichever
+#                                         of the two names this states. (Up to .20 it named the
+#                                         InterCom-Android-… copy, the one name .14 and older
+#                                         know; the bridges still do.)
 #     "size": 130000000,
 #     "sha256": "<of the APK, hex>",
 #     "notes": "<plain text shown in the app>"
@@ -60,13 +68,15 @@
 # (GitHub forwards the old address). From 26.11.1-intercom.15 on the app accepts both names;
 # 26.11.1-intercom.14 and older accept only the old one and find no update since the rename.
 #
-# The app lists the repository's releases, takes the tags android-v<version> (not drafts; pre-
-# releases only on request), orders them by the version in the tag and reads this file of the
-# newest one that is newer than itself. The version code in the file is what counts; the one
-# derived from the tag, ((2000+yy)*10000 + mm*100 + n)*100 + 20 + revision, only orders the
-# list. (20 is the ABI digit of arm64-v8a, the only APK there is; a revision of two digits runs
-# into it, which keeps the codes rising: 2026110127 for revision 7, 2026110134 for 14, up to
-# revision 79.) A release without this file is still understood through SHA256SUMS.
+# The app lists the repository's 30 newest releases, takes the tags android-v<version> (not
+# drafts; pre-releases only on request), orders them by the version in the tag and reads this
+# file of the newest one that is newer than itself. From 26.11.1-lattice.21 on it reads both
+# labels, and of a release and its bridge takes the release. The version code in the file is
+# what counts; the one derived from the tag, ((2000+yy)*10000 + mm*100 + n)*100 + 20 + revision,
+# only orders the list, and has no label in it. (20 is the ABI digit of arm64-v8a, the only APK
+# there is; a revision of two digits runs into it, which keeps the codes rising: 2026110127 for
+# revision 7, 2026110141 for 21, up to revision 79.) A release without this file is still
+# understood through SHA256SUMS.
 #
 # Needs: git, gh (logged in), sha256sum, python3, and the Android SDK build tools (aapt2,
 # apksigner) under ANDROID_HOME. For --build also what docs/BUILDING.md lists, and the signing
@@ -92,47 +102,75 @@ VERSION=""
 BUILD=0
 PUBLISH=1
 PRERELEASE=0
-BRIDGE=""
+BRIDGE_WANTED=1
 while [[ $# -gt 0 ]]; do
     case "$1" in
         -h | --help) usage; exit 0 ;;
         --build) BUILD=1 ;;
         --no-publish) PUBLISH=0 ;;
         --prerelease) PRERELEASE=1 ;;
-        --bridge) BRIDGE="${2:-}"; shift ;;
+        --no-bridge) BRIDGE_WANTED=0 ;;
+        --bridge) echo "--bridge is gone: every release has its bridge, <yy.mm.n>-intercom.<revision>, unless --no-bridge" >&2; exit 2 ;;
         -*) echo "Unknown option: $1" >&2; exit 2 ;;
         *) VERSION="$1" ;;
     esac
     shift
 done
-VERSION_RE='^([0-9]{2})\.([0-9]{1,2})\.([0-9]{1,2})-intercom\.([1-9][0-9]?)$'
-if [[ -n "$BRIDGE" ]]; then
-    [[ "$BRIDGE" =~ $VERSION_RE ]] || { echo "--bridge needs a version, e.g. 26.11.1-intercom.9" >&2; exit 2; }
-    BRIDGE_REVISION="${BASH_REMATCH[4]}"
-    BRIDGE_BASE="${BRIDGE%-intercom.*}"
-fi
-if [[ ! "$VERSION" =~ $VERSION_RE ]] || ((BASH_REMATCH[4] > 79)); then
-    echo "Usage: tools/android-release.sh <version> [--build] [--no-publish] [--prerelease] [--bridge <version>]   (e.g. 26.11.1-intercom.14; the revision is 1 to 79)" >&2
+if [[ "$VERSION" =~ ^[0-9.]+-intercom\.[0-9]+$ ]]; then
+    echo "Versions read lattice since 26.11.1-lattice.21: tools/android-release.sh ${VERSION/-intercom./-lattice.}" >&2
+    echo "publishes it, and android-v$VERSION as its bridge for the installs up to 26.11.1-intercom.20." >&2
     exit 2
 fi
-if [[ -n "$BRIDGE" ]]; then
-    [[ "$BRIDGE_BASE" == "${VERSION%-intercom.*}" ]] && ((BRIDGE_REVISION < BASH_REMATCH[4])) ||
-        { echo "--bridge $BRIDGE must be of the same Element X version as $VERSION and of a lower revision" >&2; exit 2; }
+VERSION_RE='^([0-9]{2})\.([0-9]{1,2})\.([0-9]{1,2})-lattice\.([1-9][0-9]?)$'
+if [[ ! "$VERSION" =~ $VERSION_RE ]] || ((BASH_REMATCH[4] > 79)); then
+    echo "Usage: tools/android-release.sh <version> [--build] [--no-publish] [--prerelease] [--no-bridge]   (e.g. 26.11.1-lattice.21; the revision is 1 to 79)" >&2
+    exit 2
 fi
-# As plugins/src/main/kotlin/Versions.kt and app/build.gradle.kts of element-x-android compute it.
+# As plugins/src/main/kotlin/Versions.kt and app/build.gradle.kts of element-x-android compute it: the label is not in it.
 EXPECTED_CODE=$(( ((2000 + 10#${BASH_REMATCH[1]}) * 10000 + 10#${BASH_REMATCH[2]} * 100 + 10#${BASH_REMATCH[3]}) * 100 + 20 + BASH_REMATCH[4] ))
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 TAG="android-v$VERSION"
-FORK_TAG="intercom-android-v$VERSION"
+FORK_TAG="lattice-android-v$VERSION"
 FORKS=(matrix-rust-rtc element-call-android element-x-android)
 REPO="${INTERCOM_REPO:-$(git remote get-url origin | sed -E 's#(git@github.com:|https://github.com/)##; s#\.git$##')}"
 OUT="$ROOT/release/android-$VERSION"
-# The name the manifest states, and the only one 26.11.1-intercom.14 and older look for.
-APK_NAME="InterCom-Android-$VERSION-$ABI.apk"
-# The same file under the app's name, for people who download it.
-LATTICE_APK_NAME="Lattice-Android-$VERSION-$ABI.apk"
+# The APK under the app's name, which the manifest states.
+APK_NAME="Lattice-Android-$VERSION-$ABI.apk"
+# The same release under the old label, for the installs up to 26.11.1-intercom.20: the same revision,
+# so the same version code, and the APK under the name those versions ask that version for.
+BRIDGE=""
+if ((BRIDGE_WANTED)); then
+    BRIDGE="${VERSION/-lattice./-intercom.}"
+    BRIDGE_TAG="android-v$BRIDGE"
+    BRIDGE_OUT="$OUT/bridge-$BRIDGE"
+    BRIDGE_APK="InterCom-Android-$BRIDGE-$ABI.apk"
+fi
+
+# The rank of a version or tag of either label: the Element X version and the revision, as the version code orders them.
+rank() { sed -E 's/^android-v//; s/-(intercom|lattice)\./ /' <<<"$1"; }
+# Whether release $1 is newer than release $2, by rank
+newer() { [[ "$(rank "$1")" != "$(rank "$2")" && "$(printf '%s\n' "$(rank "$1")" "$(rank "$2")" | sort -V | tail -n 1)" == "$(rank "$1")" ]]; }
+
+# A release must be newer than every one before it, of either label: the apps would never offer it otherwise. A
+# tag of this release or its bridge that is there already is this release's from an earlier run, which must be
+# on the same commit: the bridge's tag must never move a release that is there under that name.
+if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+    if [[ -n "$BRIDGE" ]] && git rev-parse -q --verify "refs/tags/$BRIDGE_TAG" >/dev/null &&
+        [[ "$(git rev-parse "$BRIDGE_TAG^{commit}")" != "$(git rev-parse "$TAG^{commit}")" ]]; then
+        die "the tag $BRIDGE_TAG is on another commit than $TAG: it is not this release's bridge"
+    fi
+else
+    if [[ -n "$BRIDGE" ]] && git rev-parse -q --verify "refs/tags/$BRIDGE_TAG" >/dev/null; then
+        die "the tag $BRIDGE_TAG exists already: the bridge of $VERSION must be a tag of its own"
+    fi
+    NEWEST="$(git tag --list 'android-v*' | grep -E '^android-v[0-9]{2}\.[0-9]{1,2}\.[0-9]{1,2}-(intercom|lattice)\.[0-9]{1,2}$' |
+        while read -r tag; do printf '%s %s\n' "$(rank "$tag")" "$tag"; done | sort -V | tail -n 1 | cut -d' ' -f3 || true)"
+    if [[ -n "$NEWEST" ]] && ! newer "$VERSION" "$NEWEST"; then
+        die "$VERSION is not newer than the release $NEWEST: its revision must be above that one's"
+    fi
+fi
 BUILT_APK="element-x-android/app/build/outputs/apk/fdroid/release/app-fdroid-$ABI-release.apk"
 
 # The section of CHANGELOG.md for this version, without its heading
@@ -187,7 +225,6 @@ echo "== Collecting the files in $OUT"
 rm -rf "$OUT"
 mkdir -p "$OUT"
 cp "$BUILT_APK" "$OUT/$APK_NAME"
-cp "$BUILT_APK" "$OUT/$LATTICE_APK_NAME"
 notes >"$OUT/notes.md"
 VERSION="$VERSION" VERSION_CODE="$VERSION_CODE" MIN_SDK="$MIN_SDK" PACKAGE="$PACKAGE" ABI="$ABI" APK_NAME="$APK_NAME" OUT="$OUT" python3 - <<'PY'
 import hashlib, json, os, re
@@ -228,25 +265,15 @@ with open(os.path.join(out, "android-update.json"), "w", encoding="utf-8") as f:
     json.dump(manifest, f, indent=2, ensure_ascii=False)
     f.write("\n")
 PY
-(cd "$OUT" && sha256sum "$LATTICE_APK_NAME" "$APK_NAME" android-update.json >SHA256SUMS)
-cmp -s "$OUT/$APK_NAME" "$OUT/$LATTICE_APK_NAME" || die "the two names are not the same APK"
-# What 26.11.1-intercom.14 and older require of a release, which no later change may break.
-python3 - "$OUT/android-update.json" "$APK_NAME" <<'PY'
-import json, sys
-manifest = json.load(open(sys.argv[1], encoding="utf-8"))
-if manifest["apk"] != sys.argv[2]:
-    sys.exit(f"android-update.json names {manifest['apk']}, the installed apps need {sys.argv[2]}")
-PY
+(cd "$OUT" && sha256sum "$APK_NAME" android-update.json >SHA256SUMS)
 ls -l "$OUT"
 cat "$OUT/SHA256SUMS"
 
-# The bridge: the same APK under the name an old install expects for the tag it can read.
+# The bridge: the same APK under the name an install up to 26.11.1-intercom.20 asks the tag it can read for
+# (a hard link: no second copy on the disk).
 if [[ -n "$BRIDGE" ]]; then
-    BRIDGE_TAG="android-v$BRIDGE"
-    BRIDGE_OUT="$OUT/bridge-$BRIDGE"
-    BRIDGE_APK="InterCom-Android-$BRIDGE-$ABI.apk"
     mkdir -p "$BRIDGE_OUT"
-    cp "$OUT/$APK_NAME" "$BRIDGE_OUT/$BRIDGE_APK"
+    ln "$OUT/$APK_NAME" "$BRIDGE_OUT/$BRIDGE_APK"
     VERSION="$VERSION" BRIDGE="$BRIDGE" BRIDGE_APK="$BRIDGE_APK" OUT="$OUT" BRIDGE_OUT="$BRIDGE_OUT" python3 - <<'PY'
 import json, os
 
@@ -261,15 +288,25 @@ with open(os.path.join(os.environ["BRIDGE_OUT"], "android-update.json"), "w", en
     f.write("\n")
 PY
     {
-        echo "**This is Lattice $VERSION** under a tag that InterCom for Android 26.11.1-intercom.7 and older can read:"
-        echo "they understand a revision of one digit only, so they do not see \`$TAG\`. The APK is the same file as"
-        echo "[\`$LATTICE_APK_NAME\`](https://github.com/$REPO/releases/tag/$TAG); installing it gives $VERSION, which then"
+        echo "**This is Lattice $VERSION** under a tag that Lattice for Android up to 26.11.1-intercom.20 can read:"
+        echo "they read versions labelled \`intercom\` alone, so they do not see \`$TAG\`. The APK is the same file as"
+        echo "[\`$APK_NAME\`](https://github.com/$REPO/releases/tag/$TAG); installing it gives $VERSION, which then"
         echo "follows the ordinary releases. For a new installation take [$TAG](https://github.com/$REPO/releases/tag/$TAG)."
         echo
         cat "$OUT/notes.md"
     } >"$BRIDGE_OUT/notes.md"
     (cd "$BRIDGE_OUT" && sha256sum "$BRIDGE_APK" android-update.json >SHA256SUMS)
     cmp -s "$OUT/$APK_NAME" "$BRIDGE_OUT/$BRIDGE_APK" || die "the bridge's APK is not the release's"
+    # What 26.11.1-intercom.15 to .20 require of the bridge, which no later change may break: its tag's version, the
+    # APK under a name they know for it, and the real version code, which Android checks the APK against.
+    python3 - "$BRIDGE_OUT/android-update.json" "$BRIDGE" "$BRIDGE_APK" "$VERSION_CODE" <<'PY'
+import json, sys
+manifest = json.load(open(sys.argv[1], encoding="utf-8"))
+expected = {"versionName": sys.argv[2], "apk": sys.argv[3], "versionCode": int(sys.argv[4])}
+for key, value in expected.items():
+    if manifest[key] != value:
+        sys.exit(f"the bridge's android-update.json has {key} {manifest[key]!r}, the installs up to 26.11.1-intercom.20 need {value!r}")
+PY
     ls -l "$BRIDGE_OUT"
 fi
 
@@ -307,7 +344,7 @@ else
     gh release create "$TAG" --repo "$REPO" --verify-tag --draft --latest=false \
         --title "[Android] Lattice $VERSION · arm64" --notes-file "$OUT/notes.md"
 fi
-gh release upload "$TAG" --repo "$REPO" --clobber "$OUT/$LATTICE_APK_NAME" "$OUT/$APK_NAME" "$OUT/android-update.json" "$OUT/SHA256SUMS"
+gh release upload "$TAG" --repo "$REPO" --clobber "$OUT/$APK_NAME" "$OUT/android-update.json" "$OUT/SHA256SUMS"
 if [[ $PRERELEASE == 1 ]]; then
     gh release edit "$TAG" --repo "$REPO" --draft=false --prerelease --latest=false
 else
@@ -319,7 +356,7 @@ if [[ -n "$BRIDGE" ]]; then
     echo "== Publishing the bridge $BRIDGE_TAG"
     git tag -f "$BRIDGE_TAG" "$TAG^{commit}"
     git push origin "refs/tags/$BRIDGE_TAG"
-    BRIDGE_TITLE="[Android] Lattice $VERSION · arm64 (for 26.11.1-intercom.7 and older)"
+    BRIDGE_TITLE="[Android] Lattice $VERSION · arm64 (for 26.11.1-intercom.20 and older)"
     if gh release view "$BRIDGE_TAG" --repo "$REPO" >/dev/null 2>&1; then
         gh release edit "$BRIDGE_TAG" --repo "$REPO" --title "$BRIDGE_TITLE" --notes-file "$BRIDGE_OUT/notes.md"
     else

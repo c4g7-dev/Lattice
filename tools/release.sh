@@ -1,38 +1,52 @@
 #!/usr/bin/env bash
 # Builds and publishes a Lattice desktop release. (The app was called InterCom up to
-# 1.12.35-intercom.14; version numbers, tags, branches and this repository keep that name.)
+# 1.12.35-intercom.14, and its versions read "intercom" up to 1.12.36-intercom.20; the branches
+# keep the name.)
 #
-#   tools/release.sh <version> --ci
-#   tools/release.sh <version> [--skip-build] [--no-publish]
+#   tools/release.sh <version> --ci [--no-bridge]
+#   tools/release.sh <version> [--skip-build] [--no-publish] [--no-bridge]
 #
-#   <version>      e.g. 1.12.35-intercom.15: the Element Web version Lattice is based on, then
-#                  Lattice's revision, still written "intercom.N": every install compares these
-#                  numbers and finds the releases by their tags, and the ones from before the
-#                  rename read nothing else. CHANGELOG.md must have a "## <version>" section.
+#   <version>      e.g. 1.12.36-lattice.21: the Element Web version Lattice is based on, then
+#                  "lattice" and Lattice's revision, which goes on from the last release
+#                  (1.12.36-intercom.20) and starts again at 1 with a new Element Web version.
+#                  CHANGELOG.md must have a "## <version>" section.
 #   --ci           build nothing here: commit the submodule pointers, tag and push, and let the
 #                  release workflow (.github/workflows/release.yml) build both targets and
-#                  publish the GitHub release. Needs GitHub Actions to be usable for the account.
+#                  publish the GitHub release and its bridge. Needs GitHub Actions to be usable
+#                  for the account.
 #   --skip-build   reuse the builds already in element-web/apps/desktop/{dist-release,dist-win}
 #   --no-publish   build and collect the assets in release/<version>/, then stop: no commit, no
 #                  tag, no push, no GitHub release
+#   --no-bridge    publish the release alone, without its bridge (below). Only once no install
+#                  up to 1.12.36-intercom.20 is left to update.
+#
+# The bridge. Installs up to 1.12.36-intercom.20 read versions and tags "<x.y.z>-intercom.<n>"
+# alone: a release labelled lattice is not one to them. So each release also goes out as
+# v<x.y.z>-intercom.<n>, the same revision under the old label, with the same two files under the
+# names those installs ask for that version by (Lattice-<x.y.z>-intercom.<n>-linux-x64.tar.gz,
+# Lattice-Setup-<x.y.z>-intercom.<n>-x64.exe) and their SHA256SUMS. They install it like any
+# release and are then the release itself, which reads both labels, puts a release above its
+# bridge, and takes no bridge for an update. The bridge is published after the release, and never
+# as "latest". An install that is offline for a while still finds an older bridge: it asks for the
+# 30 newest releases when the 5 newest hold no desktop release it can read.
 #
 # What it does without --ci:
 #   1. builds Element Call (embedded), the web app, the Linux app and the Windows installer,
 #      one heavy step at a time
-#   2. collects Lattice-<version>-linux-x64.tar.gz and Lattice-Setup-<version>-x64.exe, the same
-#      two files under the names from before the rename (InterCom-<version>-linux-x64.tar.gz,
-#      InterCom-Setup-<version>-x64.exe), and SHA256SUMS of all four in release/<version>/
-#   3. commits the submodule pointers, tags this repository v<version> and the two forks
-#      intercom-v<version>, and pushes branches and tags
+#   2. collects Lattice-<version>-linux-x64.tar.gz, Lattice-Setup-<version>-x64.exe and their
+#      SHA256SUMS in release/<version>/, and the bridge's in release/<version>/bridge-<bridge>/
+#   3. commits the submodule pointers, tags this repository v<version> (and the bridge's tag on
+#      the same commit) and the two forks lattice-v<version>, and pushes branches and tags
 #   4. creates or updates the GitHub release with the notes from CHANGELOG.md; files already
 #      on it are kept, and SHA256SUMS covers all of them. A new release is a draft until its
-#      files are on it.
+#      files are on it. Then the same for the bridge, with a line on what it is above the notes.
 #
 # The app updates itself from these releases (element-web/apps/desktop/src/intercom-updater.ts):
 # it needs the tag v<version>, this platform's file under a name it knows and SHA256SUMS, and it
-# knows its own version from INTERCOM_VERSION, which this script sets for the build. Installs up
-# to 1.12.35-intercom.14 know only the InterCom-… names, newer ones take Lattice-… first: leave
-# the old names out (LATTICE_LEGACY_ASSETS=0) only when no install that old is to be updated.
+# knows its own version from INTERCOM_VERSION, which this script sets for the build. The files
+# under the names from before the rename (InterCom-…), which the releases from 1.12.35-intercom.15
+# to .20 also had, are left out: the installs that know only those names (up to .14) take no file
+# from the renamed repository anyway, and every later one takes Lattice-… first.
 #
 # Before a release, go through docs/RELEASING.md: the changelog, the README, the list of changes
 # and the screenshots are part of it. The script warns, and goes on, when README.md or
@@ -44,7 +58,6 @@
 #
 # Environment:
 #   INTERCOM_REPO      GitHub repository of the release (default: taken from the origin remote)
-#   LATTICE_LEGACY_ASSETS  0 leaves out the copies under the InterCom-… names (default: 1)
 #   INTERCOM_WINEPREFIX  wine prefix for the Windows build
 #                        (default: ~/.cache/electron-builder/intercom-wine-prefix, never ~/.wine)
 #   WEBPACK_JOBS       caps the minifier's workers when memory is tight
@@ -56,18 +69,26 @@ VERSION=""
 SKIP_BUILD=0
 PUBLISH=1
 CI=0
+BRIDGE_WANTED=1
 for arg in "$@"; do
     case "$arg" in
         -h | --help) usage; exit 0 ;;
         --ci) CI=1 ;;
         --skip-build) SKIP_BUILD=1 ;;
         --no-publish) PUBLISH=0 ;;
+        --no-bridge) BRIDGE_WANTED=0 ;;
         -*) echo "Unknown option: $arg" >&2; exit 2 ;;
         *) VERSION="$arg" ;;
     esac
 done
-if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-intercom\.[0-9]+$ ]]; then
-    echo "Usage: tools/release.sh <version> [--ci | --skip-build | --no-publish]   (e.g. 1.12.35-intercom.1)" >&2
+VERSION_RE='^([0-9]+\.[0-9]+\.[0-9]+)-lattice\.([0-9]+)$'
+if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+-intercom\.[0-9]+$ ]]; then
+    echo "Versions read lattice since 1.12.36-lattice.21: tools/release.sh ${VERSION/-intercom./-lattice.}" >&2
+    echo "publishes it, and v$VERSION as its bridge for the installs up to 1.12.36-intercom.20." >&2
+    exit 2
+fi
+if [[ ! "$VERSION" =~ $VERSION_RE ]] || ((10#${BASH_REMATCH[2]} < 1)); then
+    echo "Usage: tools/release.sh <version> [--ci | --skip-build | --no-publish] [--no-bridge]   (e.g. 1.12.36-lattice.21)" >&2
     exit 2
 fi
 if ((CI && (SKIP_BUILD || !PUBLISH))); then
@@ -78,13 +99,27 @@ fi
 ROOT="$(cd "$(dirname "$(readlink -f "$0")")/.." && pwd)"
 cd "$ROOT"
 TAG="v$VERSION"
-FORK_TAG="intercom-v$VERSION"
+FORK_TAG="lattice-v$VERSION"
 DESKTOP="$ROOT/element-web/apps/desktop"
 OUT="$ROOT/release/$VERSION"
 FORKS=(element-web element-call)
+# The same release under the old label, for the installs up to 1.12.36-intercom.20
+BRIDGE=""
+if ((BRIDGE_WANTED)); then
+    BRIDGE="${VERSION/-lattice./-intercom.}"
+    BRIDGE_TAG="v$BRIDGE"
+    BRIDGE_OUT="$OUT/bridge-$BRIDGE"
+fi
 
 step() { printf '\n==> %s\n' "$*"; }
 die() { echo "release.sh: $*" >&2; exit 1; }
+
+# What orders two versions or tags of either label: the Element Web version, then the revision
+# (the label only tells a release from its bridge, which have the same revision)
+rank() { sed -E 's/^v//; s/-(intercom|lattice)\./ /' <<<"$1"; }
+
+# Whether release $1 is newer than release $2, by rank
+newer() { [[ "$(rank "$1")" != "$(rank "$2")" && "$(printf '%s\n' "$(rank "$1")" "$(rank "$2")" | sort -V | tail -n 1)" == "$(rank "$1")" ]]; }
 
 # The remote of a fork that the intercom branch is pushed to
 fork_remote() {
@@ -107,7 +142,7 @@ for tool in "${TOOLS[@]}"; do
 done
 [[ -n "$(notes)" ]] || die "CHANGELOG.md has no section '## $VERSION'"
 BASE="$(node -p "require('$DESKTOP/package.json').version")"
-[[ "$VERSION" == "$BASE"-intercom.* ]] || die "version $VERSION does not match Element Web $BASE"
+[[ "$VERSION" == "$BASE"-lattice.* ]] || die "version $VERSION does not match Element Web $BASE"
 if ((PUBLISH)); then
     command -v gh >/dev/null || die "gh is not on the PATH"
     gh auth status >/dev/null 2>&1 || die "gh is not logged in"
@@ -120,13 +155,23 @@ if ((PUBLISH)); then
         [[ -z "$(git -C "$fork" status --porcelain)" ]] || die "$fork has uncommitted changes"
     done
     if git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then die "tag $TAG exists already"; fi
+    if [[ -n "$BRIDGE" ]] && git rev-parse -q --verify "refs/tags/$BRIDGE_TAG" >/dev/null; then
+        die "tag $BRIDGE_TAG exists already: the bridge of $VERSION must be a tag of its own"
+    fi
+    # The installs compare the Element Web version and the revision: a release that is not above
+    # every one before it, of either label, would never be offered
+    NEWEST="$(git tag --list 'v[0-9]*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+-(intercom|lattice)\.[0-9]+$' |
+        while read -r tag; do printf '%s %s\n' "$(rank "$tag")" "$tag"; done | sort -V | tail -n 1 | cut -d' ' -f3 || true)"
+    if [[ -n "$NEWEST" ]] && ! newer "$VERSION" "$NEWEST"; then
+        die "$VERSION is not newer than the release $NEWEST: its revision must be above that one's"
+    fi
     REPO="${INTERCOM_REPO:-$(git remote get-url origin | sed -E 's#^(https://github\.com/|git@github\.com:)##; s#\.git$##')}"
     [[ "$REPO" == */* ]] || die "cannot tell the GitHub repository; set INTERCOM_REPO=owner/name"
 fi
 
 # The public repository is part of a release (docs/RELEASING.md): a release that changes what a
 # user sees changes these two files as well. Not an error: some releases change neither.
-PREVIOUS="$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -vxF "$TAG" | head -n 1 || true)"
+PREVIOUS="$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -vxF -e "$TAG" -e "v${BRIDGE:-$VERSION}" | head -n 1 || true)"
 if [[ -n "$PREVIOUS" ]]; then
     STALE=()
     for doc in README.md docs/CHANGES-FROM-ELEMENT.md; do
@@ -184,18 +229,20 @@ if ((!CI)); then
     cp "$LINUX_SRC" "$OUT/$LINUX_ASSET"
     cp "$WIN_SRC" "$OUT/$WIN_ASSET"
     ASSETS=("$LINUX_ASSET" "$WIN_ASSET")
-    # The same files under the names the app had before it became Lattice: what the updater of
-    # an install up to 1.12.35-intercom.14 looks for, in the release and in SHA256SUMS
-    if [[ "${LATTICE_LEGACY_ASSETS:-1}" != "0" ]]; then
-        LEGACY_LINUX_ASSET="InterCom-$VERSION-linux-x64.tar.gz"
-        LEGACY_WIN_ASSET="InterCom-Setup-$VERSION-x64.exe"
-        cp "$LINUX_SRC" "$OUT/$LEGACY_LINUX_ASSET"
-        cp "$WIN_SRC" "$OUT/$LEGACY_WIN_ASSET"
-        ASSETS+=("$LEGACY_LINUX_ASSET" "$LEGACY_WIN_ASSET")
-    fi
     (cd "$OUT" && sha256sum "${ASSETS[@]}" >SHA256SUMS)
     cat "$OUT/SHA256SUMS"
     ls -l "$OUT"
+
+    # The bridge: the same two files under the names an install up to 1.12.36-intercom.20 asks
+    # the release v$BRIDGE for (hard links: no second copy on the disk)
+    if [[ -n "$BRIDGE" ]]; then
+        mkdir -p "$BRIDGE_OUT"
+        BRIDGE_ASSETS=("Lattice-$BRIDGE-linux-x64.tar.gz" "Lattice-Setup-$BRIDGE-x64.exe")
+        ln "$OUT/$LINUX_ASSET" "$BRIDGE_OUT/${BRIDGE_ASSETS[0]}"
+        ln "$OUT/$WIN_ASSET" "$BRIDGE_OUT/${BRIDGE_ASSETS[1]}"
+        (cd "$BRIDGE_OUT" && sha256sum "${BRIDGE_ASSETS[@]}" >SHA256SUMS)
+        cat "$BRIDGE_OUT/SHA256SUMS"
+    fi
 
     if ((!PUBLISH)); then
         echo
@@ -215,17 +262,22 @@ for fork in "${FORKS[@]}"; do
     git -C "$fork" tag -a "$FORK_TAG" -m "Lattice $VERSION"
 done
 git tag -a "$TAG" -m "Lattice $VERSION"
+TAGS=("refs/tags/$TAG")
+if [[ -n "$BRIDGE" ]]; then
+    git tag -a "$BRIDGE_TAG" "$TAG^{commit}" -m "Lattice $VERSION, for the installs up to 1.12.36-intercom.20"
+    TAGS+=("refs/tags/$BRIDGE_TAG")
+fi
 
 step "Push"
 for fork in "${FORKS[@]}"; do
     remote="$(fork_remote "$fork")"
     git -C "$fork" push "$remote" intercom "refs/tags/$FORK_TAG"
 done
-git push origin main "refs/tags/$TAG"
+git push origin main "${TAGS[@]}"
 
 if ((CI)); then
     echo
-    echo "Pushed $TAG. The release workflow builds and publishes it; follow it with"
+    echo "Pushed $TAG${BRIDGE:+ and its bridge $BRIDGE_TAG}. The release workflow builds and publishes it; follow it with"
     echo "  gh run watch --repo $REPO"
     echo "  https://github.com/$REPO/actions/workflows/release.yml"
     exit 0
@@ -260,3 +312,26 @@ if ((DRAFT)); then
     gh release edit "$TAG" --repo "$REPO" --draft=false --latest
 fi
 gh release view "$TAG" --repo "$REPO"
+
+if [[ -n "$BRIDGE" ]]; then
+    step "The bridge $BRIDGE_TAG"
+    # After the release: an install that finds the bridge then finds the release in the same list,
+    # and takes its notes for "What's new" once it is the release
+    {
+        echo "**This is Lattice $VERSION** under a tag that Lattice and InterCom up to 1.12.36-intercom.20 can read:"
+        echo "they read versions labelled \`intercom\` alone, so they do not see \`$TAG\`. The files are those of"
+        echo "[$TAG](https://github.com/$REPO/releases/tag/$TAG) under the names those versions ask for; installing"
+        echo "one gives $VERSION, which then follows the ordinary releases. To install by hand, take $TAG."
+        echo
+        notes
+    } >"$BRIDGE_OUT/notes.md"
+    BRIDGE_TITLE="[Desktop] Lattice $VERSION · Linux & Windows (for 1.12.36-intercom.20 and older)"
+    gh release create "$BRIDGE_TAG" --repo "$REPO" --verify-tag --draft --latest=false \
+        --title "$BRIDGE_TITLE" --notes-file "$BRIDGE_OUT/notes.md"
+    (cd "$BRIDGE_OUT" && sha256sum -c SHA256SUMS)
+    for asset in "${BRIDGE_ASSETS[@]}" SHA256SUMS; do
+        gh release upload "$BRIDGE_TAG" --repo "$REPO" --clobber "$BRIDGE_OUT/$asset"
+    done
+    gh release edit "$BRIDGE_TAG" --repo "$REPO" --draft=false --latest=false
+    gh release view "$BRIDGE_TAG" --repo "$REPO"
+fi

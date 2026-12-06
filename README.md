@@ -6,8 +6,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/c4g7-dev/Lattice/releases/latest"><img src="https://img.shields.io/github/v/release/c4g7-dev/Lattice?filter=v*&label=Desktop&labelColor=101013&color=6875f5" alt="Newest desktop release"></a>
-  <a href="https://github.com/c4g7-dev/Lattice/releases?q=Android&expanded=true"><img src="https://img.shields.io/github/v/release/c4g7-dev/Lattice?filter=android-v*&label=Android&labelColor=101013&color=6875f5" alt="Newest Android release"></a>
+  <a href="https://github.com/c4g7-dev/Lattice/releases/latest"><img src="https://img.shields.io/github/v/release/c4g7-dev/Lattice?filter=v*-lattice.*&label=Desktop&labelColor=101013&color=6875f5" alt="Newest desktop release"></a>
+  <a href="https://github.com/c4g7-dev/Lattice/releases?q=Android&expanded=true"><img src="https://img.shields.io/github/v/release/c4g7-dev/Lattice?filter=android-v*-lattice.*&label=Android&labelColor=101013&color=6875f5" alt="Newest Android release"></a>
   <img src="https://img.shields.io/badge/Linux-x64-6875f5?labelColor=101013" alt="Linux x64">
   <img src="https://img.shields.io/badge/Windows-x64-6875f5?labelColor=101013" alt="Windows x64">
   <img src="https://img.shields.io/badge/Android-arm64-6875f5?labelColor=101013" alt="Android arm64">
@@ -33,9 +33,11 @@ project, not affiliated with or endorsed by Element.
 
 > [!NOTE]
 > **Lattice was called InterCom** up to desktop 1.12.35-intercom.14. An installed InterCom
-> updates itself to Lattice and keeps its profile and sign-in. Version numbers (`…-intercom.N`)
-> keep the old name. This repository was `c4g7-dev/InterCom` until 1.12.36-intercom.20; GitHub
-> forwards the old address. [Why, and what an update changes](docs/UPDATES.md#from-intercom-to-lattice).
+> updates itself to Lattice and keeps its profile and sign-in. Version numbers read `…-lattice.N`
+> since 1.12.36-lattice.21 (`…-intercom.N` before), and the installs from before still find them
+> ([how](docs/UPDATES.md#the-version-label)). This repository was `c4g7-dev/InterCom` until
+> 1.12.36-intercom.20; GitHub forwards the old address.
+> [Why, and what an update changes](docs/UPDATES.md#from-intercom-to-lattice).
 
 ## A look
 
@@ -215,7 +217,8 @@ Every change, with screenshots and the release that brought it:
 
 Desktop and Android are released together, each as a release of its own with the same revision.
 On the [releases page](https://github.com/c4g7-dev/Lattice/releases) their titles start with
-**[Desktop]** or **[Android]**.
+**[Desktop]** or **[Android]**. A title that ends *(for … -intercom.20 and older)* is a release's
+bridge for older installs: download from the release itself, whose version reads `lattice`.
 
 | | Platform | File | How |
 | :-: | --- | --- | --- |
@@ -226,16 +229,18 @@ On the [releases page](https://github.com/c4g7-dev/Lattice/releases) their title
 <details>
 <summary>Version numbers, checksums and the files named <code>InterCom-…</code></summary>
 
-- **Version numbers.** Desktop `1.12.36-intercom.N` (based on Element Web 1.12.36; 1.12.35 up to .18), Android
-  `26.11.1-intercom.N` (based on Element X 26.11.1). The part after `intercom.` is Lattice's
-  revision, the same on both from 14 on (Android went from 7 to 14). It still says `intercom`:
-  every install compares these numbers and finds the releases by their tags, and the installs
-  from before the rename can read nothing else.
+- **Version numbers.** Desktop `1.12.36-lattice.N` (based on Element Web 1.12.36; 1.12.35 up to .18), Android
+  `26.11.1-lattice.N` (based on Element X 26.11.1). The number after `lattice.` is Lattice's
+  revision, the same on both from 14 on (Android went from 7 to 14). Up to .20 the versions read
+  `intercom.N`; those installs read nothing else, so from .21 on each release also has a
+  **bridge**, the same files under the tag `v…-intercom.N` (`android-v…-intercom.N`) of the same
+  revision, which they update through ([how](docs/UPDATES.md#the-version-label)). For a download
+  by hand, take the release, not its bridge.
 - **Checksums.** Check a download against `SHA256SUMS` from the same release with
   `sha256sum -c SHA256SUMS --ignore-missing`.
-- **`InterCom-…` files.** A desktop release has each file a second time under the name from
-  before the rename. They are the same files; the updater of an installed InterCom looks for
-  them. Take the `Lattice-…` ones.
+- **`InterCom-…` files.** The desktop releases from 1.12.35-intercom.15 to .20 have each file a
+  second time under the name from before the rename, and an Android bridge has its APK under
+  that name: the same files, for the updaters that look for them. Take the `Lattice-…` ones.
 
 </details>
 

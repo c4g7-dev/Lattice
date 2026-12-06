@@ -7,12 +7,18 @@ commit.
 
 ## Names
 
-The app is Lattice; it was InterCom up to desktop 1.12.35-intercom.14. Version numbers keep the
-form `<Element version>-intercom.<N>` and the tags `v…` / `android-v…`: every install compares
-them and finds the releases by them, and the ones from before the rename read nothing else. The
-release titles say "[Desktop] Lattice <version> · Linux & Windows". The repository keeps its
-name until the installs out there are 1.12.35-intercom.15 or newer
-([why](UPDATES.md#from-intercom-to-lattice)); the forks are `lattice-…`, their branch `intercom`.
+The app is Lattice; it was InterCom up to desktop 1.12.35-intercom.14. Versions have the form
+`<Element version>-lattice.<N>` since 1.12.36-lattice.21 (`-intercom.<N>` up to .20), the tags
+`v…` / `android-v…`. Every install compares them and finds the releases by them, and the ones up
+to .20 read the old label alone: so each release also goes out as its **bridge**, the same files
+under the tag of the same revision labelled `intercom` (`v1.12.36-intercom.21`), which the scripts
+publish after it unless they are given `--no-bridge`; leave a bridge out only once no install up
+to .20 is left ([why](UPDATES.md#the-version-label)). `<N>` goes on from the last release, of
+either label, and the scripts refuse a version that is not above it. The release titles say
+"[Desktop] Lattice <version> · Linux & Windows". The repository is `c4g7-dev/Lattice`, called
+`c4g7-dev/InterCom` until 1.12.36-intercom.20 ([why it waited](UPDATES.md#from-intercom-to-lattice));
+the forks are `lattice-…`, their branch `intercom`, their tags `lattice-v<version>` and
+`lattice-android-v<version>` (`intercom-v…`, `intercom-android-v…` up to .20).
 
 ## Before the tag
 
@@ -44,8 +50,8 @@ case where that is right.
 ## The release
 
 ```sh
-tools/release.sh 1.12.35-intercom.13          # builds here, tags, pushes, publishes
-tools/release.sh 1.12.35-intercom.13 --ci     # tags and pushes; the workflow builds and publishes
+tools/release.sh 1.12.36-lattice.21          # builds here, tags, pushes, publishes it and its bridge
+tools/release.sh 1.12.36-lattice.21 --ci     # tags and pushes; the workflow builds and publishes
 ```
 
 `tools/release.sh --help` has the rest; Android is in [BUILDING.md](BUILDING.md#releasing). The
@@ -55,11 +61,15 @@ all its files on it (the script keeps it a draft until then).
 ## After the push
 
 1. The release has its files under their names (`Lattice-<version>-linux-x64.tar.gz`,
-   `Lattice-Setup-<version>-x64.exe`, the same two as `InterCom-<version>-linux-x64.tar.gz` and
-   `InterCom-Setup-<version>-x64.exe` for the installs from before the rename, `SHA256SUMS` of
-   all four), and `sha256sum -c SHA256SUMS` passes on a fresh download.
-2. `intercomVersion` in the `package.json` inside `resources/app.asar` is the version, on both
-   platforms, `intercomBrand` is `Lattice` and `productName` is still `InterCom` (the profile
+   `Lattice-Setup-<version>-x64.exe`, `SHA256SUMS` of both), and `sha256sum -c SHA256SUMS` passes
+   on a fresh download. Its bridge `v<Element version>-intercom.<N>` is published, not as
+   "latest", with the same two files as `Lattice-<Element version>-intercom.<N>-…` and their
+   `SHA256SUMS`, which passes too. (Up to .20 a release also had the two files as `InterCom-…`.)
+   The same for Android: `android-v<version>` with `Lattice-Android-<version>-arm64-v8a.apk`, and
+   its bridge with `InterCom-Android-<bridge>-arm64-v8a.apk` and an `android-update.json` naming
+   the bridge's version and the release's version code.
+2. `intercomVersion` in the `package.json` inside `resources/app.asar` is the version (labelled
+   `lattice`), on both platforms, `intercomBrand` is `Lattice` and `productName` is still `InterCom` (the profile
    directory and the keyring entry are named after it, see
    [UPDATES.md](UPDATES.md#from-intercom-to-lattice)), and neither `app.asar` nor `webapp.asar`
    holds a path of the build machine.

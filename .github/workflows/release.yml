@@ -2,7 +2,9 @@
 #
 # Runs when a tag v<version> is pushed (tools/release.sh <version> --ci does that), or by hand
 # for a version: `gh workflow run release.yml --ref v<version> -f version=<version>`
-# (with `-f publish=false` it only builds).
+# (with `-f publish=false` it only builds). The versions read lattice since 1.12.36-lattice.21; a
+# tag labelled intercom from then on is a release's bridge, which is not built here: the publish
+# job puts the release's files on it (see tools/release.sh).
 #
 # The release notes are the section of CHANGELOG.md for the version. Assets other workflows or
 # people put on the same release are kept: every file is uploaded on its own, and SHA256SUMS is
@@ -11,11 +13,11 @@ name: Release
 
 on:
     push:
-        tags: ["v*"]
+        tags: ["v*", "!v*-intercom.*"]
     workflow_dispatch:
         inputs:
             version:
-                description: "Version, e.g. 1.12.35-intercom.2 (builds the ref the workflow is run from)"
+                description: "Version, e.g. 1.12.36-lattice.21 (builds the ref the workflow is run from)"
                 required: true
                 type: string
             publish:
@@ -56,8 +58,8 @@ jobs:
               id: version
               run: |
                   version="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
-                  if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-intercom\.[0-9]+$ ]]; then
-                      echo "::error::'$version' is not a version like 1.12.35-intercom.2"
+                  if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-lattice\.[0-9]+$ ]]; then
+                      echo "::error::'$version' is not a version like 1.12.36-lattice.21"
                       exit 1
                   fi
                   if ! grep -qxF "## $version" CHANGELOG.md; then
@@ -111,16 +113,13 @@ jobs:
                   VERSION: ${{ steps.version.outputs.version }}
               run: |
                   base="$(node -p "require('./element-web/apps/desktop/package.json').version")"
-                  if [[ "$VERSION" != "$base"-intercom.* ]]; then
+                  if [[ "$VERSION" != "$base"-lattice.* ]]; then
                       echo "::error::version $VERSION does not match Element Web $base"
                       exit 1
                   fi
                   mkdir -p out webapp-out
                   cp "element-web/apps/desktop/dist-release/intercom-$base.tar.gz" \
                       "out/Lattice-$VERSION-linux-x64.tar.gz"
-                  # The same file under the name from before the rename, for the updater of
-                  # installs up to 1.12.35-intercom.14
-                  cp "out/Lattice-$VERSION-linux-x64.tar.gz" "out/InterCom-$VERSION-linux-x64.tar.gz"
                   # The Windows job packages this same web app
                   tar -C element-web/apps/web -czf webapp-out/webapp.tar.gz webapp
                   ls -l out webapp-out
@@ -201,7 +200,6 @@ jobs:
                   mkdir -p out
                   cp element-web/apps/desktop/dist-win/Lattice-Setup-x64.exe \
                       "out/Lattice-Setup-$VERSION-x64.exe"
-                  cp "out/Lattice-Setup-$VERSION-x64.exe" "out/InterCom-Setup-$VERSION-x64.exe"
                   ls -l out
 
             - uses: actions/upload-artifact@v7
@@ -276,3 +274,38 @@ jobs:
                   cat SHA256SUMS
                   gh release upload "v$VERSION" SHA256SUMS --clobber
                   gh release view "v$VERSION"
+
+            # The same two files for the installs up to 1.12.36-intercom.20, which read versions
+            # labelled intercom alone, under the tag tools/release.sh pushed for them (unless
+            # --no-bridge); after the release, never "latest", and once
+            - name: The bridge
+              run: |
+                  bridge="${VERSION/-lattice./-intercom.}"
+                  if ! gh api "repos/$GH_REPO/git/ref/tags/v$bridge" >/dev/null 2>&1; then
+                      echo "No tag v$bridge: no bridge"
+                      exit 0
+                  fi
+                  if gh release view "v$bridge" >/dev/null 2>&1; then
+                      echo "v$bridge is published already"
+                      exit 0
+                  fi
+                  mkdir bridge
+                  cp "built/Lattice-$VERSION-linux-x64.tar.gz" "bridge/Lattice-$bridge-linux-x64.tar.gz"
+                  cp "built/Lattice-Setup-$VERSION-x64.exe" "bridge/Lattice-Setup-$bridge-x64.exe"
+                  (cd bridge && LC_ALL=C sha256sum -- * >SHA256SUMS)
+                  {
+                      echo "**This is Lattice $VERSION** under a tag that Lattice and InterCom up to 1.12.36-intercom.20 can read:"
+                      echo "they read versions labelled \`intercom\` alone, so they do not see \`v$VERSION\`. The files are those of"
+                      echo "[v$VERSION](https://github.com/$GH_REPO/releases/tag/v$VERSION) under the names those versions ask for; installing"
+                      echo "one gives $VERSION, which then follows the ordinary releases. To install by hand, take v$VERSION."
+                      echo
+                      cat notes.md
+                  } >bridge-notes.md
+                  gh release create "v$bridge" --verify-tag --draft --latest=false \
+                      --title "[Desktop] Lattice $VERSION · Linux & Windows (for 1.12.36-intercom.20 and older)" \
+                      --notes-file bridge-notes.md
+                  for file in bridge/*; do
+                      gh release upload "v$bridge" "$file" --clobber
+                  done
+                  gh release edit "v$bridge" --draft=false --latest=false
+                  gh release view "v$bridge"

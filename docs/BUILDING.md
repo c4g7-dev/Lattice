@@ -136,14 +136,15 @@ compile libwebrtc for it); `./gradlew test runQualityChecks` in `element-call-an
 `./gradlew :features:callnative:impl:testDebugUnitTest :features:intercomupdate:impl:testDebugUnitTest`
 in `element-x-android`.
 
-Versions: the app is `<Element X version>-intercom.<n>` (`INTERCOM_REVISION` in
-`element-x-android/plugins/src/main/kotlin/Versions.kt`), with the `<n>` of the desktop release
-of the same round, 1 to 79. The version code is
-`((2000 + yy) * 10000 + mm * 100 + r) * 100 + 20 + n` for Element X `yy.mm.r`: 20 is the ABI
-digit of arm64-v8a, the one APK there is, and `<n>` is added to it, so 2026110127 for
-26.11.1-intercom.7 and 2026110135 for 26.11.1-intercom.15. A revision of two digits runs into
-the ABI's digit; the codes keep rising with `<n>` up to 79, where the next Element X version's
-begin; the library is `<upstream version>-intercom.<n>` (`VERSION_NAME` in
+Versions: the app is `<Element X version>-lattice.<n>` (`INTERCOM_REVISION` and `VERSION_LABEL`
+in `element-x-android/plugins/src/main/kotlin/Versions.kt`), with the `<n>` of the desktop release
+of the same round, 1 to 79; up to 26.11.1-intercom.20 the label was `intercom`
+([why it changed when it did](UPDATES.md#the-version-label)). The version code is
+`((2000 + yy) * 10000 + mm * 100 + r) * 100 + 20 + n` for Element X `yy.mm.r`, without the
+label: 20 is the ABI digit of arm64-v8a, the one APK there is, and `<n>` is added to it, so
+2026110127 for 26.11.1-intercom.7 and 2026110141 for 26.11.1-lattice.21. A revision of two
+digits runs into the ABI's digit; the codes keep rising with `<n>` up to 79, where the next
+Element X version's begin; the library is `<upstream version>-intercom.<n>` (`VERSION_NAME` in
 `element-call-android/gradle.properties`); the core is `<upstream version>-intercom.<n>`
 (`INTERCOM_VERSION` in `matrix-rust-rtc/scripts/build-intercom-android.sh`). When the core's
 version changes, change `matrix_rtc` in the library's catalog with it, and when the library's
@@ -154,17 +155,17 @@ changes, `element_call` in the app's.
 ```sh
 # CHANGELOG.md has a "## Android <app version>" section, the three forks are committed,
 # the APK is built with the release key
-tools/android-release.sh 26.11.1-intercom.15
+tools/android-release.sh 26.11.1-lattice.21
 ```
 
 It checks the APK (package, version name and code, the certificate of every release so far,
-signature schemes v2 and v3, arm64-v8a alone, no path of the build machine in the core), tags
-the three forks `intercom-android-v<app version>` and this repository `android-v<app version>`,
-pushes, and publishes the GitHub release "[Android] Lattice <app version> · arm64" with the APK
-under two names, `Lattice-Android-<app version>-arm64-v8a.apk` and
-`InterCom-Android-<app version>-arm64-v8a.apk`, with `android-update.json` and `SHA256SUMS`.
-The release is a draft until its files are on it, and is never marked "latest": that is the
-desktop's. `--no-publish` stops after collecting the
+signature schemes v2 and v3, arm64-v8a alone, no path of the build machine in the core) and that
+the version is above every release before it, tags the three forks
+`lattice-android-v<app version>` (`intercom-android-v…` up to 26.11.1-intercom.20) and this
+repository `android-v<app version>`, pushes, and publishes the GitHub release "[Android] Lattice
+<app version> · arm64" with `Lattice-Android-<app version>-arm64-v8a.apk`, `android-update.json`
+and `SHA256SUMS`, then its bridge (below). A release is a draft until its files are on it, and is
+never marked "latest": that is the desktop's. `--no-publish` stops after collecting the
 files in `release/android-<app version>/`; `--prerelease` publishes a pre-release, which the
 app offers only where "Offer pre-releases" is on. `tools/android-release.sh --help` has the rest.
 
@@ -177,11 +178,11 @@ of the newest one that is newer than itself:
 {
   "schema": 1,
   "package": "com.c4g7.intercom.android",
-  "versionCode": 2026110124,
-  "versionName": "26.11.1-intercom.4",
+  "versionCode": 2026110141,
+  "versionName": "26.11.1-lattice.21",
   "abi": "arm64-v8a",
   "minSdk": 24,
-  "apk": "InterCom-Android-26.11.1-intercom.4-arm64-v8a.apk",
+  "apk": "Lattice-Android-26.11.1-lattice.21-arm64-v8a.apk",
   "size": 130000000,
   "sha256": "<SHA-256 of the APK>",
   "notes": "<plain text, shown in the app>"
@@ -195,22 +196,27 @@ if it has that SHA-256 and the signing certificate of the running app, so **ever
 be signed with the same key**; the script refuses an APK that is not. A release the app should
 not offer yet stays a draft or a pre-release.
 
-The APK has two names since the app is called Lattice (26.11.1-intercom.15). 26.11.1-intercom.14
-and older take a release only if it has `InterCom-Android-<app version>-arm64-v8a.apk`, if
-`apk` in `android-update.json` is that name, and if the files' addresses begin with
-`https://github.com/c4g7-dev/InterCom/releases/download/`; so the file keeps being published
-under the old name and the manifest keeps naming it (the script checks that). Since the rename of
-this repository to `c4g7-dev/Lattice` those versions find no update any more; later versions
-take the file `apk` names, under either name, from either name of the repository
-(`ReleaseSelector.DOWNLOAD_PREFIXES` and `apkNames`).
+**The bridge.** 26.11.1-intercom.15 to .20 read versions labelled `intercom` alone: they do not
+see `android-v26.11.1-lattice.21`. So the script also publishes every release as
+`android-v<Element X version>-intercom.<n>`, the same revision under the old label, with the APK as
+`InterCom-Android-<that version>-arm64-v8a.apk`, an `android-update.json` that names that version
+and that file but the version code of the real APK (the same number: the label is not in it), and
+`SHA256SUMS`: the layout of every release from .15 to .20, which those versions take, and the
+script checks it. They install it and are then the release itself. From 26.11.1-lattice.21 on the
+app reads both labels, puts a release above its bridge, and takes the notes of the release, not
+the bridge's, for "What's new" (`InterComVersion`, `ReleaseSelector`). `--no-bridge` leaves the
+bridge out, once no install up to .20 is left to update; a release then reaches those installs
+through the newest bridge among the 30 newest releases, which is all they ask for.
 
-26.11.1-intercom.7 and older read a revision of one digit only: they do not see a tag such as
-`android-v26.11.1-intercom.14`. `tools/android-release.sh 26.11.1-intercom.14 --bridge
-26.11.1-intercom.9` also publishes the same APK as the release `android-v26.11.1-intercom.9`,
-whose `android-update.json` names the bridge's version and file and the version code of the
-real APK, which is what those versions compare and check. They install it and are then
-26.11.1-intercom.14. Newer versions order the bridge below the real release and ignore it. It
-is published once per Element X version at most, and 9 is the last tag the old versions read.
+The releases from 26.11.1-intercom.15 to .20 carried the APK under both names, and
+`android-update.json` named `InterCom-Android-…`: 26.11.1-intercom.14 and older take nothing
+else, and only from addresses below `https://github.com/c4g7-dev/InterCom/releases/download/`.
+Since the rename of this repository to `c4g7-dev/Lattice` those versions find no update any more,
+whatever a release holds; later versions take the file `apk` names, under either name, from
+either name of the repository (`ReleaseSelector.DOWNLOAD_PREFIXES` and `apkNames`). So the
+releases labelled `lattice` have the `Lattice-Android-…` APK alone. (Likewise 26.11.1-intercom.7
+and older, which read a revision of one digit and were given `android-v26.11.1-intercom.9`, a
+bridge to 26.11.1-intercom.14, before the rename.)
 
 ## Configuration
 
@@ -228,14 +234,16 @@ submodule commits the tag pins. This needs GitHub Actions to be usable for the r
 
 ```sh
 # CHANGELOG.md has a "## <version>" section, the forks' intercom branches are committed
-tools/release.sh 1.12.35-intercom.2 --ci
+tools/release.sh 1.12.36-lattice.21 --ci
 ```
 
-That commits the submodule pointers, tags the three repositories and pushes. The workflow then
-publishes the GitHub release with the notes from `CHANGELOG.md`, `Lattice-<version>-linux-x64.tar.gz`,
-`Lattice-Setup-<version>-x64.exe`, both again under the names from before the rename
-(`InterCom-…`, for the installs that look for those) and a `SHA256SUMS` over every file of the release; files
-that were added to the release by other means are kept. To build a tag again:
+That commits the submodule pointers, tags the three repositories (and the release's bridge,
+`v1.12.36-intercom.21`) and pushes. The workflow then publishes the GitHub release with the notes
+from `CHANGELOG.md`, `Lattice-<version>-linux-x64.tar.gz`, `Lattice-Setup-<version>-x64.exe` and a
+`SHA256SUMS` over every file of the release; files that were added to the release by other means
+are kept. Then it publishes the bridge, the same two files for the installs up to
+1.12.36-intercom.20 (see [UPDATES.md](UPDATES.md#the-version-label)); a tag labelled `intercom`
+does not start the workflow itself. To build a tag again:
 `gh workflow run release.yml --ref v<version> -f version=<version>`.
 
 Without `--ci`, `tools/release.sh <version>` builds both targets on this machine (the Windows

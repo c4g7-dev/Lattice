@@ -16,8 +16,9 @@ name](#from-intercom-to-lattice): an update, not a new installation.
 
 ## Install
 
-Download `Lattice-Android-<version>-arm64-v8a.apk` from the newest `android-v…` release and open
-it; allow your browser or file manager to install apps when Android asks. Android 7 or newer, on
+Download `Lattice-Android-<version>-arm64-v8a.apk` from the newest `android-v…-lattice.…` release
+(an `android-v…-intercom.…` release beside it is its bridge for older installs) and open it;
+allow your browser or file manager to install apps when Android asks. Android 7 or newer, on
 64-bit ARM. Check the file against the release's `SHA256SUMS` if you like:
 
 ```sh
@@ -211,11 +212,14 @@ that line, the phone and its Android version into an
   (the redirect scheme `com.c4g7.intercom.android` for `https://c4g7.com`), the accounts and
   everything stored. So the update installs over InterCom and you stay signed in; nothing has to
   be set up again. New sign-ins show "Lattice" as the client's name on the server. The version
-  still reads `26.11.1-intercom.<n>`, and `adb logcat -s InterComCall matrix-rtc InterCom` still
-  names the logs.
+  read `26.11.1-intercom.<n>` up to .20 and reads `26.11.1-lattice.<n>` from 26.11.1-lattice.21 on
+  ([how the older versions find it](UPDATES.md#the-version-label)), and
+  `adb logcat -s InterComCall matrix-rtc InterCom` still names the logs.
 - **The releases** are at `github.com/c4g7-dev/Lattice`, called `c4g7-dev/InterCom` until
-  26.11.1-intercom.20 (GitHub forwards the old address), and each carries the APK twice, as
-  `Lattice-Android-…` and as `InterCom-Android-…`. From 26.11.1-intercom.15 on the app accepts
+  26.11.1-intercom.20 (GitHub forwards the old address). From .15 to .20 each carried the APK
+  twice, as `Lattice-Android-…` and as `InterCom-Android-…`; since .21 a release has
+  `Lattice-Android-…` alone, and its bridge for the versions up to .20 has the APK as
+  `InterCom-Android-…`. From 26.11.1-intercom.15 on the app accepts
   both names of the APK and both names of the repository, which is what made the rename
   possible. InterCom 26.11.1-intercom.14 and older accept only addresses below
   `https://github.com/c4g7-dev/InterCom/releases/download/`, which GitHub no longer gives: they

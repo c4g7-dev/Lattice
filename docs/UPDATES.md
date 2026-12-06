@@ -2,7 +2,9 @@
 
 > Lattice was called **InterCom** up to desktop 1.12.35-intercom.14. An install of InterCom updates
 > itself to Lattice like to any other release and keeps its profile, its sign-in and its settings:
-> see [From InterCom to Lattice](#from-intercom-to-lattice).
+> see [From InterCom to Lattice](#from-intercom-to-lattice). The versions read `…-lattice.N` since
+> 1.12.36-lattice.21 (`…-intercom.N` before), and the installs from before find them: see
+> [The version label](#the-version-label).
 
 Both apps update themselves from the [releases of this repository](https://github.com/c4g7-dev/Lattice/releases).
 The desktop releases are tagged `v<version>`, the Android ones `android-v<version>`; each app
@@ -143,10 +145,12 @@ checked, and run silently on restart; it starts Lattice again. A start with `--h
 updates comes back with its window shown.
 
 **Which file.** A release has this platform's file as `Lattice-<version>-linux-x64.tar.gz` or
-`Lattice-Setup-<version>-x64.exe`, and for now also under the names from before the rename
-(`InterCom-<version>-linux-x64.tar.gz`, `InterCom-Setup-<version>-x64.exe`): the same files, all
-four in `SHA256SUMS`. Lattice takes the `Lattice-…` file where a release has it and the
-`InterCom-…` one otherwise; installs up to 1.12.35-intercom.14 know only the old names.
+`Lattice-Setup-<version>-x64.exe`, both in `SHA256SUMS`. Lattice takes the `Lattice-…` file where a
+release has it and the `InterCom-…` one otherwise. The releases from 1.12.35-intercom.15 to .20
+had the same files under the names from before the rename as well
+(`InterCom-<version>-linux-x64.tar.gz`, `InterCom-Setup-<version>-x64.exe`), the only ones that
+installs up to 1.12.35-intercom.14 know; those installs take no file from the renamed repository
+anyway, so the releases labelled `lattice` leave them out.
 
 **Never updates:** a build that is not a release, an unpackaged run, and a run with
 `--no-update`.
@@ -171,8 +175,10 @@ changes is what you see: the name, the icon, the shortcuts. What it leaves alone
   on working, and the install directory is replaced in place as before. On Windows the installer
   puts the new version into the same directory (`%LOCALAPPDATA%\Programs\intercom`), and the
   program file is still `InterCom.exe`; the task manager and the list of apps show "Lattice".
-- **The version numbers.** They still read `1.12.3x-intercom.N`: every install compares them and
-  finds the releases by their tags, and the ones from before the rename can read nothing else.
+- **The version numbers** up to 1.12.36-intercom.20: they read `1.12.3x-intercom.N`, since every
+  install compares them and finds the releases by their tags, and the ones from before the rename
+  read nothing else. They read `…-lattice.N` from 1.12.36-lattice.21 on, through a bridge for those
+  installs: see [The version label](#the-version-label).
 
 **Shortcuts on Windows.** The installer renames the Start menu shortcut and, if you kept it,
 the desktop shortcut from "InterCom" to "Lattice", and the entry under *Apps* reads "Lattice".
@@ -202,10 +208,44 @@ hand, by installing a newer release. The same holds for the Android app. The for
 code were renamed right away (`lattice-element-web` and so on, see the
 [README](../README.md#where-the-code-is)): nothing is downloaded from them.
 
+### The version label
+
+From desktop 1.12.36-lattice.21 and Android 26.11.1-lattice.21 on, the version reads **lattice**:
+`1.12.36-lattice.21`, tagged `v1.12.36-lattice.21` (`android-v26.11.1-lattice.21`). The revision
+goes on from the last version labelled intercom, .20, and starts again at 1 with a new Element
+version, as before. The Android version code has no label in it: it rises with the revision as
+it did.
+
+The installs up to .20 cannot read the new label: their updater takes tags `…-intercom.<n>` alone.
+So every release also goes out as a **bridge**: the same files under the tag of the same revision
+with the old label (`v1.12.36-intercom.21`, `android-v26.11.1-intercom.21`), named as those
+installs ask that version for them, with their checksums, and on Android an
+`android-update.json` with the version code of the real APK. The bridge's notes begin by saying
+what it is. An install up to .20 finds the bridge, shows "Lattice 1.12.36-intercom.21" in its
+update card or dialog, installs it as any update, and starts as 1.12.36-lattice.21. From then on
+it reads both labels, orders them by the Element version, then the revision, and at the same
+revision lattice above intercom (as semver orders them), so a bridge is never an update to it;
+**What's new** after the update shows the release's own notes, not the bridge's (it waits for
+the next check if the bridge is all it has seen). A bridge is published after its release, and
+never as the desktop's "latest".
+
+An install that was not running when a release came out still finds a bridge while one is among
+the repository's 30 newest releases: the desktop app asks for the 5 newest, and for 30 when none
+of them is a desktop release it can read; the Android app always asks for 30. The release scripts
+publish a bridge with every release until they are told not to (`--no-bridge`), once no install
+up to .20 is left to update. Installs up to .14 are out of reach whatever is published: they take
+files only from addresses under `c4g7-dev/InterCom` (see above).
+
+The versions up to .20 keep their label where they are named: in their own notes, in the rows of
+releases that an update skipped, and in the bridges' tags.
+
 ### Old installs
 
-- 1.12.35-intercom.14 and older are InterCom. They update themselves to Lattice by the files
-  under the old names.
+- 1.12.35-intercom.15 to 1.12.36-intercom.20 read versions labelled intercom alone. They update
+  themselves to the newest release through its bridge ([The version label](#the-version-label)).
+- 1.12.35-intercom.14 and older are InterCom. They updated themselves to Lattice by the files
+  under the old names; since the repository was renamed they find no update and have to be
+  updated once by hand.
 - 1.12.35-intercom.12 and older look every six hours, have no update button in the rail and
   show no release notes; they update themselves to a newer release as before.
 - 1.12.35-intercom.4 and older have no updater: install a newer release by hand once.
@@ -291,14 +331,16 @@ hand.
 
 **From InterCom to Lattice on Android.** 26.11.1-intercom.15 is the first Android release under
 the new name, and installs over InterCom as any update does: the package name
-(`com.c4g7.intercom.android`), the signing key, the accounts and the data are the same. A
-release carries the APK twice, as `Lattice-Android-<version>-arm64-v8a.apk` and as
-`InterCom-Android-<version>-arm64-v8a.apk`, both in `SHA256SUMS`, and `android-update.json`
-names the second: InterCom 26.11.1-intercom.14 and older take a release only if it has the APK
-under the old name, named by that file, at an address below
-`https://github.com/c4g7-dev/InterCom/releases/download/`. That last rule is why the repository
-kept its old name until after 26.11.1-intercom.20: GitHub's API gives the files of a renamed
-repository under its new name, which those versions refuse. From 26.11.1-intercom.15 on the app
-takes the APK under either name (the one `android-update.json` states, otherwise the first that
-`SHA256SUMS` lists) and files below `c4g7-dev/Lattice` or `c4g7-dev/InterCom`. Both rules are tests of the updater (`ReleaseSelectorTest`), the old versions' among
-them.
+(`com.c4g7.intercom.android`), the signing key, the accounts and the data are the same. The
+releases from 26.11.1-intercom.15 to .20 carried the APK twice, as
+`Lattice-Android-<version>-arm64-v8a.apk` and as `InterCom-Android-<version>-arm64-v8a.apk`, both
+in `SHA256SUMS`, and `android-update.json` named the second: InterCom 26.11.1-intercom.14 and
+older take a release only if it has the APK under the old name, named by that file, at an
+address below `https://github.com/c4g7-dev/InterCom/releases/download/`. That last rule is why
+the repository kept its old name until after 26.11.1-intercom.20: GitHub's API gives the files of
+a renamed repository under its new name, which those versions refuse. From 26.11.1-intercom.15 on
+the app takes the APK under either name (the one `android-update.json` states, otherwise the first
+that `SHA256SUMS` lists) and files below `c4g7-dev/Lattice` or `c4g7-dev/InterCom`. Both rules are
+tests of the updater (`ReleaseSelectorTest`), the old versions' among them. The releases labelled
+lattice have `Lattice-Android-…` alone, which their `android-update.json` names; their bridges
+(`android-v…-intercom.<n>`) have the APK as `InterCom-Android-…`, as .15 to .20 were given it.
