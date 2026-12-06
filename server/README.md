@@ -39,7 +39,7 @@ pinned to a released version, and one command moves the pins to the newest relea
 | Calls | [LiveKit](https://github.com/livekit/livekit) SFU | Calls, voice channels, screen share; VP9 and AV1 enabled for sharp shared text |
 | Call access | [MatrixRTC Authorization Service](https://github.com/element-hq/lk-jwt-service) (lk-jwt-service) | Turns a Matrix sign-in into a LiveKit token; advertised as a `livekit` transport with `livekit_service_url`, which Lattice for Android needs |
 | TURN | LiveKit's built-in TURN (UDP and TLS) | Calls through NAT and firewalls that allow only HTTPS |
-| Push | [ntfy](https://ntfy.sh/) | The UnifiedPush distributor and Matrix push gateway of Lattice for Android, for the ntfy app or the app's own push connection (*Push server*) |
+| Push | [ntfy](https://ntfy.sh/) | The push server and Matrix push gateway of Lattice for Android: its own push connection finds it by itself (`org.lattice.push` in `.well-known`), and the ntfy app can use it as its UnifiedPush distributor ([Push](#push-orglatticepush-in-well-known)) |
 | Front door | [Traefik](https://traefik.io/) | TLS from Let's Encrypt, routing, TURN over TLS on its own port |
 | Discovery | nginx | `/.well-known/matrix/{server,client,support}` |
 | Invite links | Lattice's invite service: one Python file of [`invites/`](invites), run on the official [Python](https://www.python.org/) image | Discord-style invite links for spaces (`https://matrix.example.org/invite/…`), private spaces included, with a helper account that only invites; on by default ([Invite links](#invite-links)) |
@@ -207,8 +207,9 @@ It checks `.well-known` (server, client, CORS, `rtc_foci`), the TLS certificate,
 versions, MAS discovery and dynamic client registration, MAS's `/login` compatibility layer,
 federation and signing keys, `/_matrix/client/v1/rtc/transports` (a `livekit` transport with
 `livekit_service_url`), lk-jwt-service (`/healthz`, `/sfu/get`), the LiveKit WebSocket,
-the media TCP port, TURN over UDP and TLS (with a real STUN request), ntfy's Matrix gateway,
-and the invite service: the `io.lattice.invites` key, `/_lattice/invites/v1/info` and CORS, the
+the media TCP port, TURN over UDP and TLS (with a real STUN request), ntfy (its Matrix gateway,
+the `org.lattice.push` key and whether a phone may subscribe without an account), and the
+invite service: the `io.lattice.invites` key, `/_lattice/invites/v1/info` and CORS, the
 helper account's registration (Synapse accepts its token and reaches the service) and the
 invite page. With a token (`--token`, or `--deep`) it also creates a private room, gets a
 LiveKit token from `/sfu/get` like Lattice for Android, opens the LiveKit WebSocket with it, has
@@ -390,9 +391,9 @@ nothing overwrites them:
 - **Everything the installer asked**: `settings.env`, then `lattice-server apply`. `apply`
   restarts exactly the services whose configuration changed (each carries a hash of its files
   in a label), and nothing when nothing changed. A few more
-  switches live there: `NTFY_PRIVATE=yes` (ntfy for accounts only; UnifiedPush keeps working
-  through the ntfy app signed in, not through Lattice for Android's own push connection, which
-  has no account), `INVITES_ENABLED` ([invite links](#invite-links)), `HTTP3_ENABLED`,
+  switches live there: `NTFY_PRIVATE=yes` (ntfy for accounts only, except the topics push
+  uses, see [Push](#push-orglatticepush-in-well-known)), `INVITES_ENABLED`
+  ([invite links](#invite-links)), `HTTP3_ENABLED`,
   `RTC_ADVERTISE_STABLE=yes` (also advertise the stable `m.livekit` transport;
   off because Lattice for Android picks the first transport), `MAX_UPLOAD_MB`, ports,
   `BIND_IP`, `LATTICE_MTU`, `UPLINK_MBPS` and `EGRESS_BUDGET_MBPS` (see below).
@@ -414,6 +415,43 @@ viewers together; Lattice uses it to choose the share's bitrate and resolution f
 of people watching (today the apps carry their own default). Set `EGRESS_BUDGET_MBPS` in
 `settings.env` to publish a different value, then `lattice-server apply`. Lattice's apps read
 the key from a coming release on; other clients ignore it.
+
+### Push: `org.lattice.push` in `.well-known`
+
+With ntfy on (the default), `https://<domain>/.well-known/matrix/client` names it:
+
+```json
+"org.lattice.push": {
+  "ntfy_url": "https://ntfy.example.org"
+}
+```
+
+Lattice for Android's own push connection, which it keeps where no distributor app such as
+ntfy is installed, reads the key when it registers (when the app starts) and subscribes there
+instead of at ntfy.sh, so notifications pass through no one else's server. A server picked by
+hand under *Push server* still comes first; a server without the key, or one whose ntfy cannot
+be used (unreachable, or refusing the subscription), means ntfy.sh. The app only takes an
+`https` address of a host and an optional port. Turning ntfy off (`NTFY_ENABLED=no`, then
+`lattice-server apply`) removes the key, and phones move to ntfy.sh the next time the app
+starts. Where another web server serves the domain's `.well-known`, copy the key from
+`config/wellknown/matrix/client`.
+
+**Private ntfy** (`NTFY_PRIVATE=yes`): everything needs an account except UnifiedPush topics,
+`up` followed by 12 random characters, which anybody may publish to (the homeserver) and
+subscribe to (the phones, which have no account):
+
+```yaml
+auth-default-access: deny-all
+auth-access:
+  - "*:up*:read-write"
+```
+
+The topic's long random name is its secret, as with UnifiedPush everywhere: nobody can list
+topics, and reading one means knowing its name. The rate limits stay as they are; pushes count
+against the phone that subscribed, and the homeserver's requests are exempt. Other topics need
+an account (`lattice-server compose exec ntfy ntfy user add NAME`, then
+`ntfy access NAME 'mytopic' read-write`). `lattice-server doctor` checks the key and tries a
+subscription without an account.
 
 Test mode: `--self-signed` (`TLS_MODE=selfsigned`) makes a self-signed certificate and lets the
 services accept each other's. Apps do not trust it; use it on a test machine only. A complete
@@ -528,6 +566,9 @@ Media:  clients ──► :7882/udp, :7881/tcp, :3478/udp (TURN), :30000-30199/u
   web image follows after the next upstream sync of the web fork; the switch will be one pin.
 - **Playbook variant, invite links**: the preset does not run the invite service yet; with
   the playbook, Lattice offers address links for public spaces only.
+- **Playbook variant, push**: the preset runs ntfy but does not advertise it in `.well-known`
+  (`org.lattice.push`) yet, so Lattice for Android's own push connection uses ntfy.sh there
+  unless the user sets the push server by hand.
 - **Playbook variant, account creation**: `lattice-playbook user` hands the password to Ansible
   in a mode-600 file, but upstream's `register-user` task then passes it to `mas-cli` on the
   server's command line. The Compose variant never does.

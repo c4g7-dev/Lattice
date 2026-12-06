@@ -415,7 +415,8 @@ Lattice is an independent community fork, published as is.
   service (on another server Lattice offers a public space's address); on Android a space's links
   cannot be listed or revoked.
 - Lattice for Android's own push connection, used where no distributor app such as ntfy is
-  installed, goes through ntfy.sh unless another push server is set: it sees when pushes arrive
+  installed, goes through the homeserver's own ntfy where it names one (Lattice Server does),
+  else through ntfy.sh unless another push server is set: that server sees when pushes arrive
   and their room and event IDs, never the text, the sender or the room's name.
 - On Samsung Galaxy phones, **Auto Blocker** blocks installing the APK and the app's own
   updates until it is switched off (Settings → Security and privacy → Auto Blocker). See
