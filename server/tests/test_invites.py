@@ -10,6 +10,7 @@ application service), the federation OpenID endpoint and .well-known/matrix/serv
 
 from __future__ import annotations
 
+import hashlib
 import http.client
 import json
 import logging
@@ -72,6 +73,9 @@ class FakeHomeserver:
         self.rooms: Dict[str, Room] = {}
         self.openid: Dict[str, str] = {}
         self.userinfo_calls = 0
+        self.access: Dict[str, str] = {}  # Matrix access tokens of people (the helper's is AS_TOKEN)
+        self.whoami_calls = 0
+        self.whoami_failure: Optional[tuple] = None
         self.registered = False
         self.displayname: Optional[str] = None
         self.service_url: Optional[str] = None
@@ -150,7 +154,17 @@ class FakeHomeserver:
             if user:
                 return 200, {"sub": user}
             return 401, {"errcode": "M_UNKNOWN_TOKEN", "error": "Access Token unknown or expired"}
-        if headers.get("Authorization") != f"Bearer {AS_TOKEN}":
+        auth = headers.get("Authorization") or ""
+        if path == "/_matrix/client/v3/account/whoami" and auth != f"Bearer {AS_TOKEN}":
+            with self.lock:
+                self.whoami_calls += 1
+            if self.whoami_failure:
+                return self.whoami_failure
+            user = self.access.get(auth[7:]) if auth.startswith("Bearer ") else None
+            if user:
+                return 200, {"user_id": user, "device_id": "DEVICE", "is_guest": False}
+            return 401, {"errcode": "M_UNKNOWN_TOKEN", "error": "Invalid access token passed."}
+        if auth != f"Bearer {AS_TOKEN}":
             return 401, {"errcode": "M_UNKNOWN_TOKEN", "error": "Invalid access token"}
         if seg[:3] != ["_matrix", "client", "v3"] and seg[:3] != ["_matrix", "client", "v1"]:
             return 404, {"errcode": "M_UNRECOGNIZED"}
@@ -247,6 +261,7 @@ class Base(unittest.TestCase):
         self.remote = FakeHomeserver("remote").start()
         for user in (ADA, BOB, CAROL, DAVE, ERIN):
             self.home.openid["tok-" + user[1:].split(":")[0]] = user
+            self.home.access["acc-" + user[1:].split(":")[0]] = user
         self.cfg = inv.Config(DOMAIN, self.home.url, AS_TOKEN, HS_TOKEN, "https://matrix.example.org/invite/",
                               os.path.join(self.tmp.name, "invites.sqlite3"), federation=self.federation,
                               federation_scheme="http", wellknown_port=self.remote.port,
@@ -272,11 +287,17 @@ class Base(unittest.TestCase):
 
     def call(self, method: str, path: str, body: Any = None, user: Optional[str] = None,
              server: str = DOMAIN, token: Optional[str] = None, raw: Optional[bytes] = None,
-             headers: Optional[Dict[str, str]] = None, prefix: str = inv.API_PREFIX):
+             headers: Optional[Dict[str, str]] = None, prefix: str = inv.API_PREFIX, openid: bool = False):
+        """An API call. With a user or token it authenticates as the apps do: with the Matrix
+        access token for managing links, with an OpenID token and the server name (openid=True)
+        for redeeming."""
         hdrs = dict(headers or {})
         if user is not None or token is not None:
-            hdrs["Authorization"] = "Bearer " + (token or "tok-" + user[1:].split(":")[0])
-            hdrs["X-Matrix-Server-Name"] = server
+            if openid:
+                hdrs["Authorization"] = "Bearer " + (token or "tok-" + user[1:].split(":")[0])
+                hdrs["X-Matrix-Server-Name"] = server
+            else:
+                hdrs["Authorization"] = "Bearer " + (token or "acc-" + user[1:].split(":")[0])
         data = raw
         if body is not None:
             data = json.dumps(body).encode()
@@ -298,7 +319,7 @@ class Base(unittest.TestCase):
         return data
 
     def redeem(self, code: str, user: str, ip: str = "203.0.113.1", **kw):
-        return self.call("POST", f"/v1/links/{code}/redeem", user=user, headers={"X-Real-Ip": ip}, **kw)
+        return self.call("POST", f"/v1/links/{code}/redeem", user=user, headers={"X-Real-Ip": ip}, openid=True, **kw)
 
     def transaction(self, txn: str, events: list, token: str = HS_TOKEN):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
@@ -382,11 +403,11 @@ class CreateTests(Base):
 
     def test_needs_authentication(self):
         path = f"/v1/spaces/{SPACE}/links"
-        self.assertError(self.call("POST", path, {}), 401, "M_UNAUTHORIZED")
-        self.assertError(self.call("POST", path, {}, headers={"Authorization": "Bearer tok-ada"}),
-                         401, "M_UNAUTHORIZED")
-        self.assertError(self.call("POST", path, {}, token="wrong"), 401, "M_UNAUTHORIZED")
-        self.assertError(self.call("POST", path, {}, token="tok-ada", server="bad name!"), 401, "M_UNAUTHORIZED")
+        self.assertError(self.call("POST", path, {}), 401, "M_MISSING_TOKEN")
+        self.assertError(self.call("POST", path, {}, headers={"Authorization": "Basic acc-ada"}),
+                         401, "M_MISSING_TOKEN")
+        self.assertError(self.call("POST", path, {}, token="wrong"), 401, "M_UNKNOWN_TOKEN")
+        self.assertEqual(self.svc.store.count(), 0)
 
     def test_bot_must_be_in_space_and_may_invite(self):
         self.space.members[BOT] = "leave"
@@ -487,7 +508,7 @@ class RevokeTests(Base):
         link = self.create(user=ADA)
         self.assertError(self.call("DELETE", f"/v1/links/{link['code']}", user=BOB), 403, "M_FORBIDDEN")
         self.assertError(self.call("DELETE", f"/v1/links/{link['code']}", user=CAROL), 403, "M_FORBIDDEN")
-        self.assertError(self.call("DELETE", f"/v1/links/{link['code']}"), 401, "M_UNAUTHORIZED")
+        self.assertError(self.call("DELETE", f"/v1/links/{link['code']}"), 401, "M_MISSING_TOKEN")
         self.assertEqual(self.call("GET", f"/v1/links/{link['code']}")[0], 200)
 
     def test_unknown(self):
@@ -602,27 +623,28 @@ class RedeemTests(Base):
 
 class OpenIDTests(Base):
     def test_cache(self):
-        self.create()
-        self.create()
-        self.call("GET", f"/v1/spaces/{SPACE}/links", user=ADA)
+        link = self.create()
+        self.assertEqual(self.redeem(link["code"], CAROL)[0], 200)
+        self.assertEqual(self.redeem(link["code"], CAROL)[0], 200)  # already invited: invited again
         self.assertEqual(self.home.userinfo_calls, 1)
         self.clock.advance(inv.OPENID_CACHE_MS)
-        self.create()
+        self.assertEqual(self.redeem(link["code"], CAROL)[0], 200)
         self.assertEqual(self.home.userinfo_calls, 2)
 
     def test_bad_token_and_its_cache(self):
-        path = f"/v1/spaces/{SPACE}/links"
-        self.assertError(self.call("GET", path, token="stolen"), 401, "M_UNAUTHORIZED")
-        self.assertError(self.call("GET", path, token="stolen"), 401, "M_UNAUTHORIZED")
+        link = self.create()
+        self.assertError(self.redeem(link["code"], None, token="stolen"), 401, "M_UNAUTHORIZED")
+        self.assertError(self.redeem(link["code"], None, token="stolen"), 401, "M_UNAUTHORIZED")
         self.assertEqual(self.home.userinfo_calls, 1)
         self.clock.advance(inv.OPENID_REFUSED_CACHE_MS)
-        self.assertError(self.call("GET", path, token="stolen"), 401, "M_UNAUTHORIZED")
+        self.assertError(self.redeem(link["code"], None, token="stolen"), 401, "M_UNAUTHORIZED")
         self.assertEqual(self.home.userinfo_calls, 2)
 
     def test_token_of_one_server_is_not_valid_for_another(self):
         self.remote.openid["tok-remote"] = "@mallory:remote"
-        self.assertError(self.call("GET", f"/v1/spaces/{SPACE}/links", token="tok-ada",
-                                   server=f"127.0.0.1:{self.remote.port}"), 401, "M_UNAUTHORIZED")
+        link = self.create()
+        self.assertError(self.redeem(link["code"], None, token="tok-ada", server=f"127.0.0.1:{self.remote.port}"),
+                         401, "M_UNAUTHORIZED")
 
     def test_other_server_with_port(self):
         server = f"127.0.0.1:{self.remote.port}"
@@ -633,13 +655,13 @@ class OpenIDTests(Base):
         self.assertEqual(status, 200, data)
         self.assertEqual(self.space.members[carol], "invite")
         self.assertEqual(self.remote.userinfo_calls, 1)
-        self.assertEqual(self.home.userinfo_calls, 1)  # Ada's
+        self.assertEqual(self.home.userinfo_calls, 0)  # Ada made the link with her access token
 
     def test_other_server_with_a_lying_answer(self):
         server = f"127.0.0.1:{self.remote.port}"
         self.remote.openid["tok-x"] = ADA  # claims a user of example.org
-        self.assertError(self.call("GET", f"/v1/spaces/{SPACE}/links", token="tok-x", server=server),
-                         401, "M_UNAUTHORIZED")
+        link = self.create()
+        self.assertError(self.redeem(link["code"], None, token="tok-x", server=server), 401, "M_UNAUTHORIZED")
 
     def test_wellknown_delegation(self):
         self.remote.wellknown = {"m.server": f"127.0.0.1:{self.remote.port}"}
@@ -656,16 +678,98 @@ class OpenIDTests(Base):
         self.assertEqual(verifier.federation_base("192.0.2.1:8000"), "http://192.0.2.1:8000")
 
 
+class AccessTokenTests(Base):
+    """Create, list and revoke take the Matrix access token, checked with the own homeserver's
+    whoami. An OpenID token, which the apps hand to the invite service of whichever server a link
+    comes from, is refused there: a malicious server could otherwise replay it here."""
+
+    spaces = f"/v1/spaces/{SPACE}/links"
+
+    def test_openid_token_refused_for_managing(self):
+        link = self.create()
+        for method, path, body in (("POST", self.spaces, {}), ("GET", self.spaces, None),
+                                   ("DELETE", f"/v1/links/{link['code']}", None)):
+            # Ada's valid OpenID token, sent the way the redeem call sends it
+            self.assertError(self.call(method, path, body, token="tok-ada", headers={"X-Matrix-Server-Name": DOMAIN}),
+                             401, "M_UNKNOWN_TOKEN")
+        self.assertEqual(self.home.userinfo_calls, 0)
+        self.assertEqual(self.svc.store.count(), 1)
+        self.assertIsNone(self.svc.store.get(link["code"])["revoked_at"])
+        # The same token still redeems: that only ever invites its own user
+        self.assertEqual(self.redeem(link["code"], ADA)[0], 200)
+        self.assertEqual(self.home.userinfo_calls, 1)
+
+    def test_access_token_refused_for_redeeming(self):
+        link = self.create()
+        self.assertError(self.redeem(link["code"], None, token="acc-carol"), 401, "M_UNAUTHORIZED")
+        self.assertNotIn(CAROL, self.space.members)
+
+    def test_access_token_manages_without_server_name(self):
+        status, data, resp = self.call("POST", self.spaces, {"expires_in_s": 3600, "max_uses": 5}, token="acc-ada")
+        self.assertEqual((status, data["created_by"]), (201, ADA), data)
+        self.assertEqual(resp.getheader("Access-Control-Allow-Origin"), "*")
+        status, data, _ = self.call("GET", self.spaces, token="acc-ada")
+        self.assertEqual((status, [link["created_by"] for link in data["links"]]), (200, [ADA]))
+        self.assertEqual(self.call("DELETE", f"/v1/links/{data['links'][0]['code']}", token="acc-ada")[0], 200)
+        self.assertEqual(self.home.whoami_calls, 1)
+
+    def test_cache_keeps_only_hashes(self):
+        for _ in range(2):
+            self.assertEqual(self.call("GET", self.spaces, user=ADA)[0], 200)
+        self.assertEqual(self.home.whoami_calls, 1)
+        self.clock.advance(inv.ACCESS_TOKEN_CACHE_MS - 1)
+        self.assertEqual(self.call("GET", self.spaces, user=ADA)[0], 200)
+        self.assertEqual(self.home.whoami_calls, 1)
+        self.clock.advance(1)
+        self.assertEqual(self.call("GET", self.spaces, user=ADA)[0], 200)
+        self.assertEqual(self.home.whoami_calls, 2)
+        self.assertEqual(list(self.svc.access.verified), [hashlib.sha256(b"acc-ada").hexdigest()])
+        self.assertNotIn("acc-ada", repr(vars(self.svc.access)))
+
+    def test_logged_out_token_and_the_refusal_cache(self):
+        self.assertEqual(self.call("GET", self.spaces, user=ADA)[0], 200)
+        del self.home.access["acc-ada"]  # logged out: trusted for at most the rest of 5 minutes
+        self.assertEqual(self.call("GET", self.spaces, user=ADA)[0], 200)
+        self.clock.advance(inv.ACCESS_TOKEN_CACHE_MS)
+        self.assertError(self.call("GET", self.spaces, user=ADA), 401, "M_UNKNOWN_TOKEN")
+        self.assertError(self.call("GET", self.spaces, user=ADA), 401, "M_UNKNOWN_TOKEN")
+        self.assertEqual(self.home.whoami_calls, 2)  # the refusal is kept for a minute
+        self.assertNotIn("acc-ada", repr(vars(self.svc.access)))
+        self.home.access["acc-ada"] = ADA  # (only to show when the homeserver is asked again)
+        self.clock.advance(inv.ACCESS_TOKEN_REFUSED_CACHE_MS)
+        self.assertEqual(self.call("GET", self.spaces, user=ADA)[0], 200)
+        self.assertEqual(self.home.whoami_calls, 3)
+
+    def test_only_people_of_this_server(self):
+        self.home.access["acc-eve"] = "@eve:remote"
+        self.assertError(self.call("GET", self.spaces, token="acc-eve"), 401, "M_UNKNOWN_TOKEN")
+        # whoami says the helper account for its own token: it manages nothing either
+        self.assertError(self.call("GET", self.spaces, token=AS_TOKEN), 401, "M_UNKNOWN_TOKEN")
+
+    def test_odd_tokens_never_reach_the_homeserver(self):
+        for token in ("acc ada", "x" * 4097, "acc-äda"):
+            self.assertError(self.call("GET", self.spaces, headers={"Authorization": "Bearer " + token}),
+                             401, "M_UNKNOWN_TOKEN")
+        self.assertEqual(self.home.whoami_calls, 0)
+
+    def test_homeserver_down_is_not_a_refusal(self):
+        self.home.whoami_failure = (500, {"errcode": "M_UNKNOWN"})
+        self.assertError(self.call("GET", self.spaces, user=ADA), 502, "M_UNKNOWN")
+        self.home.whoami_failure = None
+        self.assertEqual(self.call("GET", self.spaces, user=ADA)[0], 200)
+
+
 class PrivateServerTests(Base):
     allow_private = False
 
     def test_private_addresses_refused(self):
         self.remote.openid["tok-r"] = f"@r:127.0.0.1:{self.remote.port}"
-        self.assertError(self.call("GET", f"/v1/spaces/{SPACE}/links", token="tok-r",
-                                   server=f"127.0.0.1:{self.remote.port}"), 401, "M_UNAUTHORIZED")
+        link = self.create()
+        self.assertError(self.redeem(link["code"], None, token="tok-r", server=f"127.0.0.1:{self.remote.port}"),
+                         401, "M_UNAUTHORIZED")
         self.assertEqual(self.remote.userinfo_calls, 0)
         # The own server is asked inside the network, whatever its address
-        self.create()
+        self.assertEqual(self.redeem(link["code"], CAROL)[0], 200)
 
 
 class NoFederationTests(Base):

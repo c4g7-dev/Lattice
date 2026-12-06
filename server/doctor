@@ -732,22 +732,42 @@ class Doctor:
                 r.fail("LiveKit WebSocket with that token", line or "no answer",
                        "LiveKit refused the token: its API key and secret must match lk-jwt-service's")
             if self.invites_ok:
-                # The helper account is not in the temporary room: an answer of 409 shows that the
-                # service verified the OpenID token with the homeserver and asked about the room
-                resp = self.http.get(f"{self.invites_base}/v1/spaces/{urllib.parse.quote(room, safe='')}/links",
-                                     headers={"Authorization": "Bearer " + str(openid.get("access_token")),
-                                              "X-Matrix-Server-Name": str(openid.get("matrix_server_name"))})
-                if resp.status == 409 and errcode(resp) == "LATTICE_BOT_NOT_IN_SPACE":
-                    r.ok("invite service with that OpenID token", "verified the token, asked about the room")
-                else:
-                    r.fail("invite service with that OpenID token", describe(resp),
-                           "the service checks tokens at the homeserver's federation openid endpoint:\n"
-                           "lattice-server logs invites")
+                self.deep_invites(room, openid)
         finally:
             rid = urllib.parse.quote(room, safe="")
             self.http.post(f"{self.base_url}/_matrix/client/v3/rooms/{rid}/leave", {}, token=a.token)
             self.http.post(f"{self.base_url}/_matrix/client/v3/rooms/{rid}/forget", {}, token=a.token)
             r.info("temporary room", "left and forgotten")
+
+    def deep_invites(self, room: str, openid: Dict[str, Any]) -> None:
+        r, a = self.r, self.a
+        links = f"{self.invites_base}/v1/spaces/{urllib.parse.quote(room, safe='')}/links"
+        # The helper account is not in the temporary room: an answer of 409 shows that the service
+        # verified the access token with Synapse and asked about the room
+        resp = self.http.get(links, token=a.token)
+        if resp.status == 409 and errcode(resp) == "LATTICE_BOT_NOT_IN_SPACE":
+            r.ok("invite service with your access token", "verified the token, asked about the room")
+        else:
+            r.fail("invite service with your access token", describe(resp),
+                   "the service checks access tokens with Synapse's /account/whoami inside the\n"
+                   "Docker network: lattice-server logs invites")
+        # Managing links must refuse OpenID tokens: other servers' invite services get those
+        openid_headers = {"Authorization": "Bearer " + str(openid.get("access_token")),
+                          "X-Matrix-Server-Name": str(openid.get("matrix_server_name"))}
+        resp = self.http.get(links, headers=openid_headers)
+        if resp.status == 401 and errcode(resp) == "M_UNKNOWN_TOKEN":
+            r.ok("invite links managed with an OpenID token", "refused, as they must be")
+        else:
+            r.fail("invite links managed with an OpenID token", describe(resp) + ", expected 401 M_UNKNOWN_TOKEN",
+                   "the invite service predates the fix that refuses them: lattice-server update")
+        # Redeeming takes the OpenID token: 410 for a code that cannot exist shows it was verified
+        resp = self.http.post(f"{self.invites_base}/v1/links/AAAAAAAA/redeem", {}, headers=openid_headers)
+        if resp.status == 410 and errcode(resp) == "LATTICE_INVITE_INVALID":
+            r.ok("invite redeem with that OpenID token", "verified the token")
+        else:
+            r.fail("invite redeem with that OpenID token", describe(resp),
+                   "the service checks OpenID tokens at the homeserver's federation openid\n"
+                   "endpoint: lattice-server logs invites")
 
     def logout(self) -> None:
         if self.a.token and self.a.logout:

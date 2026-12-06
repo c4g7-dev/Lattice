@@ -10,7 +10,11 @@ python image with this file mounted read-only, so there is no image of its own t
 or update.
 
 What it serves (the contract Lattice's apps are built against, version 1):
-- an API under /_lattice/invites/v1 that creates, lists, revokes, previews and redeems links;
+- an API under /_lattice/invites/v1 that creates, lists, revokes, previews and redeems links.
+  Creating, listing and revoking take the caller's Matrix access token, checked with this
+  server's Synapse (so only its own users manage links); redeeming takes an OpenID token, so
+  users of any server can join. An OpenID token is never enough to manage links: the apps hand
+  one to the invite service of whichever server a link comes from;
 - a small self-contained page at /invite/{code};
 - the helper account @lattice-invites:<domain>, a Synapse application service. It joins a space
   when someone who may invite there invites it, and forgets the space and revokes its links when
@@ -79,6 +83,9 @@ TXN_RETENTION_MS = 7 * DAY_MS       # application service transaction IDs, for d
 # its expiry, so this saves most look-ups.
 OPENID_CACHE_MS = 10 * MINUTE_MS
 OPENID_REFUSED_CACHE_MS = MINUTE_MS
+# Access tokens (the management calls): a token that is logged out stops working within this time
+ACCESS_TOKEN_CACHE_MS = 5 * MINUTE_MS
+ACCESS_TOKEN_REFUSED_CACHE_MS = MINUTE_MS
 PREVIEW_CACHE_MS = 30_000
 # State events that change a preview: they drop the cached previews of their space
 PREVIEW_EVENTS = ("m.room.member", "m.room.name", "m.room.topic", "m.room.canonical_alias")
@@ -96,6 +103,7 @@ INFINITE = float("inf")
 SERVER_NAME_RE = re.compile(r"^(\[[0-9A-Fa-f:.]{2,45}\]|[A-Za-z0-9.-]{1,253})(:[0-9]{1,5})?$")
 ROOM_ID_RE = re.compile(r"^![\x21-\x2e\x30-\x7e]{1,254}$")  # printable, no "/" and no spaces
 USER_ID_RE = re.compile(r"^@[\x21-\x39\x3b-\x7e]+:[\x21-\x7e]+$")
+ACCESS_TOKEN_RE = re.compile(r"[\x21-\x7e]{1,4096}")  # printable, no spaces: safe in a header (fullmatch)
 
 DEFAULT_RELEASES_URL = "https://github.com/c4g7-dev/Lattice/releases/latest"
 USER_AGENT = "lattice-invites/1"
@@ -172,6 +180,11 @@ def unauthorized(error: str) -> ApiError:
 
 def forbidden(error: str) -> ApiError:
     return ApiError(403, "M_FORBIDDEN", error)
+
+
+def unknown_token() -> ApiError:
+    return ApiError(401, "M_UNKNOWN_TOKEN",
+                    "Managing invite links needs the Matrix access token of an account on this server")
 
 
 def bad_json(error: str) -> ApiError:
@@ -520,7 +533,57 @@ class RateLimiter:
 
 
 # --------------------------------------------------------------------------------------------
-# OpenID: who is calling
+# Access tokens: who manages links
+
+
+class AccessTokenVerifier:
+    """Turns a Matrix access token into a user ID of this server, through Synapse's
+    /_matrix/client/v3/account/whoami inside the network. The management calls (create, list,
+    revoke) take one: the apps send it only to the invite service of their own homeserver,
+    whereas an OpenID token goes to the service of whichever server a link comes from, which
+    could replay it here. Answers are kept by the token's SHA-256; tokens themselves never are."""
+
+    def __init__(self, cfg: Config, clock: Callable[[], int]):
+        self.cfg = cfg
+        self.clock = clock
+        self.lock = threading.Lock()
+        self.verified: Dict[str, Tuple[str, int]] = {}
+        self.refused: Dict[str, int] = {}
+        self.opener = urllib.request.build_opener(_NoRedirects())
+
+    def verify(self, token: str) -> str:
+        if not ACCESS_TOKEN_RE.fullmatch(token):
+            raise unknown_token()
+        key = hashlib.sha256(token.encode("ascii")).hexdigest()
+        now = self.clock()
+        with self.lock:
+            hit = self.verified.get(key)
+            if hit and hit[1] > now:
+                return hit[0]
+            if self.refused.get(key, 0) > now:
+                raise unknown_token()
+        status, data = http_json(self.opener, "GET", self.cfg.homeserver + "/_matrix/client/v3/account/whoami",
+                                 headers={"Authorization": "Bearer " + token})
+        user = data.get("user_id") if status == 200 and isinstance(data, dict) else None
+        if (isinstance(user, str) and USER_ID_RE.match(user) and user != self.cfg.bot_user_id
+                and server_of(user).lower() == self.cfg.server_name.lower()):
+            with self.lock:
+                if len(self.verified) > 10000:
+                    self.verified = {k: v for k, v in self.verified.items() if v[1] > now}
+                self.verified[key] = (user, now + ACCESS_TOKEN_CACHE_MS)
+            return user
+        if status in (200, 401, 403):
+            # An unknown, expired, logged-out or locked token, an OpenID token, or the helper account's
+            with self.lock:
+                if len(self.refused) > 10000:
+                    self.refused = {k: v for k, v in self.refused.items() if v > now}
+                self.refused[key] = now + ACCESS_TOKEN_REFUSED_CACHE_MS
+            raise unknown_token()
+        raise homeserver_failed(status, data)
+
+
+# --------------------------------------------------------------------------------------------
+# OpenID: who redeems
 
 
 class OpenIDVerifier:
@@ -693,6 +756,7 @@ class Service:
         self.store = Store(cfg.db_path)
         self.hs = Homeserver(cfg.homeserver, cfg.as_token)
         self.openid = OpenIDVerifier(cfg, clock)
+        self.access = AccessTokenVerifier(cfg, clock)
         self.redeems_by_ip = RateLimiter(cfg.redeems_per_minute, MINUTE_MS, clock)
         self.redeems_by_user = RateLimiter(cfg.redeems_per_minute, MINUTE_MS, clock)
         self.links_by_user = RateLimiter(cfg.links_per_hour, HOUR_MS, clock)
@@ -1121,9 +1185,22 @@ class Service:
         forwarded = (headers.get("X-Forwarded-For") or "").split(",")[0].strip()
         return forwarded or peer
 
-    def authenticate(self, headers: Mapping[str, str]) -> str:
+    @staticmethod
+    def bearer(headers: Mapping[str, str]) -> str:
         auth = (headers.get("Authorization") or "").strip()
-        token = auth[7:].strip() if auth[:7].lower() == "bearer " else ""
+        return auth[7:].strip() if auth[:7].lower() == "bearer " else ""
+
+    def authenticate_access(self, headers: Mapping[str, str]) -> str:
+        """Create, list and revoke: the caller's Matrix access token, a user of this server."""
+        token = self.bearer(headers)
+        if not token:
+            raise ApiError(401, "M_MISSING_TOKEN",
+                           "A Matrix access token is needed: Authorization: Bearer <access token>")
+        return self.access.verify(token)
+
+    def authenticate_openid(self, headers: Mapping[str, str]) -> str:
+        """Redeem: an OpenID token of the caller's homeserver, any server."""
+        token = self.bearer(headers)
         server_name = (headers.get("X-Matrix-Server-Name") or "").strip()
         if not token:
             raise unauthorized("An OpenID token is needed: Authorization: Bearer <access_token>")
@@ -1148,19 +1225,19 @@ class Service:
             space_id = seg[1]
             if not ROOM_ID_RE.match(space_id):
                 raise not_found("Not a room ID")
-            user = self.authenticate(headers)
+            user = self.authenticate_access(headers)
             if method == "POST":
                 return 201, self.create_link(space_id, user, body)
             return 200, self.list_links(space_id, user)
         if len(seg) == 2 and seg[0] == "links" and method == "GET":
             return 200, self.preview(seg[1])
         if len(seg) == 2 and seg[0] == "links" and method == "DELETE":
-            return 200, self.revoke_link(seg[1], self.authenticate(headers))
+            return 200, self.revoke_link(seg[1], self.authenticate_access(headers))
         if len(seg) == 3 and seg[0] == "links" and seg[2] == "redeem" and method == "POST":
             wait = self.redeems_by_ip.take(self.client_ip(headers, peer))
             if wait:
                 raise limited(wait)
-            user = self.authenticate(headers)
+            user = self.authenticate_openid(headers)
             wait = self.redeems_by_user.take(user)
             if wait:
                 raise limited(wait)
