@@ -78,6 +78,16 @@ http:
       service: livekit
       middlewares: [livekit-strip]
       tls: ${ROUTER_TLS}
+#%if INVITES_ENABLED
+
+    # Lattice's invite service: the page of an invite link (/invite/{code}) and its API
+    invites:
+      rule: "Host(`${MATRIX_HOST}`) && (PathPrefix(`/invite/`) || PathPrefix(`/_lattice/invites/`))"
+      entryPoints: [${HTTPS_ENTRYPOINTS}]
+      service: invites
+      middlewares: [security-headers]
+      tls: ${ROUTER_TLS}
+#%endif
 #%if NTFY_ENABLED
 
     # ntfy: UnifiedPush distributor for Lattice for Android, and its Matrix push gateway
@@ -140,6 +150,11 @@ http:
     livekit:
       loadBalancer:
         servers: [{url: "http://livekit:7880"}]
+#%if INVITES_ENABLED
+    invites:
+      loadBalancer:
+        servers: [{url: "http://invites:8080"}]
+#%endif
 #%if NTFY_ENABLED
     ntfy:
       loadBalancer:

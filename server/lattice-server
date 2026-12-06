@@ -22,7 +22,7 @@ ASSUME_YES=0
 # Settings written to settings.env, in this order
 SETTINGS_KEYS=(
     DOMAIN MATRIX_HOST SERVE_APEX ADMIN_USER ACME_EMAIL TLS_MODE REGISTRATION FEDERATION_ENABLED
-    NTFY_ENABLED NTFY_HOST NTFY_PRIVATE WEB_ENABLED WEB_HOST ADMIN_UI_ENABLED DRAUPNIR_ENABLED
+    NTFY_ENABLED NTFY_HOST NTFY_PRIVATE INVITES_ENABLED WEB_ENABLED WEB_HOST ADMIN_UI_ENABLED DRAUPNIR_ENABLED
     COTURN_ENABLED HTTP3_ENABLED RTC_ADVERTISE_STABLE MAX_UPLOAD_MB UPLINK_MBPS EGRESS_BUDGET_MBPS
     PUBLIC_IPV4 LOCAL_IPV4
     LATTICE_SUBNET LATTICE_MTU HTTP_PORT HTTPS_PORT TURN_TLS_PORT TURN_UDP_PORT LIVEKIT_TCP_PORT
@@ -319,6 +319,11 @@ collect_settings() {
         ask NTFY_HOST "Host name for ntfy" "$(setting NTFY_HOST "ntfy.${S[DOMAIN]}")"
         S[NTFY_PRIVATE]="$(setting NTFY_PRIVATE no)"
     fi
+    say ""
+    say "Invite links let people join a space through a link (https://${S[MATRIX_HOST]}/invite/...),"
+    say "private spaces included. A helper account, @lattice-invites, joins the spaces whose admins"
+    say "turn links on, and invites whoever opens a link. It can only invite."
+    ask_yn INVITES_ENABLED "Invite links for spaces?" "$(setting INVITES_ENABLED yes)"
     ask_yn WEB_ENABLED "Host Element Web, a client in the browser?" "$(setting WEB_ENABLED no)"
     if is_yes "${S[WEB_ENABLED]}"; then
         ask WEB_HOST "Host name for the web client" "$(setting WEB_HOST "element.${S[DOMAIN]}")"
@@ -442,6 +447,8 @@ generate_secrets() {
     gen TURN_SHARED_SECRET rand_hex 32
     gen LK_JWT_AS_TOKEN rand_hex 32
     gen LK_JWT_HS_TOKEN rand_hex 32
+    gen INVITES_AS_TOKEN rand_hex 32
+    gen INVITES_HS_TOKEN rand_hex 32
     gen MAS_ADMIN_CLIENT_ID new_ulid
     gen MAS_ADMIN_CLIENT_SECRET rand_hex 32
     gen DRAUPNIR_PASSWORD rand_hex 24
@@ -517,6 +524,19 @@ render() {
     fi
 }
 
+# own_data_dir DIR UID PIN: DIR must belong to UID, the user a container runs as. As root
+# directly, otherwise in a short-lived container of the image pinned as PIN.
+own_data_dir() {
+    local dir="$1" uid="$2" pin="$3" image
+    [[ "$(stat -c %u "$dir")" == "$uid" ]] && return 0
+    if [[ $EUID -eq 0 ]]; then
+        chown "$uid:$uid" "$dir"
+    else
+        image="$(grep "^$pin=" "$DIR/versions.env" | cut -d= -f2-)"
+        docker run --rm --user 0 --network none --entrypoint chown -v "$dir:/data" "$image" "$uid:$uid" /data
+    fi
+}
+
 prepare_data_dirs() {
     mkdir -p "$DIR"/data/{postgres,synapse,traefik,ntfy,draupnir} "$DIR/backups" "$DIR/versions.history" "$DIR/.state"
     chmod 700 "$DIR/backups" "$DIR/.state"
@@ -524,14 +544,14 @@ prepare_data_dirs() {
     # database directory inside it stays 0700 and owned by that user
     chmod 755 "$DIR/data/postgres"
     # Synapse runs as 991:991 and must own its data
-    if [[ "$(stat -c %u "$DIR/data/synapse")" != 991 ]]; then
-        if [[ $EUID -eq 0 ]]; then
-            chown 991:991 "$DIR/data/synapse"
-        else
-            local image
-            image="$(grep '^SYNAPSE_IMAGE=' "$DIR/versions.env" | cut -d= -f2-)"
-            docker run --rm --user 0 --entrypoint chown -v "$DIR/data/synapse:/data" "$image" 991:991 /data
+    own_data_dir "$DIR/data/synapse" 991 SYNAPSE_IMAGE
+    # The invite service runs as nobody (65534) and keeps its database there
+    if is_yes "$(setting INVITES_ENABLED yes)"; then
+        if [[ ! -d "$DIR/data/invites" ]]; then
+            mkdir -p "$DIR/data/invites"
+            chmod 700 "$DIR/data/invites"
         fi
+        own_data_dir "$DIR/data/invites" 65534 PYTHON_IMAGE
     fi
 }
 
@@ -665,6 +685,7 @@ print_summary() {
     is_yes "$(setting WEB_ENABLED)" && say "Web client:        https://$(setting WEB_HOST)$(https_suffix)"
     say "Call budget:       $(python3 "$LIB/render.py" --templates "$TEMPLATES" --instance "$DIR" --print-value EGRESS_BUDGET_MBPS) Mbit/s for screen shares (io.lattice.media in .well-known)"
     is_yes "$(setting ADMIN_UI_ENABLED)" && say "Admin interface:   $url/admin/"
+    is_yes "$(setting INVITES_ENABLED yes)" && say "Invite links:      $url/invite/...  (helper account @lattice-invites:$(setting DOMAIN))"
     say ""
     say "Check everything from outside: lattice-server doctor   (or server/doctor $(setting DOMAIN) on any machine)"
     say "Updates: lattice-server check-updates / update; backups: lattice-server backup"
@@ -808,6 +829,7 @@ cmd_doctor() {
         --turn-udp-port "$(setting TURN_UDP_PORT 3478)" --turn-tls-port "$(setting TURN_TLS_PORT 5349)")
     is_yes "$(setting NTFY_ENABLED)" && args+=(--ntfy "https://$(setting NTFY_HOST)$(https_suffix)")
     is_yes "$(setting COTURN_ENABLED)" && args+=(--coturn-port "$(setting COTURN_PORT 3479)")
+    is_yes "$(setting INVITES_ENABLED yes)" && args+=(--invites)
     is_yes "$(setting FEDERATION_ENABLED yes)" || args+=(--no-federation)
     [[ -n "$(setting PUBLIC_IPV4)" ]] && args+=(--public-ip "$(setting PUBLIC_IPV4)")
     [[ "$(setting TLS_MODE)" == selfsigned ]] && args+=(--insecure)
@@ -969,6 +991,10 @@ cmd_update() {
         confirm "Update now (backs up the databases first)?" || exit 1
     fi
 
+    # Components and secrets that this Lattice Server added since the last install or update
+    generate_secrets
+    sync_pins
+
     step "Backing up first"
     snapshot_versions "$stamp" before-update
     dump_databases "$DIR/backups/pre-update-$stamp"
@@ -982,6 +1008,7 @@ cmd_update() {
         ((rc == 10 || rc == 0 || rc == 2)) || die "could not bump the pins"
     fi
     render
+    prepare_data_dirs
     validate_compose
     start_stack
     rm -f "$DIR/.state/updates-available"
@@ -1155,6 +1182,7 @@ cmd_rollback() {
     snapshot_versions "$stamp" rolled-back
     cp "$DIR/versions.history/$last" "$DIR/versions.env"
     mv "$DIR/versions.history/$last" "$DIR/versions.history/${last%.env}.used"
+    sync_pins  # components added since then keep their current pins
     render
     start_stack
     ok "rolled back"
@@ -1266,10 +1294,23 @@ cmd_backup() {
     local paths=(settings.env secrets.env versions.env config/synapse/homeserver.d config/mas/config.local.yaml
         data/traefik data/ntfy data/draupnir data/synapse)
     [[ -f "$DIR/compose.override.yaml" ]] && paths+=(compose.override.yaml)
-    local excludes=()
+    local excludes=() snapshot=0
     ((media)) || excludes+=(--exclude=data/synapse/media_store)
-    if ! tar_as_root -C "$DIR" "${excludes[@]}" -czf "$work/instance.tar.gz" "${paths[@]}" ||
-        ! tar -C "$work" -cf "$archive" synapse.dump mas.dump instance.tar.gz; then
+    if [[ -d "$DIR/data/invites" ]]; then
+        paths+=(data/invites)
+        # The invite links: a consistent copy of the running service's SQLite database goes into
+        # the archive under the database's own name, instead of the file it is writing to
+        if [[ -n "$(compose ps -q invites 2>/dev/null)" ]] &&
+            compose exec -T invites python /app/lattice_invites.py snapshot /data/backup.sqlite3 >/dev/null; then
+            snapshot=1
+            excludes+=(--exclude=data/invites/invites.sqlite3 --exclude='data/invites/invites.sqlite3-*'
+                --transform='s,^data/invites/backup\.sqlite3$,data/invites/invites.sqlite3,')
+        fi
+    fi
+    local rc=0
+    tar_as_root -C "$DIR" "${excludes[@]}" -czf "$work/instance.tar.gz" "${paths[@]}" || rc=$?
+    ((snapshot)) && { compose exec -T invites rm -f /data/backup.sqlite3 || true; }
+    if ((rc != 0)) || ! tar -C "$work" -cf "$archive" synapse.dump mas.dump instance.tar.gz; then
         rm -rf "$work" "$archive"
         die "the backup failed (nothing was kept)"
     fi
@@ -1321,11 +1362,18 @@ cmd_restore() {
         mv "$DIR/data/postgres" "$DIR/data/postgres.before-restore-$stamp"
         say "the old database files are kept in data/postgres.before-restore-$stamp"
     fi
+    # The invite service's database likewise: a journal of the old one must not meet the restored
+    # one. (Its directory belongs to the service's user: whether it is empty cannot be seen here.)
+    if [[ -d "$DIR/data/invites" ]]; then
+        mv "$DIR/data/invites" "$DIR/data/invites.before-restore-$stamp"
+        say "the old invite links are kept in data/invites.before-restore-$stamp"
+    fi
     # Parents that the archive does not list are made by tar; when tar runs in a container as
     # root (see tar_as_root) they would belong to root
     mkdir -p "$DIR/config/synapse" "$DIR/config/mas" "$DIR/data"
     tar_as_root -C "$DIR" -xzf "$work/instance.tar.gz"
     load_instance
+    generate_secrets  # a backup of an older Lattice Server lacks the secrets of newer components
     sync_pins
     selfsigned_cert
     render

@@ -1,0 +1,18 @@
+# Lattice Server: application service registration of the invite service, generated from
+# server/templates/synapse/lattice-invites.yaml.tmpl. Its helper account @lattice-invites joins
+# the spaces whose admins turn invite links on, and invites the people who open a link. It has
+# no password and cannot sign in; only the invite service acts as it, with as_token.
+id: lattice-invites
+url: "http://invites:8080"
+as_token: "${INVITES_AS_TOKEN}"
+hs_token: "${INVITES_HS_TOKEN}"
+sender_localpart: lattice-invites
+# It invites on behalf of whoever opens a link: the service has rate limits of its own
+rate_limited: false
+namespaces:
+  # Exactly one user, exclusively: nobody can register or claim the helper account's name
+  users:
+    - exclusive: true
+      regex: "^@lattice-invites:${DOMAIN_REGEX}$"
+  rooms: []
+  aliases: []
