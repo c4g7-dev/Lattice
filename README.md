@@ -138,7 +138,8 @@ stand-in, as there is no media server behind it. More, with every change:
   [Lattice Server](server/README.md#invite-links); the space's settings list its links, to revoke
   them
 - *Join with an invite link* in the rail's + menu, and invite links in messages and on the invite
-  page open in the app, with the space's name, topic and members before you join
+  page open in the app, with the space's name, topic and members before you join, and the
+  invite's server when it is not yours
 - A welcome screen for a space's new members: its description and up to five channels to start
   in, each a click away, written in the space's settings and shown once, on the desktop and
   Android
@@ -193,8 +194,8 @@ stand-in, as there is no media server behind it. More, with every change:
 - After an update, **What's new** shows the release's picture and its highlights under *New*,
   *Improved* and *Fixed*, with the full notes one click away
 - A near-black theme in layers and a light one; own profile, installs next to Element
-- Settings over the whole window, with their menu down the side; a call in its floating window
-  stays above them
+- Settings over the whole window, one click from the cog, with their menu down the side; a call
+  in its floating window stays above them
 - A room you click is marked at once, and its header and messages come in together
 
 <p><img src="docs/images/update-card.png" width="760" alt="The update card at four widths for Lattice 1.12.36-intercom.20: ready with the first highlight, Later and Update; downloading with its bar; narrower; and the mark with Update alone"></p>

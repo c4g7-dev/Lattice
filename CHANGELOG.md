@@ -12,6 +12,10 @@ up to 1.12.35-intercom.14; the entries below say what the app was called when th
 | --- | --- |
 | ![Three messages with link cards under them: Nora Quayle's link to news.example.org with a card edged in orange, Harbour News, the title "The harbour's new lights go on this weekend", two lines of description and a wide picture of the sun setting over the sea; Tomas Ferrand's youtu.be link with a YouTube card, "Building a weather station from a jam jar", a 16:9 picture with a play button and YouTube in its corner; Ida Brekke's link to wiki.example.org with a card, "Weather station", its description and a small square picture beside it](https://raw.githubusercontent.com/c4g7-dev/Lattice/v1.12.36-lattice.21/docs/images/link-previews.png) | ![Tomas Ferrand's YouTube card saying "Playing in the mini player" where its video was, Nora Quayle's answer under it, and in the corner the mini player: YouTube, "Building a weather station fro…", the buttons Back to the message, Full screen and Close over the playing video](https://raw.githubusercontent.com/c4g7-dev/Lattice/v1.12.36-lattice.21/docs/images/mini-player.png) |
 
+| Invite friends to a space | Join with an invite link from another server |
+| --- | --- |
+| ![Invite friends to Harbour over a channel: a search field, Search for people to invite, then Or send an invite link to a friend with the link https://matrix.example.o… and Copy, and under it Your invite link expires in 7 days. and Edit invite link](https://raw.githubusercontent.com/c4g7-dev/Lattice/v1.12.36-lattice.21/docs/images/invite-link.png) | ![Join with an invite link over a channel: the link …ice.example.net/invite/Rw4nTk8B in its field over Paste an invite link, or a matrix.to address., then You've been invited to join, Northshore Rowing, Early outings on the estuary, all levels welcome., 31 members, This invite comes from lattice.example.net., and Join](https://raw.githubusercontent.com/c4g7-dev/Lattice/v1.12.36-lattice.21/docs/images/join-invite-other-server.png) |
+
 | A space's welcome screen and its settings | Settings over the whole window |
 | --- | --- |
 | ![On the left, the Welcome screen tab of a space's settings: "Show a welcome screen to new members" turned on, the description "A harbour for people who build weather stations. Say hi, then show us yours. New here? Start with the rules." at 108/300, and under "Channels to get started in" 4/5 numbered rows, each with its channel picked from the space (#rules, #hello, #builds, Deck · Voice channel), an emoji field with a button for the emoji picker (a scroll, a waving hand, none, none), its title with a counter (Read the rules, Say hello, Show your station, Hang out on deck) and buttons to move it up or down and remove it; under them Add channel, then Save, Cancel and Preview. On the right, the welcome screen itself: the space's picture of a sun rising over the sea, "Welcome to Weather Harbour!", the description in grey, and under Get started a row per channel with its emoji (a # for #builds and a speaker for Deck), its title in bold, its name under it and a chevron, then Got it](https://raw.githubusercontent.com/c4g7-dev/Lattice/v1.12.36-lattice.21/docs/images/welcome.png) | ![User settings over the whole window: on the left a darker panel with the menu under the headings User settings (Account, Devices, Appearance, Notifications, Preferences, Keyboard, Sidebar, Voice & Video, Security & Privacy, Encryption), App settings (Labs, Help & About) and Lattice; on the right the Account page under its heading, with Ada's picture, display name and username @ada:example.org; at the top right a round close button with ESC under it](https://raw.githubusercontent.com/c4g7-dev/Lattice/v1.12.36-lattice.21/docs/images/settings-full-window.png) |
@@ -22,7 +26,7 @@ up to 1.12.35-intercom.14; the entries below say what the app was called when th
 
 - New · **Link previews as cards.** A link in a message gets a card with the site's name, the page's title, a short description and its picture.
 - New · **Videos in the chat, and a mini player.** YouTube, Vimeo and video links play in their card and go on in a small window in a corner when you scroll away or change chats.
-- New · **Invite links.** Invite people gives a link to copy, and whoever opens it joins the space, a private one too, on servers with Lattice Server.
+- New · **Invite links.** Invite people gives a link to copy, and whoever opens it joins the space, a private one too, on servers with Lattice Server. Join with an invite link shows the space before you join, and its server when it isn't yours.
 - New · **Welcome screens for spaces.** New members see the space's description and a few channels to start in, written by its admins in the space's settings.
 - New · **Settings take the whole window.** User, space and room settings fill the window, with their menu down the side.
 - Improved · **Switching rooms.** The room you click is marked at once, and its header and messages appear together, without an empty frame or pictures fading in.
@@ -116,7 +120,9 @@ one it shows "Error 153"); that YouTube accepts it is to be tried in the install
   - **Join with an invite link**, new in the space rail's + menu, takes
     `https://<host>/invite/<code>` (not the bare code) and shows the space's name, topic and
     member count; **Join** has the link's server invite you, joins the space and opens it, with
-    its welcome screen if it has one. A `https://matrix.to/#/…` address joins the way Element
+    its welcome screen if it has one. An invite from another server than yours (neither your
+    homeserver's host nor the server in your user ID) says so under the preview: *This invite
+    comes from lattice.example.net.* A `https://matrix.to/#/…` address joins the way Element
     joins an address. A click on an invite link in a message opens the same dialog instead of the
     browser, and so does the invite page's **Open in Lattice**: the desktop app registers
     `lattice://` beside `intercom://` (macOS: the app's URL types; Linux: the .deb's desktop file
@@ -127,6 +133,14 @@ one it shows "Error 153"); that YouTube accepts it is to be tried in the install
     for your own links or anyone's if you may change the space's settings, and **Turn off invite
     links**, which removes the helper account after a confirmation and stops every link of the
     space.
+  - **What each server is given.** Making, listing and revoking links go only to your own
+    homeserver's invite service, with your session's sign-in, and only where that service is at
+    the homeserver's own address (scheme, host and port); a service published anywhere else is
+    ignored, as if the server had no invite links. An invite's preview sends nothing about you.
+    Only **Join** asks your homeserver for a proof of who you are (an OpenID token) and hands it
+    to the invite's server; each server gets a token of its own, never one another server was
+    given, and your sign-in never leaves your homeserver. Where the service no longer takes your
+    sign-in, the app renews it once and tries again. Lattice for Android follows the same rules.
   - Errors are one line, never a code: *This invite is invalid or has expired.*, *You were
     banned from this space.*, *Too many tries, wait a minute.*, *Can't reach the server of this
     invite.*, and a few for the admin's side.
@@ -137,12 +151,17 @@ one it shows "Error 153"); that YouTube accepts it is to be tried in the install
   password: it joins a space when someone who may invite there invites it, invites whoever
   redeems a link and never sends messages; kicked or banned, it forgets the space and its links.
   It also serves the page `https://<server>/invite/<code>` with the space's name, topic and
-  members, **Open in Lattice** and a link to the releases. Users of other servers are checked
-  with an OpenID token of their own homeserver; with federation off, only the server's own users
-  can use the links. The links are kept in SQLite under `data/invites`, in the backups;
-  `update` and `restore` add its secrets and its pin, and the doctor checks its well-known key,
-  its API, its health and the page of an unknown link (with `--deep`, a real OpenID token). The
-  playbook route does not run it yet.
+  members, **Open in Lattice** and a link to the releases. Making, listing and revoking links
+  take the caller's Matrix access token, which the service checks with Synapse inside the
+  server, so only the server's own users manage links; redeeming takes an OpenID token, checked
+  with the caller's own homeserver, so people of any server can join, and it only ever invites
+  the token's own user. An OpenID token never manages links: the apps hand one to the server a
+  link comes from, which could otherwise replay it. With federation off, only the server's own
+  users can redeem. The links are kept in SQLite under `data/invites`, in the backups; `update`
+  and `restore` add its secrets and its pin, and the doctor checks its well-known key, its API,
+  its health and the page of an unknown link (with `--deep` also that the service takes the
+  access token for a room's links, refuses an OpenID token there and accepts one for a redeem).
+  The playbook route does not run it yet.
 - **A welcome screen for each space**, like Discord's: the space's picture, **Welcome to
   Weather Harbour!**, a short description, and under **Get started** up to five channels to
   start in, each with an emoji (or `#` for a text channel and a speaker for a voice channel), a
@@ -178,19 +197,23 @@ menu), and the web app's tests in the folders this touches, 2,758, all passing b
 Video tab of the user settings, which fails the same way on 1.12.36-intercom.20; the typechecks,
 `pnpm i18n`, lint and formatting. The welcome screen and its settings were drawn in Chromium from
 the shared views with made-up data, dark and light, joining and with an error; they were not
-tried in the running app. Invite links, on their branch merged with this release's other work:
-the builds of the shared packages, the typechecks of the web app and the desktop, `pnpm i18n`,
-the shared views' tests (38 of 38: Invite people in every state, Join with its preview, the
-Invites tab, the one-liners and lifetimes) and the desktop's (627; the two files with the
-`lattice://` tests could not load Electron there and were not run again). Not run when these
-notes were written: those two files, the web app's tests of the invite service's calls, the
-view models, link clicks, deep links and the settings tab, and the web build. Nothing of it was
-tried against a real server from the app. The invite service: 65 unit tests against a stand-in
-homeserver, shellcheck, the stack rendered and validated with every option on, with invites off
-and for an older install; and live on a test machine (Synapse 1.166 with Matrix Authentication
-Service, a made-up domain): the helper account registered itself, an end-to-end script of every
-call passed, `doctor --local --deep` 33 of 33, and a backup held the links. Not run live:
-`update`, `rollback` and `restore`.
+tried in the running app. Invite links, on the final code with the token rules, merged with
+this release's other work: the builds of the shared packages, the typechecks of the web app and
+the desktop, `pnpm i18n`, the shared views' tests (39 of 39: Invite people in every state, Join
+with its preview and the invite's server, the Invites tab, the one-liners and lifetimes), the
+web app's tests of invite links (300 of 300, after a one-line fix to a test: the service's calls
+against a fake HTTP layer, which token goes to which server, the view models, link clicks, deep
+links, the settings tab, the space menu and the + menu), the desktop's (674, the `lattice://`
+tests included), oxfmt and oxlint, and the web production build; the dialogs were drawn in
+Chromium with made-up data. Nothing of it was tried against a real server from the app.
+Lattice Server: 94 unit tests (73 of the invite service against a stand-in homeserver, the
+token rules included; 21 of the rendered configuration, the push key and the doctor's push
+checks). Before the token change, the invite service also passed shellcheck, the stack was
+rendered and validated with every option on, with invites off and for an older install, and it
+ran live on a test machine (Synapse 1.166 with Matrix Authentication Service, a made-up domain):
+the helper account registered itself, an end-to-end script of every call passed,
+`doctor --local --deep` 33 of 33, and a backup held the links. Not run live: the token change,
+the push key, `update`, `rollback` and `restore`.
 
 #### Settings over the whole window
 
@@ -216,6 +239,10 @@ call passed, `doctor --local --deep` 33 of 33, and a backup held the links. Not 
 - **A call keeps running.** A call in its floating window stays in view above the settings, in
   the same place, and can still be used and moved; while it is there, the ✕ moves up so the
   window never covers it. A call shown in its room is hidden under the settings and goes on.
+- **One click to the settings.** The cog at the bottom of the space rail opens all the settings
+  at once, as Discord's does, and is called *Settings*. The small *Quick settings* menu it opened
+  before (All settings, the theme) is left for developer mode, where it holds the developer
+  tools; the theme is in Settings → Appearance.
 
 Checked: the components' tests of the settings, 76 in 9 files, 23 of them new (the full-window
 layer and its motion, the menu's order and headings, the page's heading, Escape only once the
@@ -332,7 +359,7 @@ through the bridge are to be tried in the installed app.
 
 - New · **Link previews.** Links in messages show a card with the site's name, a title, a description and a picture, as on the desktop.
 - New · **Videos in a mini player.** A YouTube, Vimeo or video-file link has a ▶ on its card that plays it in a small window you can drag to any corner.
-- New · **Notifications without an extra app.** On a phone without ntfy or Google, Lattice keeps its own connection to a push server, so notifications arrive straight after login.
+- New · **Notifications without an extra app.** On a phone without ntfy or Google, Lattice keeps its own connection to a push server, your homeserver's own where it has one, as Lattice Server does, so notifications arrive straight after login.
 - New · **Read elsewhere, gone here.** A chat you read on the PC, the web or another phone no longer leaves its notifications on this phone.
 - New · **Invite links.** Invite people in a space's menu gives a link to copy or share, and whoever opens it joins the space, on servers with Lattice Server.
 - New · **Welcome screens for spaces.** A space's welcome, set up on the desktop, greets you the first time you open it, with its channels a tap away.
@@ -382,13 +409,28 @@ through the bridge are to be tried in the installed app.
   at all: the homeserver had nowhere to send it. Now Lattice uses its own connection there, automatically, at login
   or the next time the app opens, also for accounts that were set up for UnifiedPush but never had a distributor
   (the troubleshooter said "No push distributors found") or whose distributor was uninstalled. With ntfy or another
-  distributor nothing changes. Settings → Notifications → Advanced → *Push provider* lists it as "Lattice".
-  - **How it works.** Each account gets a random topic on the push server (ntfy.sh unless you pick another). Your
-    homeserver posts to that server's Matrix gateway and the app holds one long connection that receives the posts.
-    A push carries no message text, sender or room name, only which event to fetch, which the app then fetches
-    from your homeserver, as with ntfy. ntfy.sh sees the topic, the phone's and the homeserver's IP addresses, when
-    pushes arrive, and each one's event ID, room ID and unread count, but no text, sender, room name or Matrix ID;
-    your own server keeps even that in-house.
+  distributor nothing changes. Settings → Notifications → Advanced → *Push provider* lists it as "Lattice", with
+  the distributor "Built-in connection".
+  - **How it works.** Each account gets a random topic on the push server. Your homeserver posts to that server's
+    Matrix gateway and the app holds one long connection that receives the posts. A push carries no message text,
+    sender or room name, only which event to fetch, which the app then fetches from your homeserver, as with ntfy.
+    The push server sees the topic, the phone's and the homeserver's IP addresses, when pushes arrive, and each
+    one's event ID, room ID and unread count, but no text, sender, room name or Matrix ID; with your homeserver's
+    own ntfy, even that stays on your server.
+  - **Which push server**, in this order: the one you set under *Push server*; the one your homeserver offers in
+    its `.well-known/matrix/client` (`"io.lattice.push": {"ntfy_url": "https://…"}`, https only, a host and an
+    optional port, nothing else), read each time the app starts; ntfy.sh. *Push server* says which: "From your
+    server: ntfy.example.org", "Chosen by you: …" or "Default: ntfy.sh". Typing ntfy.sh picks it by hand, even over
+    your server's; an empty field goes back to the automatic choice. A server you type is checked by asking it for
+    its Matrix gateway and subscribing once without an account. A server set before this release counts as chosen
+    by you.
+  - **When your homeserver's ntfy can't be used** (unreachable, without a Matrix gateway, or refusing the
+    subscription with 401 or 403, as a private ntfy of an older Lattice Server does), the app uses ntfy.sh, and
+    tries your server's again when it starts, at most once a day; at once when the homeserver names another server
+    or none, or when you empty *Push server*. A server in use stays through outages; only a refusal moves it, at
+    the next start. Moving removes the old pusher from the homeserver and makes a new topic on the new server.
+  - **Several accounts** each use their own homeserver's ntfy, one subscription per server on the same connection.
+    A server set by hand applies to every account, each moving to it when it next registers.
   - **The connection's notification.** While it runs, Android requires a notification: "Lattice is connected for
     notifications", silent, at the bottom. A tap on it, or *Hide the connection notification*, turns its channel
     off; the connection keeps running.
@@ -397,9 +439,6 @@ through the bridge are to be tried in the installed app.
     offline arrive when it reconnects, if they are less than 12 hours old. Phones that stop apps in the background
     (Xiaomi, Huawei, Samsung and others) can cut it: *Allow running in the background* and the troubleshooter ask
     Android to exempt Lattice from battery optimisation (offered, not required; on Xiaomi also turn on Autostart).
-  - **Your own push server.** *Push server* takes any ntfy server that lets anyone subscribe, such as the one of
-    Lattice Server unless it is private (`NTFY_PRIVATE=yes`), checked by asking it for its Matrix gateway; empty goes
-    back to ntfy.sh.
   - **The troubleshooter** offers *Use the built-in connection* for "No push distributors found", and with the
     built-in connection checks the connection to the push server (and can reconnect) and running in the background.
 - **Read elsewhere, gone here.** A chat you read on another device no longer leaves its notification on the phone.
@@ -412,6 +451,16 @@ through the bridge are to be tried in the installed app.
   elsewhere clears as soon as its read receipt arrives. When in doubt the notification stays: a chat counts as read
   up to the notified message only if its last message has that sender and exact time, or is at least 2 seconds
   newer; thread notifications go only when nothing at all is unread. Always on, as on the desktop.
+- **Lattice Server offers its ntfy**
+  ([server/README.md](https://github.com/c4g7-dev/Lattice/blob/android-v26.11.1-lattice.21/server/README.md#push-iolatticepush-in-well-known)):
+  with ntfy on (the default), its `.well-known/matrix/client` carries `io.lattice.push` (with the HTTPS port where
+  it isn't 443); `NTFY_ENABLED=no` and `lattice-server apply` take it away, and phones move to ntfy.sh at their next
+  start. Where another web server serves the domain's `.well-known`, copy the key from
+  `config/wellknown/matrix/client`. A private ntfy (`NTFY_PRIVATE=yes`) now lets anyone read and write the
+  UnifiedPush topics (`up` and 12 random characters, whose name is their secret) without an account, so the phones'
+  own connection and the ntfy app work with it; other topics still need an account, and the rate limits are
+  unchanged. `lattice-server apply` writes the new rule and restarts ntfy. The doctor checks the key and subscribes
+  once without an account; a refusal there is a FAIL with the fix.
 
 #### Spaces
 
@@ -429,13 +478,17 @@ through the bridge are to be tried in the installed app.
     helper account as on the desktop.
   - **Join with an invite link**, in a new menu (⋮) on the Chats and Spaces tabs, takes the whole link (the bare
     code is refused) and shows the space's name, topic and member count; **Join** has the link's server invite you,
-    joins through the servers it names and opens the space, so its welcome screen shows if it has one. A tap on an
-    invite link in a message, a thread or the pinned messages opens it too, as does `lattice://invite?url=…`, the
-    invite page's **Open in Lattice**. Discord's invite links still open the browser.
-  - Errors in one line, in English and German, never a code. The service is the one the homeserver's well-known
-    names (`io.lattice.invites`, https only); it signs you in with an OpenID token of your homeserver, asked again
-    once when refused. Its requests go out with Android's own HTTP client, without the app's request logging, so no
-    token reaches the logs.
+    joins through the servers it names and opens the space, so its welcome screen shows if it has one. A link from
+    another server than yours says so: *This invite comes from invites.example.net.* A tap on an invite link in a
+    message, a thread or the pinned messages opens it too, as does `lattice://invite?url=…`, the invite page's
+    **Open in Lattice**. Discord's invite links still open the browser.
+  - **What each server is given**, by the desktop's rules. The service is the one the homeserver's well-known names
+    (`io.lattice.invites`, https only), and it must be on the homeserver's own address (scheme, host and port), else
+    the server counts as having none. Making and finding your links signs you in with your session's own token,
+    sent to that service only and renewed once if it refuses it. Joining sends the link's server a one-off OpenID
+    token of its own, asked for only once you press **Join**, never one another server saw. Its requests go out with
+    Android's own HTTP client, without the app's request logging, so no token reaches the logs.
+  - Errors in one line, in English and German, never a code.
 - **A space's welcome screen**, as on the desktop and shown only: it is set up in the space's settings on the
   desktop. A space's `io.lattice.welcome` is read exactly as the desktop reads it (nothing unless `enabled` is
   `true`, the description cut at 300 characters with its line breaks and never as Markdown, the first five valid
@@ -534,6 +587,13 @@ through the bridge are to be tried in the installed app.
     handler, which provider is chosen with and without a distributor app, the troubleshooter's fix and checks, and
     the settings. Android lint on the new module; the settings drawn in Paparazzi. Not checked: a phone without
     ntfy receiving a push, the connection over hours, and phones that stop apps in the background.
+  - *The homeserver's own ntfy:* the push connection's 99 tests, push 362, preferences 290 and Konsist 50, passing,
+    among them reading `io.lattice.push` (https only; no paths, users, queries or fragments), the order of choice,
+    the move of a server set before, the fallback to ntfy.sh when refused, unreachable or without a gateway, the
+    daily retry, no moving through outages, and a changed or removed key; the *Push server* row drawn dark and
+    light. Lattice Server's side is in the server's tests (see the desktop's notes). Not tried: a phone registering
+    with Lattice Server's ntfy found through `.well-known`, the move from ntfy.sh to it, a private Lattice ntfy with
+    the new rule, the retry a day later, and two accounts on different homeservers at once.
   - *Read elsewhere:* 484 unit tests, 45 of them new: the badge push exactly as Synapse sends it, an unread count
     of 0 dismissing all but fresh notifications and missed calls, the sweep and its rules (stale, unknown, unread,
     mentioned and marked-unread chats kept), the timestamps, and the watch while syncing.
@@ -541,11 +601,14 @@ through the bridge are to be tried in the installed app.
     account data, the reading from the homeserver against a stand-in client, which spaces are welcomed, the sheet's
     presenter, the space's screen); the sheet drawn in Paparazzi in four states, dark and light. Not tried with a
     welcome screen made on the desktop.
-  - *Invite links:* 78 new unit tests, all passing (pasted links, links in messages and `lattice://`; every answer of
-    the service as built, its errors and the one-line messages; the OpenID token's reuse and its one retry; discovery;
-    the link choices and their store; the helper account; Invite friends in 15 cases, Join in 10), with spaces 108,
-    home 177, room details 94 and app navigation 114; Invite friends drawn in 14 states, Join in 9 and the new menu on
-    both tabs, dark and light, and looked at. Not tried: anything against a real server or on a phone, among them
+  - *Invite links:* 86 new unit tests, all passing (pasted links, links in messages and `lattice://`; every answer of
+    the service as built, its errors and the one-line messages; discovery; the link choices and their store; the
+    helper account; Invite friends in 15 cases, Join in 10; and the token rules: nothing sent before Join, then an
+    OpenID token for the link's own service only, never reused for another; the session's token only for the
+    homeserver's own origin, renewed once on 401; a service on another origin counted as none; the Join screen's
+    line for another server), with spaces 108, home 177, room details 94 and app navigation 114; Invite friends drawn
+    in 14 states, Join in 9 and with a link of another server, and the new menu on both tabs, dark and light, and
+    looked at. Not tried: anything against a real server or on a phone, among them
     `lattice://` from the browser's invite page, Copy and Share, Turn on with the real helper account, and a join end
     to end against Lattice Server, a user of another server included.
   - *Calls:* the call library's 691 unit tests; in the app, native calls 30, settings 283, Matrix 399, home 177 and

@@ -101,7 +101,8 @@ After that the app [updates itself](UPDATES.md#android).
   Nothing is loaded from the video site before ▶.
 - **Invite links**, as on the desktop: *Invite people* in a space's menu gives a link to copy or
   share, and *Join with an invite link* in the ⋮ menu of the Chats and Spaces tabs, a tap on an
-  invite link in a message or the invite page's *Open in Lattice* show the space before you join.
+  invite link in a message or the invite page's *Open in Lattice* show the space before you join,
+  and its server when it is not yours.
   Private spaces need [Lattice Server](../server/README.md#invite-links).
 - **A space's welcome screen**, set up on the desktop: a sheet with the space's description and
   the channels to start in, the first time you open the space, and again from its menu.
