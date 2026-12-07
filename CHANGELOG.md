@@ -6,6 +6,463 @@ release since 1.12.36-lattice.21 also goes out under that label as a bridge for 
 from before ([docs/UPDATES.md](docs/UPDATES.md#the-version-label)). The app was called InterCom
 up to 1.12.35-intercom.14; the entries below say what the app was called when they were written.
 
+## 1.12.36-lattice.23
+
+### Highlights
+
+- New · **Watch streams when you choose to.** A screen share in a call now shows who is streaming and a *Watch stream* button, and nothing of it is downloaded until you press it; with one other person in the call it shows at once, and *Watch streams automatically* in the call's Preferences brings the old way back.
+- New · **See who is watching.** An eye and a count in the corner of every stream, and beside the share button while you share, show by name who watches, people on older apps (which receive every stream) included and marked as such.
+- New · **Share single apps' sound on Windows.** *Chosen sources* in the share's sound now lists the apps with open windows, and only the sound of those you tick is sent, with the app of the shared window first and ticked by default, so sharing a game or a video sends just its sound.
+- Improved · **Lattice Midnight, the new default.** If you used Lattice Dark or never chose a theme you now have Midnight, near-black like Discord's darkest theme: the chat and the room list one surface, the rail a shade darker, and the message box, your profile card and menus a quiet step lighter.
+- New · **Lattice Dark, in steps.** For a window in layers, the theme now called Lattice Dark has the rail darkest, the room list a visible step brighter and the chat between them; pick it in Settings → Appearance, next to Lattice Midnight and Lattice Light.
+- Improved · **Rooms answer the click at once.** The room list's highlight moves and the new room's name and picture replace the room you left in the click's own frame, about 25 ms after it instead of 180 to 200 ms, and the messages follow sooner than before.
+- Fixed · **Nothing jumps as a room fills in.** Voice messages show their full-size player while the file loads, reply quotes hold their height until the quoted message is in, and link cards sent with a message are drawn with it, so the messages below them stay where they are.
+- Improved · **Quieter link cards, Shorts upright.** A link's card has a thin line all round instead of a bright bar down its side, a YouTube Short stands in a tall 9:16 frame, and links that only got an empty TikTok or Instagram card show just the link.
+
+### Details
+
+Based on Element Web 1.12.36 and Element Call 0.29.0, as 1.12.36-lattice.22; the call is
+Lattice's package of it, 0.29.0-intercom.4. Installs up to 1.12.36-intercom.20 get it through
+its bridge, `v1.12.36-intercom.23`, as they got .22
+([how](https://github.com/c4g7-dev/Lattice/blob/v1.12.36-lattice.23/docs/UPDATES.md#the-version-label)).
+
+**Still to be tried on real devices:** an app's sound shared from a Windows PC (it could only be
+tested against made-up processes here), and watching in a call with a phone and a computer
+together (the counts on both sides, and an older app marked as one). The list is at the end of
+these notes.
+
+#### Screen share: watching when you choose
+
+- **A share waits for you.** Someone else's screen share shows their picture on the tile's
+  background, "… is streaming" with their name in the middle, and a **Watch stream** button.
+  Nothing of it is received until you press it: no picture, no sound, and no volume, full screen
+  or pop-out for it. Watch stream shows the screen within a third of a second; **Stop watching**
+  (in the share's hover bar, the eye with a line through it) gives the bandwidth back at once.
+- **What not watching saves.** A share you do not watch is not subscribed to at all, and when
+  nobody watches, the sharer's computer stops sending it to the server too. Measured with a 1080p
+  share: about 1 Mbit/s less for each viewer who does not watch it at a medium-sized tile (more for
+  a big one), and nothing at all sent by the sharer while nobody watches, as long as nobody in the
+  call is on an older app, which takes every stream.
+- **When a share is watched by itself.** With **Watch streams automatically** on (the call's
+  Settings → Preferences, off by default, kept on the device); in a call of two, whatever the
+  setting; and when the same person starts sharing again within a minute of a share you were
+  watching. Stop watching is remembered over that minute too: a share you stopped does not come
+  back by itself. Leaving full screen, the spotlight or a pop-out does not stop watching.
+- **Who is watching.** An eye and a count sit in the corner of every stream that someone watches,
+  and on your own share always, 0 included, and beside the share button while you share. Pointing
+  at it lists the names under *Watching*, "You" first. The count includes you when you watch,
+  never the sharer, and each person once however many devices they have in the call.
+- **How it is told.** Each device tells the call's other devices which shares it watches, in an
+  end-to-end encrypted to-device message (`io.intercom.watching`) sent only to the devices in the
+  call: nothing goes into the room, and people in the room but not in the call learn nothing.
+  Lattice for Android does the same, so the counts agree across both.
+- **Older apps.** A device that has said nothing ten seconds after it was seen is taken for an
+  older app (Lattice before this version, Element, Element X): it receives every share, so it is
+  counted, with "Older app: sees every stream" under its name.
+
+Checked: Element Call's unit tests (1,897 then, 7 skipped, in 180 files), with new tests of the
+message (what is written, 17 kinds of broken envelope dropped, bad entries skipped, duplicates, the
+32-entry cap, fields that try to name another sender), the watching rules (Watch stream, Stop
+watching, the setting turned on and off, a call of two, a late join, a share started again within
+and after the minute, the sharer leaving), the count (people once, you, the sharer's own devices
+left out, older apps after 10 s, messages before the membership, members that leave and come back,
+a device that names another's), the sending (nothing before the join, everyone at the join even
+when empty, newcomers together, quick changes as one, a failed send) and the receiving
+(unencrypted, junk, one user speaking for another); the SDK's subscription (joined without
+subscribing everything, everything but the share subscribed on publish, connect and reconnect),
+the share's view model and the tiles. In headless Chromium, a call of four: the share neither
+asked for nor drawn until Watch stream, the count following what the others say, Stop watching.
+Against a real LiveKit server (1.13.11) through the SDK: an unwatched share is not subscribed and
+costs a viewer nothing, the sharer sends nothing for it while nobody watches, and Watch stream
+shows it in 0.27 s. In Element Web, the widget driver's tests (45) of the new message type the
+call may send and receive.
+
+#### Screen share: single apps' sound on Windows
+
+- **Which apps.** *Chosen sources* under *Share audio* lists every app with a window, with its
+  icon and window title, Lattice itself left out, and changes as apps open and close. Tick one or
+  several: only their sound is sent, never the call's or the other apps'. An app's sound includes
+  that of the programs it starts, as for a browser's tabs or a game started from its launcher.
+  Windows 10 version 2004 or later is needed; on older versions the dialog says so, and System
+  audio and the input devices are still offered.
+- **App of the shared window** comes first and is ticked by default. It follows the share: change
+  the window in Edit stream and the sound changes with it. While a whole screen is shared it has
+  nothing to give, and its row says so; the other apps go on.
+- **Several apps.** Each ticked app is captured on its own and mixed with the other sources in
+  stereo, each with its own volume and mute, as the outputs and input devices already are. An app
+  that closes is left out and marked; the others go on. All of it can be changed in Edit stream
+  while you share.
+- **Safety.** Only the call built into the app can ask for an app's sound, only while you share,
+  and only for an app it names from the list: the desktop app finds the process itself every time
+  and never takes one from the page.
+- **The installer** carries one new part for this, koffi (a small, widely used library to call
+  Windows, MIT), and only its Windows binaries; the Linux build leaves it out.
+
+Checked: Element Call's unit tests (1,820 then, 7 skipped, in 177 files), with the app choices,
+the host's app list and arming (what is trusted from it, an older desktop app without them), the
+capture of one app (armed then captured, one capture at a time with System audio, refusals, the
+share ending first), the mix with app sources (several at once, the shared window's app during a
+screen share and on a change of window, closing), Edit stream's follow-up on a change of source,
+and the dialog on Windows (the list, the shared window's app ticked first, an older Windows, an
+older desktop app). The desktop app's tests (729 then, 2 skipped, in 42 files), with the process
+lookup against a made-up machine (the app of a window, launchers, Store apps, process ids reused,
+the app's own processes), the grant's device id, the arming and its refusals, and the channel to
+the call. The Windows installer was built as for a release and holds koffi's Windows binary only;
+the Linux build holds none of koffi. Not testable here: the capture itself on a Windows PC, and
+whether Windows 10 gives an app's sound to Chromium (which itself uses it only from Windows 11).
+
+#### Lattice Midnight and Lattice Dark
+
+- **Who gets what.** If you used Lattice Dark or never chose a theme, you now have Lattice
+  Midnight. The theme called Lattice Dark from this version on is the new stepped one; choose it
+  in Settings → Appearance → Theme. Lattice Light and Element's own themes look as they did.
+- **Lattice Midnight.** The chat and the room list are `#070708`, the rail `#040405`, thin lines
+  `#1d1d21` between them. The message box, your profile card at the foot of the room list and the
+  room search are a step up (`#131316`), menus and the suggestions over the message box one more
+  (`#141417`), link cards and code a quiet step under the message box (`#0d0d10`). The open room
+  and the open settings tab are `#222227`.
+- **Lattice Dark.** The rail is `#060608`, the room list `#141417`, the chat `#0a0a0c`. On the room
+  list, a room pointed at and the filter chips are a step brighter (`#1b1b1f`) and your profile
+  card and the search sit a step darker (`#0e0e11`); on the chat the message box and link cards are
+  `#121215`, menus `#1d1d22`, the open room `#232328`.
+- **Calls follow.** A call takes the greys of the theme you use, Midnight's near-black or Lattice
+  Dark's, with the tiles a step up, and changes with the theme while it is open.
+- **Match system theme** now picks Lattice's themes, not Element's: Lattice Midnight (or Lattice
+  Dark, if that is the dark theme you chose) when your system is dark, Lattice Light when it is
+  light. A system that asks for more contrast in light mode still gets the high-contrast theme.
+- **The theme picker** lists Lattice's themes first, Midnight leading, then Element's, and draws
+  Lattice Midnight and Lattice Dark dark, as they are; they were drawn light before.
+- **The bars at the foot are one line.** The card with your name and the message box are as high
+  as each other (52 px at the default text size, growing with it) and as far from the window's
+  bottom (8 px); the message box was 57 px high and 20 px up, so neither their tops nor their
+  bottoms met. The message box grows upwards from that line, and during a call the call's strip
+  sits on top of the card while the row with your name stays level with the message box.
+- **The thin lines** between surfaces take the theme's own colour; they were the same grey before,
+  whatever the theme said. **No more grey flash at start:** the window opens in near-black instead
+  of the blue-grey of the very first theme.
+- **Readability.** Every text colour has a contrast of at least 4.5:1 on every surface of both
+  themes (the lowest, secondary text on the selected grey, 4.8:1).
+
+Checked: in the real web app, in Playwright against a made-up homeserver with made-up people,
+every surface measured in both themes: Midnight's rail `#040405`, room list and header `#070708`,
+search, user panel and message box `#131316`, link card, code block and inline code `#0d0d10`,
+hairline `#1d1d21`; Lattice Dark's rail `#060608`, room list `#141417`, header `#0a0a0c`, search
+and user panel `#0e0e11`, message box, link card and code `#121215`, hairline `#202025`; Lattice
+Light as before. With Match system theme on and a dark system, Midnight, or Lattice Dark when that
+was chosen. The bars at the foot level in both, at rest and during a call, at three text sizes and
+in the compact layout (8 browser tests, which all fail against the old style sheets). The call,
+in Element Call's browser tests with its style sheets: canvas and tiles `#070708`/`#131316` in
+Midnight and `#0a0a0c`/`#121215` in Dark. The tests of the theme, the picker, the theme watcher,
+the quick theme switcher and role colours (219 in 12 files), with new ones for the names, Match
+system theme and the picker's order; the link card and user panel views (55); the call's theme
+hook (9).
+
+#### Switching rooms
+
+- **The click's own frame.** A click in the room list answers in its own frame: the highlight
+  moves, and the new room's header (its picture and name, where the room's own header puts them)
+  covers the room you left, over an empty timeline. The room takes longer to draw, so it is drawn
+  just after that frame is painted, and it replaces the cover in a single frame without the header
+  moving. When drawing takes longer than a quarter of a second (a slow computer), a faint outline
+  of a few messages comes up under the header. Rooms asked for faster than they can be drawn (an
+  arrow key held down) move the cover along, and only the last of them is drawn.
+- **Newest messages first.** A room opened at its newest messages draws the last 12 of them first
+  (more if they leave the top of the view empty), and the older ones it already has above them
+  once that frame is painted, while the view stays at the bottom. Older messages are asked from
+  the server only after that. A room opened at a given message (a link, a search result, *Jump to
+  first unread*) still draws everything at once.
+- **A short fade.** The messages of the new room fade in over 120 ms from 40 % opacity. It adds no
+  wait, and it is off when the system asks for reduced motion.
+- **Voice messages** are drawn as they will look while the file downloads: the play button (not
+  yet usable), the waveform the sender's app put in the message and its length, all at their final
+  size. Before, a small spinner came first and the bigger player then pushed the messages below
+  it down.
+- **Reply quotes.** The quoted message is looked up in what the room already has when the reply is
+  first drawn, so most quotes are there in the same frame. A quote that has to be fetched holds the
+  height of a one-line quote, in the classic timeline as well, with a skeleton instead of a
+  spinner.
+- **Link cards** that came in the message itself (as Lattice sends them) are in the message's first
+  frame. Cards for links whose message has none (sent by other apps) are still fetched from the
+  server the first time and come in under the message a moment later; once fetched they are drawn
+  at once.
+
+A room switch in the web app, in Chromium, against a made-up server: nine rooms with pictures,
+voice messages, replies, threads, link cards and an encrypted room, each opened once for the first
+time and twice more. Times are from the click, medians, on a fast desktop processor (CPU ×1) and
+slowed down four times (CPU ×4); each cell is first visit / visited before.
+
+| | Before | After |
+|---|---|---|
+| Click → highlight in the room list | 15 / 14 ms | 27 / 22 ms |
+| Click → the room you left gone, the new room's header in place | 181 / 207 ms | 27 / 22 ms |
+| Click → messages | 181 / 207 ms | 167 / 144 ms |
+| Click → highlight, CPU ×4 | 47 / 54 ms | 103 / 113 ms |
+| Click → the room you left gone and the header, CPU ×4 | 881 / 1065 ms | 103 / 113 ms |
+| Click → messages, CPU ×4 | 881 / 1065 ms | 697 / 790 ms |
+| Frames painted with the room you left after the click | 1 per switch | none |
+| Messages in view moving once drawn | 5 frames, 1139 px / 7 frames, 334 px | 2 frames, 972 px (link cards fetched from the server) / none |
+| Dropped frames per switch, from the click to 2 s after (median) | 13 / 12 | 12 / 9 |
+| The same at CPU ×4 | 73 / 78 | 74 / 66 |
+| Longest task, CPU ×1 / CPU ×4 | 241 / 1419 ms | 140 / 881 ms |
+
+Chromium's layout shift API counts one shift per switch now, as the older messages are put in
+above the view while it stays at its bottom; no painted frame shows anything moving there (checked
+frame by frame and on film). Checked besides: unit tests of the cover (the room's header at once,
+following a held key, gone as the room is drawn, none for the room already shown, gone when
+another page is asked for), of drawing the room after the paint and only the last of rooms asked
+for quickly, of the newest messages first and older ones asked for only after, of the voice
+message's player while it downloads, of reply quotes drawn at once and the skeleton's height, of
+link cards sent with the message in the first frame, and of thread summaries.
+
+#### Link cards
+
+- **The card.** A link's card no longer has a bright bar down its left side. It sits on the theme's
+  card surface with a thin line all round and rounded corners: the site's name small and grey, the
+  title as a link, the description in grey, the picture below. A bar shows only when the preview
+  carries the site's own colour; the homeserver never passes one on, so that is only for previews
+  bundled in some messages. Themes without Lattice's card colours fall back to Compound's.
+- **Videos.** Video cards leave out the video's description, as Discord does, and the provider's
+  badge on the thumbnail is gone; the site's name is already above it. Before it plays, a video
+  shows its picture and one play button, nothing else. A YouTube video that has played to its end
+  shows its picture and play button again, instead of YouTube's end screen.
+- **Shorts.** Any `youtube.com/shorts/…` link gets an upright 9:16 frame, 340 px high, at the
+  card's start; YouTube's 4:3 picture of a Short is cut to its upright middle. The mini player is
+  still 16:9, so a Short plays there with bars at its sides.
+- **Empty cards hidden.** TikTok gives a server that asks for any of its links a generic page, so
+  the homeserver's preview was "TikTok - Make Your Day" and nothing else, and no server setting can
+  do better; Instagram gives "Instagram" and its logo for posts behind its login. A card with no
+  description, no video, no large picture and a title that is just the site's name, alone or with
+  a slogan of up to six words, is now left out, and the link shows alone. A page's own title next
+  to the site's name is longer, and stays. A site's name that only repeats the title is shown once.
+- **Privacy is unchanged.** Nothing is loaded from YouTube, Vimeo or TikTok before you press play;
+  YouTube still plays from youtube-nocookie.com. To know when a video ends, its player is asked for
+  its events, and only messages from that player's own frame and address are read.
+
+Checked: the embeds' and link cards' tests (269 in 12 files), with fixtures made from what Synapse
+1.166's own parser makes of TikTok's and Instagram's pages: TikTok's short and full links and
+Instagram's login page give no card; a public Instagram post, a news article and a site with only
+a picture keep theirs; the generic rule's titles and hosts, the Short's frame, YouTube's end
+messages (and those from another frame or address, ignored). The card's view in the shared
+components (14): no bar, a bar in a site's colour, one play button with nothing loaded before
+play, the upright frame. The cards before and after, dark and light, were looked at.
+
+#### Fixed along the way
+
+- **No room name over the settings.** Opening the settings showed the room's name and picture
+  above them for a moment: the room header's transition faded its visibility for 0.2 s after the
+  settings went over the app. While the settings are open the app under them has no transitions
+  (the floating call window keeps its own); checked in headless Chromium, the header is hidden two
+  frames after opening and the floating window stays visible.
+- **Snappier everywhere.** A style rule for the settings made the app restyle itself each time
+  anything appeared on screen; the settings now mark the page instead, which saves up to about
+  80 ms per change on a slow computer.
+
+#### The whole release
+
+Checked on the final code of both forks: Element Web's unit tests (9,599, 23 skipped, in 890
+files) and browser tests (13, 12 skipped), the desktop app's (729, 2 skipped, in 42 files) and the
+shared components' (1,414, 6 skipped, in 151 files); Element Call's unit tests (1,929, 7 skipped,
+in 181 files) and browser tests (47 in 7 files); the type checks of the web app, the desktop app,
+the shared components and Element Call, knip, oxlint and oxfmt (in Element Web on what changed
+since .22), Stylelint, and Element Call's translations. The full run found two things the branches
+had left behind, both fixed: a test that expected a link card whose title is only the site's name,
+which the cards' new rule leaves out (the test now gives the page a title of its own); and the
+rule that keeps koffi to the Windows installer, which as it was written made both builds take in
+the whole of the desktop app's folder, its sources and earlier builds included (the Windows
+installer came to 505 MB); it now sits with the installer's other exclusions. The Windows
+installer and the Linux build were then made again as for a release and looked into: they hold
+only the app, as .22's did (175 and 190 MB), koffi's Windows binaries are in the installer, and
+nothing of koffi is in the Linux build.
+
+Not checked: the desktop app was not started (the Windows installer and the Linux build were
+made only to look inside them). To be tried on real devices, in the installed app:
+
+- **An app's sound on Windows**, on a real PC with Windows 11 and with Windows 10 (2004 or later):
+  a game or a video shared with the app of its window, two apps at once, an app closed while
+  shared, a change of window in Edit stream.
+- **Watching with a phone and a computer in one call**, through real homeservers: the share
+  waiting for Watch stream on each, the counts and names agreeing on both sides, and Element X or
+  an older Lattice in the call counted and marked as an older app.
+- That YouTube's player answers inside the packaged app at the end of a video (if it does not, the
+  end screen simply stays as before), and a room switch on a slow computer.
+
+## Android 26.11.1-lattice.23
+
+### Highlights
+
+- New · **Watch streams when you choose to.** Someone else's screen share in a call now shows their picture and a *Watch stream* button, and nothing of it reaches your phone until you press it; with one other person in the call it shows at once, and *Watch streams automatically* in the call's Preferences brings the old way back.
+- New · **See who is watching.** An eye and a number on every stream someone watches, and in the "You're sharing your screen" banner while you share, open the list of who watches with a tap, people on older apps (which receive every stream) included, counted the same as on the desktop.
+- New · **Two dark styles, Midnight and Dark.** In Settings → *Dark style*, Midnight, the new default, is near-black as the desktop's Lattice Midnight, and Dark has the chat list a step brighter than the chat as the desktop's Lattice Dark, the call screen included.
+- New · **Roles made on the phone.** A space's settings, and those of a room in no space, have a *Roles* screen to create, rename, recolour, reorder and delete roles and to give them to members, writing the same events as the desktop, so a change made on one shows on the other.
+- New · **Roles on a member's profile.** When you may give roles, a member's profile has a checkbox for each role, ticked at once and dimmed until the homeserver has it, and the names' colours and the member list's groups follow straight away.
+- Improved · **Quieter link cards.** A link's card has a thin line all round on a darker surface instead of a bright bar down its side, as on the desktop.
+- Improved · **YouTube Shorts stand upright.** A Short's card shows it in a tall 9:16 frame instead of a wide box with the clip in a thin strip down its middle.
+- Fixed · **No empty TikTok cards.** Links that only got a card reading "TikTok - Make Your Day" (or Instagram's "Instagram" for posts behind its login) show just the link, on your messages and others'.
+
+### Details
+
+`android-v26.11.1-lattice.23`, based on Element X Android 26.11.1, version code 2026110143. Call
+library 0.1.2-intercom.13, RTC core 0.5.0-intercom.5 (26.11.1-lattice.22 had the call library
+0.1.2-intercom.12). Installs up to 26.11.1-intercom.20 get it through its bridge,
+`android-v26.11.1-intercom.23`, as they got .22.
+
+**Not tried on a phone yet:** watching between a phone and a computer, or two phones, in one call
+(the counts on each, the data saved), and roles written to a real homeserver and seen on the
+desktop. The list is at the end of these notes.
+
+#### Watching streams
+
+- **A share waits for you.** Someone else's screen share in a call shows their profile picture,
+  "… is streaming" with their name, and a **Watch stream** button. Nothing of it reaches your phone
+  until you press it: the share is set to paused on the call's server before it starts, so no
+  picture and no sound of it are sent to you while you decide, and it starts at once when you press
+  Watch stream. Stop watching gives the data back at once.
+- **When a share is watched by itself.** With **Watch streams automatically** on (the call's
+  Preferences sheet, off by default, kept on the phone); in a call with one other person, whatever
+  the setting; and when the same person shares again within a minute of a share you were watching.
+  Stop watching is remembered over that minute too, so a share you stopped does not come back by
+  itself.
+- **Stop watching** is on the stream's tile (the eye with a line through it, with its words on the
+  large tile), in full screen while the controls show, and in the menu a long press on the stream
+  opens. Leaving full screen, the large tile or picture in picture does not stop watching; a stream
+  you stop watching leaves full screen, since there is nothing left to show.
+- **A stream you do not watch** has no volume and no full screen. Picture in picture and the small
+  call window show the sharer's profile picture for it rather than an empty frame.
+- **Who is watching.** An eye and a number sit in the corner of every stream someone watches, and
+  your own share's count is in the "You're sharing your screen" banner, 0 included. A tap opens the
+  list: *Watching*, you first, then the names in alphabetical order. The count includes you when
+  you watch, never the sharer, and each person once however many devices they have in the call.
+- **How it is told.** Each device tells the call's other devices which streams it watches, in an
+  end-to-end encrypted message sent directly to those devices: nothing goes into the room, and
+  people in the room but not in the call learn nothing. The desktop app does the same, with the
+  same message, so the counts agree across both.
+- **Older apps.** A device that has said nothing ten seconds after it joined is taken for an older
+  app (Lattice before this version, Element, Element X): it receives every stream, so it is
+  counted, with "Older app: sees every stream" under its name.
+
+#### Midnight and Dark
+
+- **Midnight, the default.** The chat list and the chat are one near-black surface (`#070708`), a
+  little darker than before. The message box, the jump bars and fields are a step up (`#131316`);
+  other people's messages, link cards and reactions are a quieter step (`#0d0d10`); your own
+  messages and what is chosen are the selected grey (`#222227`); the lines between surfaces sit
+  just under it (`#1d1d21`).
+- **Dark, to choose.** The chat list is a step brighter (`#141417`) than the chat (`#0a0a0c`); its
+  search field, filters and menus a step brighter still. In the chat, the message box, other
+  people's messages and link cards are `#121215`, your own messages `#232328`, the lines `#202025`.
+- **Settings → Dark style** chooses between them. Either applies whenever Lattice is dark, also
+  when it follows the phone's setting. The values are those of the desktop's two dark themes.
+- **The call** sits on the chat's colour, its tiles a step up, the control bar's pill the selected
+  grey, in the style chosen: `#070708`, `#131316`, `#222227` in Midnight, `#0a0a0c`, `#121215`,
+  `#232328` in Dark.
+- **Readability.** Every text colour keeps a contrast of at least 4.5:1 on every surface of both
+  styles (the lowest, secondary text on the selected grey, 4.8:1), and greyed-out text at least
+  3:1. Only the dark theme changes; the light theme looks as it did.
+
+#### Roles
+
+- **The Roles screen**, in a space's settings and in the settings of a room that belongs to no
+  space and is not a direct chat (where the desktop has its Roles tab), for those whose power level
+  lets them send roles: the roles in rank order, each with its colour, its name, whether it is
+  displayed separately, and how many members have it (not counting those who left or were
+  banned). Up and down buttons move a role; moves made in a row are sent as one change, 400 ms
+  after the last, as on the desktop. If the order cannot be sent, the list goes back and says so.
+- **The role editor:** a name of 1 to 32 characters, one of the desktop's 12 colours, a colour of
+  your own as `#rrggbb`, or none, and *Display separately*. A new role is added at the lowest rank
+  and stays open, so you can give it to members straight away. Deleting asks first and says how
+  many members have the role; a role deleted on another device closes its editor.
+- **Members of a role:** who has it, a button to take it from each, and *Add members*, which
+  searches the joined members who do not have it yet. Members it could not be given to stay
+  selected, to try again.
+- **A member's profile** has a *Roles* section with a checkbox for each role of the room or its
+  space, when you may give roles. A tick shows at once, dimmed until the homeserver has it, and is
+  sent to the room that holds the roles; if it cannot be sent, it goes back.
+- **At once.** After a change on the phone, the names' colours in the timeline, the groups in the
+  member list and the roles on profiles follow straight away, without waiting for the next sync.
+- **The same events and rules as the desktop:** `io.lattice.roles` (state key `""`) and
+  `io.lattice.member_roles` (state key `_` and the user ID). The current content is read just
+  before each write, and fields that neither app knows are kept. Who may do what comes from the
+  power levels of the room that holds the roles: sending `io.lattice.roles` allows editing roles,
+  sending `io.lattice.member_roles` giving them. Everyone else sees the roles as before, without
+  the controls.
+
+#### Link cards
+
+- **The card** takes the style's card colour and hairline, the same as the desktop's: `#0d0d10`
+  with a `#1d1d21` line in Midnight, barely raised from the chat; `#121215` with a `#202025` line
+  in Dark. A bar down its side shows only when the preview carries the site's own colour; the
+  homeserver never passes one on, so that is only for previews bundled in some messages.
+- **Videos.** Video cards leave out the video's description, as Discord does, and the provider's
+  badge on the thumbnail is gone; the site's name is already above it. A site's name that only
+  repeats the title is shown once.
+- **Shorts.** Any `youtube.com/shorts/…` link gets the upright frame, 340 dp high, at the card's
+  start; YouTube's 4:3 picture of a Short is cut to its upright middle. The mini player is still
+  16:9, so a Short plays there with bars at its sides.
+- **Empty cards hidden,** with the same rule as the desktop's: a preview with no description, no
+  video, no large picture and a title that is just the site's name, alone or with a slogan of up to
+  six words, is left out, and such a preview is not bundled in the messages you send either.
+  Nothing is loaded from YouTube, Vimeo or TikTok before you press play.
+
+#### Checks and limitations
+
+- **Not tested on a phone.** No phone, tablet or emulator was used for any of this, and nothing was
+  tried against a real server from the app. To be tried on real devices: watching in a call with
+  two phones, and with a phone and the desktop (the counts and names agreeing on both sides, an
+  older app marked as one, how much data not watching saves, and whether any of a share arrives in
+  the moment before it is paused); roles written to a real homeserver, the power levels of a real
+  space, and a role changed on the desktop showing on the phone and the other way round; real
+  Shorts and the web view that plays them; both dark styles on a real screen. What was checked:
+  - *Watching:* 88 new unit tests of the message (its exact encoding, the version, the room, the
+    ids, the 32-share cap, junk, invalid entries, unencrypted messages, a sender speaking for
+    someone else's device), the watching rules (Watch stream, Stop watching, the setting turned on
+    during a call, a call with one other person, a share restarting within and after the minute, a
+    sharer leaving, a late join), the count (each person once, older apps after ten seconds, the
+    sharer left out, someone leaving and coming back within 30 seconds, a message before its
+    sender's membership), when messages are sent, the call screen and the small call window. The
+    message was checked field by field against the desktop's: the same type, fields, cap and rules
+    for reading it. Paparazzi pictures of the call screen with made-up people (a share not watched
+    in the spotlight and the equal grid, a watched share with three viewers, your own share's banner
+    with two viewers and with none, the list of viewers, the long-press sheet, the Preferences
+    switch), looked at by eye, which found and fixed two things: the sharer's picture missing from
+    the spotlight on an upright phone, and the eye and count covering the words in a small tile.
+  - *Midnight and Dark:* the palette's unit test (the values of both styles, the link card's colour
+    and hairline, text, secondary, accent and warning at least 4.5:1 and greyed-out text 3:1 on
+    every surface of both), the store (nothing stored by default, a choice kept) and the settings
+    screen (Midnight until another is chosen, the choice stored and shown). Pictures of both styles
+    with made-up people (the chat list, a chat with a link card, the message box, the settings, the
+    call) read the values above to the pixel.
+  - *Roles:* 17 tests that port the desktop's fixtures of the events one by one (unknown fields
+    kept, colours lowered, invalid and duplicate entries dropped, names trimmed to 32 characters, a
+    taken ID refused, order, move and delete giving the same results, member roles); 11 of the
+    editor (the JSON sent and its state keys, the content read just before writing, failures
+    sending nothing, the permissions, which rooms have roles of their own, a change reaching the
+    timeline at once); 29 of the screens against the real editor over a fake homeserver (the Roles
+    screen, the editor, Add members, the profile's section, room and space settings). Paparazzi
+    pictures of each screen, looked at.
+  - *Link cards:* the mini player's tests (a Short and its frame) and the messages module's link
+    preview and composer tests, with fixtures made from what Synapse 1.166's own parser makes of
+    TikTok's and Instagram's pages (TikTok's links and Instagram's login page give no card, bundled
+    or not; a public Instagram post, a news article and a site with only a picture keep theirs).
+    The cards drawn with Paparazzi before and after, dark and light, and looked at.
+  - *The whole release, on the final code:* the unit tests of every module changed since
+    26.11.1-lattice.22 (roles 21, room details 101, the messages 770 with 1 skipped, spaces 109,
+    the settings 292, the Matrix UI 129, the Matrix API 115 and its implementation 399 with 2
+    skipped, home 177, Compound 13, the design system 80, the call 30, preferences 11, profiles 18,
+    the mini player 9), Lattice's render tests of these screens through Paparazzi (281), the call
+    library's (289), both projects' Konsist rules (50 and 49), ktlint and detekt on those modules
+    and the UI tests, and the F-Droid build compiles. The full run found what the four branches,
+    merged one by one, had not: Konsist did not allow the names of two new link card previews, and
+    detekt neither the dark style's two new CompositionLocals nor a pair of parentheses in a render
+    test; all fixed.
+  - No screenshot golden was recorded again (their files need git-lfs), and the pictures above are
+    not committed.
+- Known limitations: a Short plays in the mini player in a 16:9 frame, with bars at its sides. A
+  role is moved with up and down buttons, not dragged. The known limitations of 26.11.1-lattice.22
+  remain: a link pasted and sent at once goes without a card of its own; with the phone sideways in
+  split screen the call's bar can overlap the lowest names; a space's welcome screen cannot be set
+  up and its invite links cannot be listed or revoked on Android; replies, edits and messages in
+  threads are sent without link previews; and a card's video plays only in the mini player.
+
 ## 1.12.36-lattice.22
 
 ### Highlights

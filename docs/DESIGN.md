@@ -4,9 +4,9 @@ Lattice is meant to be calm to sit in for hours and easy to read when somebody s
 look follows from that: dark, quiet surfaces that stay out of the way of what is on them, one
 colour that means "this is active", and an arrangement people already know from Discord.
 
-| Lattice Dark | Lattice Light |
+| Lattice Midnight | Lattice Light |
 | --- | --- |
-| ![A space in Lattice Dark](images/overview.png) | ![The same space in Lattice Light](images/light-theme.png) |
+| ![A space in Lattice's dark theme](images/overview.png) | ![The same space in Lattice Light](images/light-theme.png) |
 
 ## Principles
 
@@ -14,10 +14,12 @@ colour that means "this is active", and an arrangement people already know from 
   the frame around them is near black and neutral. A shared code editor or document reads best
   on a surface that does not compete with it, and a near-black call does not glow around a dark
   editor.
-- **Steps instead of shadows.** Depth is three greys a step apart: one near-black base for the
-  rail, the room list and the timeline, parted by one-pixel hairlines; what sits on it (the
-  composer, cards, menus) one step up; what is chosen one more. Nothing floats on a blur or a
-  shadow, so edges stay crisp at any scale and in screenshots of screenshots.
+- **Steps instead of shadows.** Depth is a few greys a step apart. In Lattice Midnight, the
+  default, the room list and the timeline are one near-black surface with the rail a shade
+  darker, parted by one-pixel hairlines; what sits on it (the composer, menus) is a quiet step up;
+  what is chosen one more. Lattice Dark gives the rail, the room list and the timeline a step each.
+  Nothing floats on a blur or a shadow, so edges stay crisp at any scale and in screenshots of
+  screenshots.
 - **One accent.** `#6875f5` marks what is selected, unread or actionable, and nothing else. Green
   means "speaking" (in the room list and on call tiles alike), red is for your own muted
   controls, "LIVE" and "leave". Everything else is grey.
@@ -118,51 +120,70 @@ The Android app takes its copies from `element-web/apps/web/res/media/intercom/`
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/brand/palette-dark.svg">
-  <img src="images/brand/palette-light.svg" alt="The colours of Lattice Dark as swatches: base, raised, selected, pressed, text, secondary text, accent, speaking, leave">
+  <img src="images/brand/palette-light.svg" alt="The colours of Lattice Midnight as swatches: base, raised, selected, pressed, text, secondary text, accent, speaking, leave">
 </picture>
 
-Lattice Dark and Lattice Light are custom themes in the desktop configuration
+Lattice Midnight, Lattice Dark and Lattice Light are custom themes in the desktop configuration
 (`element-web/apps/desktop/intercom/config.json`), on top of a flat layer of CSS shared by every
-theme. The call (Element Call) takes the same values in `element-call/src/intercom.css`.
+theme. Lattice Midnight is the default (its id is still `custom-InterCom Dark`, from before the
+rename; it was called Lattice Dark up to .22). "Match system theme" picks Lattice's themes: the
+dark one chosen (Midnight unless Lattice Dark was chosen) and Lattice Light. The call (Element
+Call) takes the same values in `element-call/src/intercom.css`, following the host's theme.
 
-Lattice Dark has three greys since 1.12.36-lattice.22, the same on Android since 26.11.1-lattice.22:
+Since 1.12.36-lattice.23 there are two dark themes, the same on Android since
+26.11.1-lattice.23 (Settings, Dark style, next to the theme):
 
-- **Base** `#0e0e11`: the rail, the room list, the timeline, the room's header, both halves of
-  the settings, dialogs, the call. One surface, parted by hairlines.
-- **Raised** `#17171b`: what sits on the base (the composer, link cards, code blocks and inline
-  code, the user panel, the room list's search, filter chips, the bars for older and new
-  messages, menus, the composer's suggestions, the message action bar), and the hover of a row
-  or a message.
-- **Selected** `#212126`: the open room or tab, a chosen suggestion, the button on a raised bar;
-  also every hairline and the border of what floats.
+- **Lattice Midnight**, near-black: the rail `#040405`, the room list and the chat one surface
+  `#070708`, parted by hairlines `#1d1d21`; what sits on them a quiet step up: the composer, the
+  user panel and the search `#131316`, menus and the composer's suggestions `#141417`, link cards
+  and code `#0d0d10`, a message pointed at `#0b0b0d`, a room pointed at and the filter chips
+  `#111114`; what is selected `#222227`.
+- **Lattice Dark**, in steps: the rail darkest `#060608`, the room list a visible step brighter
+  `#141417`, the chat between `#0a0a0c`. On the list a room pointed at and the chips `#1b1b1f`,
+  the user panel and the search sunk into it `#0e0e11`; on the chat the composer and link cards
+  `#121215`, a message pointed at `#0f0f12`, menus `#1d1d22`; hairlines `#202025`; selected
+  `#232328`.
 
-A fourth grey, `#32323a`, is only pressed or pointed at on top of *selected*. Before, Lattice
-Dark had a grey per surface: the rail `#0a0a0c`, the room list `#101013`, the timeline
-`#151518`, hover `#1a1a1e`, the composer `#1f1f24`, selected `#27272d`. Lattice Light keeps its
-grey per surface.
+`#32323a` is only pressed or pointed at on top of *selected*, in both. Before .22 Lattice Dark
+had a grey per surface (rail `#0a0a0c`, list `#101013`, timeline `#151518`, …); in .22 three
+greys, `#0e0e11`, `#17171b`, `#212126`. Lattice Light keeps its grey per surface.
 
-| Role | Lattice Dark | Lattice Light |
+| Role | Lattice Midnight | Lattice Dark | Lattice Light |
+| --- | --- | --- | --- |
+| Rail of spaces | `#040405` | `#060608` | `#eceef2` |
+| Room list | `#070708` | `#141417` | `#f6f7f9` |
+| Timeline | `#070708` | `#0a0a0c` | `#ffffff` |
+| Composer | `#131316` | `#121215` | per surface, as before |
+| User panel, room search | `#131316` | `#0e0e11` | the rail's colour |
+| Link cards, code | `#0d0d10` | `#121215` | per surface, as before |
+| Menus, suggestions | `#141417` | `#1d1d22` | per surface, as before |
+| Row pointed at, filter chips | `#111114` | `#1b1b1f` | per surface, as before |
+| Message pointed at | `#0b0b0d` | `#0f0f12` | `#f3f5f8` |
+| Hairlines, separators | `#1d1d21` | `#202025` | `#e1e6ec` |
+| Selected, menu focus | `#222227` | `#232328` | `#e9ecf1` |
+| Text | `#f0f0f3` | `#f0f0f3` | `#1b1d22` |
+| Secondary text | `#8d8d97` | `#8d8d97` | `#656d77` |
+| Accent | `#6875f5` | `#6875f5` | `#4f5bd5` |
+| Warning, muted, leave | `#ff5b55` | `#ff5b55` | `#d92d3a` |
+
+The six colours beyond Element's custom-theme names are `lattice-hairline-color`,
+`lattice-hover-color`, `lattice-card-color`, `lattice-panel-color`, `lattice-list-raised-color`
+and `lattice-float-color` (with `lattice-raised-color`, `-selected-` and `-pressed-` from .22);
+only the dark themes name them, and each rule that reads one falls back to what the surface has
+in the other themes.
+
+| Call | Lattice Midnight | Lattice Dark |
 | --- | --- | --- |
-| Rail of spaces | `#0e0e11` | `#eceef2` |
-| Room list | `#0e0e11` | `#f6f7f9` |
-| Timeline | `#0e0e11` | `#ffffff` |
-| Composer, cards, menus | `#17171b` | per surface, as before |
-| Hairlines, separators | `#212126` | `#e1e6ec` |
-| Hover, highlight | `#17171b` | `#f3f5f8` |
-| Selected, menu focus | `#212126` | `#e9ecf1` |
-| Text | `#f0f0f3` | `#1b1d22` |
-| Secondary text | `#8d8d97` | `#656d77` |
-| Accent | `#6875f5` | `#4f5bd5` |
-| Warning, muted, leave | `#ff5b55` | `#d92d3a` |
+| Call background (the chat's colour) | `#070708` | `#0a0a0c` |
+| Tile (the raised step; 12 px radius, a one-pixel border instead of a shadow) | `#131316` | `#121215` |
+| What is chosen in the call | `#222227` | `#232328` |
+| Controls on a tile | 8 px radius | 8 px radius |
+| Name on a tile | a dark pill, `rgb(10 10 12 / 72%)` | the same |
+| Who speaks | a green ring, the room list's green | the same |
 
-| Call | Value |
-| --- | --- |
-| Call background | `#0e0e11`, the app's base, so the call does not sit darker than the room around it |
-| Tile | `#17171b`, the raised step, 12 px radius, a one-pixel border instead of a shadow |
-| What is chosen in the call | `#212126` |
-| Controls on a tile | 8 px radius |
-| Name on a tile | a dark pill, `rgb(10 10 12 / 72%)` |
-| Who speaks | a green ring, the room list's green |
+The call learns the host's theme from the theme it is given (the widget URL's `theme`, and the
+widget API's theme changes while it runs), which is the theme's id; Lattice Dark's id gives the
+call Lattice Dark's greys, anything else dark Midnight's.
 
 | Radius | Used for |
 | --- | --- |
@@ -175,11 +196,15 @@ grey per surface.
 
 Lattice for Android has the same values as Compound's semantic colours
 (`element-x-android/libraries/compound/…/theme/InterComPalette.kt`), which every component of
-Element X reads: the canvas is the base (`#0e0e11`), what is raised from it (the message field,
-link cards, code, other people's messages, the bars for older and new messages) the raised step
-(`#17171b`), your own messages, what is selected and the separators the selected step
-(`#212126`), and Compound's accent roles the one accent. The native call wears the same greys
-(`latticeCallColors` in `features/callnative/impl`): the call on the base, a tile raised, the
-control bar's pill the selected step. Text in the accent is a step lighter
-(`#8089f7`) for a contrast of 6:1 on the dark surfaces; a unit test holds text to WCAG AA on
-every surface. Material's corners are 6, 8, 12 and 16 dp.
+Element X reads, in two dark styles chosen in Settings (Dark style, next to the theme; Midnight by
+default, either one whenever the app is dark, also when it follows the system): the chat list and
+the chat as on the desktop (Midnight `#070708` for both; Dark `#141417` and `#0a0a0c`), what is
+raised from the chat (the message field, the bars for older and new messages) the raised step
+(`#131316`; `#121215`), link cards, other people's messages and reactions the card step
+(`#0d0d10`; `#121215`) with the hairline (`#1d1d21`; `#202025`), the chat list's search field and
+filters `#111114`/`#1b1b1f`, menus `#141417`/`#1d1d22`, your own messages and what is selected the
+selected step (`#222227`; `#232328`), and Compound's accent roles the one accent. The native call
+follows the style (`latticeCallColors` in `features/callnative/impl`): the call on the chat's
+colour, a tile raised, the control bar's pill the selected step. Text in the accent is a step
+lighter (`#8089f7`) for a contrast of 6:1 on the dark surfaces; a unit test holds text to WCAG AA
+on every surface of both styles. Material's corners are 6, 8, 12 and 16 dp.

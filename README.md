@@ -92,6 +92,9 @@ stand-in, as there is no media server behind it. More, with every change:
 - While you share, **Edit stream** puts another window or screen into the stream without
   stopping it, turns a screen whose picture comes on its side upright (by itself on Hyprland
   before 0.57), and switches the share's sound
+- Streams you choose to watch: a share waits for **Watch stream**, and nothing of it is
+  downloaded until you press it (in a call of two it shows at once, or always if you like); an
+  eye with a count on every stream shows who is watching
 - The microphone stays on when you join; mute, deafen, camera and screen share on
   Ctrl+Shift+M / D / V / S and from the command line
 - Signal bars that show the connection's quality and open its details (ping, loss, server,
@@ -107,7 +110,7 @@ stand-in, as there is no media server behind it. More, with every change:
 
 - Screen share audio in stereo, without voice processing
 - Linux: share any PipeWire / PulseAudio output and mix several sources live; Windows: the
-  system's sound, switched on and off while you share
+  system's sound, switched on and off while you share, or just the sound of the apps you pick
 - Volume per person and per share from 0 to 200 %, with a limiter above 100 %, remembered
 - Mute and deafen for the whole app, with or without a call; Lattice's own sounds, ringtone
   included, or yours
@@ -155,13 +158,14 @@ stand-in, as there is no media server behind it. More, with every change:
 <summary><b>Roles</b></summary>
 
 - Roles with colours, as on Discord: a name, a colour and a rank, made in the space's settings
-  and given from a member's info or by right-clicking them in the member list
+  and given from a member's info or by right-clicking them in the member list, on the desktop and
+  on Android
 - A member's name takes the colour of their highest role, in the chat, the member list and their
   info, made lighter or darker where it would be hard to read
 - Roles shown separately are groups of their own in the member list (*Admin — 2*), and a
   member's roles are chips under their name
 - Roles only look: permissions stay Matrix's power levels. They are two state events of the
-  space, so the Android app shows the same, and Element simply ignores them
+  space, so the Android app shows and edits the same, and Element simply ignores them
 
 <p><img src="docs/images/roles.png" width="760" alt="The member list with the groups Admin and Moderator, the timeline with each name in its role's colour, a member's info with the chips Moderator and Regulars and a checkbox per role, and the space's settings → Roles with five roles in rank order"></p>
 
@@ -177,9 +181,10 @@ stand-in, as there is no media server behind it. More, with every change:
 - Pictures start uploading at once; a failed upload is tried once more
 - Discord's way back: *You're viewing older messages* and **Jump to present** above the composer,
   *12 new messages since 14:32* and **Mark as read** along the top, which stays gone once read
-- Links become cards with the site's name, the page's title, a description and its picture;
-  YouTube, Vimeo and video links play in their card, and go on in a small player in a corner
-  while you scroll away or change chats
+- Links become quiet cards with the site's name, the page's title, a description and its
+  picture, and cards that would only say the site's name are left out; YouTube, Vimeo and video
+  links play in their card (Shorts upright), and go on in a small player in a corner while you
+  scroll away or change chats
 - In encrypted chats, the preview each sender sent with their link, and your messages carry the
   previews of yours, so no server has to fetch the links
 - A message with a link is in the chat the moment you send it; its card comes in under it
@@ -197,11 +202,12 @@ stand-in, as there is no media server behind it. More, with every change:
   *Later* and *Update*, readable at every width of the room list
 - After an update, **What's new** shows the release's picture and its highlights under *New*,
   *Improved* and *Fixed*, with the full notes one click away
-- A near-black theme in three greys, the call included, and a light one; own profile,
-  installs next to Element
+- Two near-black themes, Lattice Midnight and Lattice Dark in steps, the call following them,
+  and a light one; own profile, installs next to Element
 - Settings over the whole window, one click from the cog, with their menu down the side; a call
   in its floating window stays above them
-- A room you click is marked at once, and its header and messages come in together
+- A room you click answers in the same frame, with its name in place at once; its newest
+  messages come first, and nothing in it moves once drawn
 
 <p><img src="docs/images/update-card.png" width="760" alt="The update card at four widths for Lattice 1.12.36-intercom.20: ready with the first highlight, Later and Update; downloading with its bar; narrower; and the mark with Update alone"></p>
 
@@ -211,10 +217,11 @@ stand-in, as there is no media server behind it. More, with every change:
 <summary><b>Android</b></summary>
 
 - Native calls with screen sharing up to 1440p at 30 fps and the phone's audio in stereo
-- Shared screens with sound, a volume for every tile, an equal grid; mute and deafen that are
-  kept across calls, with the app's own sounds and ringtone
-- The desktop's near-black greys, the call included; pictures sent together as one gallery,
-  several sent at once
+- Shared screens with sound, watched when you choose and with who is watching, as on the
+  desktop; a volume for every tile, an equal grid; mute and deafen that are kept across calls,
+  with the app's own sounds and ringtone
+- The desktop's two near-black themes, Midnight and Dark, the call included; pictures sent
+  together as one gallery, several sent at once
 - Pictures and files wait above the message field while you type; Discord's bars for unread
   messages above and for the way back to the newest
 - Calls as one tile in the chat; uploads with their progress and a retry; the connection's bars
@@ -223,7 +230,7 @@ stand-in, as there is no media server behind it. More, with every change:
 - Voice channels (Labs): who is in each under its row, one tap to join without ringing anybody,
   new text and voice channels in a space
 - The desktop's roles: names in their role's colour, roles shown separately as groups in the
-  member list, a member's roles on their profile
+  member list, a member's roles on their profile; made and given on the phone too
 - Link previews, as on the desktop, made while you type so a message with a link goes at once; a
   card's video plays in a small window you drag to a corner
 - Invite links to copy or share, and a space's welcome screen, as on the desktop
@@ -241,15 +248,15 @@ stand-in, as there is no media server behind it. More, with every change:
 
 | | | Element | Lattice |
 | :-: | --- | --- | --- |
-| <img src="docs/images/brand/icons/screen.svg" width="20" alt=""> | **Screen share** | 1080p at most, 5 Mbit/s, simulcast with a half-size layer | Native resolution (up to 1440p by default), presets, about 10–15 Mbit/s, egress budget; one click shares with the last settings, the dialog uses the whole window; another window or screen without stopping, sideways screens turned upright |
-| <img src="docs/images/brand/icons/audio.svg" width="20" alt=""> | **Share audio** (desktop) | None | Linux: PipeWire / PulseAudio outputs, mixed live; Windows: system sound, switched while sharing |
+| <img src="docs/images/brand/icons/screen.svg" width="20" alt=""> | **Screen share** | 1080p at most, 5 Mbit/s, simulcast with a half-size layer | Native resolution (up to 1440p by default), presets, about 10–15 Mbit/s, egress budget; one click shares with the last settings, the dialog uses the whole window; another window or screen without stopping, sideways screens turned upright; streams watched only when you choose, with who is watching |
+| <img src="docs/images/brand/icons/audio.svg" width="20" alt=""> | **Share audio** (desktop) | None | Linux: PipeWire / PulseAudio outputs, mixed live; Windows: system sound, switched while sharing, or single apps |
 | <img src="docs/images/brand/icons/volume.svg" width="20" alt=""> | **Volume** | 0–100 % in a menu, forgotten | 0–200 % on the tile, +12 dB through a limiter, remembered |
 | <img src="docs/images/brand/icons/grid.svg" width="20" alt=""> | **Layouts and windows** | Grid and spotlight | Equal grid, click to focus, fullscreen and pop-out per tile, the call above the chat |
 | <img src="docs/images/brand/icons/voice.svg" width="20" alt=""> | **Voice** | Video rooms with a lobby; mute per call; the browser's noise suppression, on or off | Voice channels: one click, no ringing, who is in them; mute and deafen for the whole app, with shortcuts; voice activity or push to talk; RNNoise as *Strong* noise suppression |
 | <img src="docs/images/brand/icons/roles.svg" width="20" alt=""> | **Spaces and roles** | Invites by name, or a public space's address; power levels: Admin, Moderator, a number | Invite links that open private spaces too (with Lattice Server); a welcome screen for new members; roles with a name, colour and rank on top of the power levels: coloured names, groups in the member list, chips on a profile; on the desktop and Android |
-| <img src="docs/images/brand/icons/messages.svg" width="20" alt=""> | **Links** | Previews from the homeserver in unencrypted rooms (Element X: none); videos open in the browser | Cards in the site's colour; YouTube, Vimeo and video links play in the card and go on in a mini player; in encrypted chats the sender's own previews, and yours sent with your links; on the desktop and Android |
+| <img src="docs/images/brand/icons/messages.svg" width="20" alt=""> | **Links** | Previews from the homeserver in unencrypted rooms (Element X: none); videos open in the browser | Quiet cards, empty ones left out; YouTube, Vimeo and video links play in the card, Shorts upright, and go on in a mini player; in encrypted chats the sender's own previews, and yours sent with your links; on the desktop and Android |
 | <img src="docs/images/brand/icons/picture.svg" width="20" alt=""> | **Pictures and files** | A dialog per upload, one tile per picture | Attachments above the composer while you type; galleries with a lightbox; faster uploads |
-| <img src="docs/images/brand/icons/look.svg" width="20" alt=""> | **Look** | Element's themes | Three near-black greys, one accent, no shadows, a Discord-like arrangement, settings over the whole window |
+| <img src="docs/images/brand/icons/look.svg" width="20" alt=""> | **Look** | Element's themes | Two near-black themes, Midnight and Dark in steps, one accent, no shadows, a Discord-like arrangement, settings over the whole window |
 | <img src="docs/images/brand/icons/desktop.svg" width="20" alt=""> | **Desktop app** | Squirrel updates on Windows and macOS | Self-updater on Linux and Windows that finds a release within minutes and shows what is new, call diagnostics, VA-API video on Linux |
 | <img src="docs/images/brand/icons/android.svg" width="20" alt=""> | **Android** | Calls in a web view; the native path (off) shares 1280 px / 15 fps without audio | Native calls, 1440p / 30 fps share with phone audio, per-tile volume, deafen, the same look and sounds, galleries, push without Firebase or an extra app, a self-updater that finds a release within minutes |
 
@@ -337,18 +344,20 @@ Building from source: [docs/BUILDING.md](docs/BUILDING.md).
 </p>
 
 Lattice is meant to be calm to sit in and easy to read when somebody shares text. The surfaces
-are near black and neutral: one base for the rail, the room list, the chat and the call, parted by
-hairlines instead of shadows, one step up for what sits on it, and one more for what is chosen.
-One accent marks what is selected or unread; green marks who speaks.
+are near black and neutral. In Lattice Midnight, the default, the room list, the chat and the call
+are one surface with the rail a shade darker, parted by hairlines instead of shadows, what sits on
+them a quiet step up, and what is chosen one more; Lattice Dark puts the rail, the room list and
+the chat on steps of their own. One accent marks what is selected or unread; green marks who
+speaks.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/brand/palette-dark.svg">
-  <img src="docs/images/brand/palette-light.svg" alt="The colours of Lattice Dark: base #0e0e11, raised #17171b, selected #212126, pressed #32323a, text #f0f0f3, secondary #8d8d97, accent #6875f5, speaking #129a78, leave #ff5b55">
+  <img src="docs/images/brand/palette-light.svg" alt="The colours of Lattice Midnight: base #070708, raised #131316, selected #222227, pressed #32323a, text #f0f0f3, secondary #8d8d97, accent #6875f5, speaking #129a78, leave #ff5b55">
 </picture>
 
-| Lattice Dark | Lattice Light |
+| Lattice Midnight | Lattice Light |
 | --- | --- |
-| ![A space in Lattice Dark](docs/images/overview.png) | ![The same space in Lattice Light](docs/images/light-theme.png) |
+| ![A space in Lattice's dark theme](docs/images/overview.png) | ![The same space in Lattice Light](docs/images/light-theme.png) |
 
 Surfaces are rounded, 8 px for rows and menus, 12 px for tiles, cards and the composer. The
 arrangement is the one people know from Discord: a rail of spaces, text and voice channels,

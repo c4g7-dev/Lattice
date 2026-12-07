@@ -41,6 +41,13 @@ After that the app [updates itself](UPDATES.md#android).
   that is Android's rule. On the desktop the share's sound has its own volume slider.
 - **Shared screens have sound**: the audio of a screen somebody else shares is played with the
   voices, through the call's output (earpiece, speaker, headset).
+- **Streams you choose to watch**, as on the desktop: somebody else's share shows their picture
+  and *Watch stream*, and nothing of it reaches the phone until you tap it (it is paused on the
+  call's server). In a call with one other person it shows at once, and *Watch streams
+  automatically* in the call's Preferences shows every share at once. *Stop watching* is on the
+  stream's tile, in full screen and in its long-press menu. An eye and a number on a stream, and
+  in the *You're sharing your screen* banner, open the list of who watches; the desktop and the
+  phone tell each other in end-to-end encrypted messages, so the counts agree.
 - **A volume for every tile**: press and hold a tile for a slider from 0 to 200 % and *Mute for
   me*; hold a shared screen's tile for the volume of its audio. Only your phone hears the
   difference, and it is remembered per person, as on the desktop.
@@ -77,8 +84,10 @@ After that the app [updates itself](UPDATES.md#android).
 - **Lattice's own sounds**: the chimes for joining and leaving, cues for mute and deafen, the
   ringback of a call you start, and the ringtone of one that comes in (Settings →
   Notifications → *Call ringtone* also offers the phone's own). They are the desktop's.
-- **Lattice's look**: the desktop's three near-black greys (the screen, what sits on it, what is
-  selected), the call included, hairlines and a single accent, and a light variant.
+- **Lattice's look**: the desktop's two near-black themes as two dark styles, chosen in Settings
+  → *Dark style*: Midnight, the default (the chat list and the chat one near-black surface, what
+  sits on them a quiet step up), and Dark, in steps (the chat list a step brighter than the chat).
+  The call follows the style. Hairlines and a single accent, and a light variant.
 - **Lattice's own animations**: the icon's bars rise and fall while the app starts and a room
   loads, its ring of dots turns while a call connects, and somebody speaking has three moving
   bars beside their name. They stand still when Android's animations are turned off.
@@ -96,7 +105,9 @@ After that the app [updates itself](UPDATES.md#android).
   elsewhere, until the app is closed. Labs → *Attachment tray* goes back to the preview screen
   per item.
 - **Link previews**, as on the desktop: a card under a message with the site's name, the title,
-  a description and a picture, loaded only from your own server. In encrypted chats only the
+  a description and a picture, loaded only from your own server, with a thin line round it; a
+  YouTube Short stands upright, and a card that would say only the site's name (TikTok's, for
+  one) is left out. In encrypted chats only the
   preview the sender's app sent is shown, and your messages carry the previews of your links
   (Settings → *Chat*). The previews are made while you type, so a message with a link goes the
   moment you send it; a link pasted and sent at once goes without a card of its own.
@@ -111,7 +122,11 @@ After that the app [updates itself](UPDATES.md#android).
 - **A space's welcome screen**, set up on the desktop: a sheet with the space's description and
   the channels to start in, the first time you open the space, and again from its menu.
 - **The desktop's roles**: names in their role's colour, roles shown separately as groups in the
-  member list, a member's roles as chips on their profile.
+  member list, a member's roles as chips on their profile. Those whose power level allows it make
+  and give them on the phone too: *Roles* in a space's settings (and in those of a room in no
+  space) to create, recolour, reorder and delete roles and to give them to members, and a Roles
+  section with a checkbox per role on a member's profile. The events are the desktop's, so a
+  change made on one shows on the other.
 - **The bars of a chat**, as on the desktop: unread messages above are a bar along the top,
   *12 new messages since 14:32* and **Mark as read**; far back, a bar above the message field,
   *You're viewing older messages* and **Jump to present**.
