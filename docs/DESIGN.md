@@ -14,9 +14,10 @@ colour that means "this is active", and an arrangement people already know from 
   the frame around them is near black and neutral. A shared code editor or document reads best
   on a surface that does not compete with it, and a near-black call does not glow around a dark
   editor.
-- **Layers instead of shadows.** Depth is three surfaces a step apart, the rail darkest, the
-  timeline lightest, separated by one-pixel hairlines. Nothing floats on a blur or a shadow, so
-  edges stay crisp at any scale and in screenshots of screenshots.
+- **Steps instead of shadows.** Depth is three greys a step apart: one near-black base for the
+  rail, the room list and the timeline, parted by one-pixel hairlines; what sits on it (the
+  composer, cards, menus) one step up; what is chosen one more. Nothing floats on a blur or a
+  shadow, so edges stay crisp at any scale and in screenshots of screenshots.
 - **One accent.** `#6875f5` marks what is selected, unread or actionable, and nothing else. Green
   means "speaking" (in the room list and on call tiles alike), red is for your own muted
   controls, "LIVE" and "leave". Everything else is grey.
@@ -40,8 +41,8 @@ colour that means "this is active", and an arrangement people already know from 
 </p>
 
 A lattice is a grid of points: the rooms and people of a network. The three bars in it are a
-voice. The icon is the app's own surface with the one accent on it: the tile is the room list's
-`#101013` with a border of `#26262d`, the outer bars and the dots are the accent `#6875f5`, the
+voice. The icon is a near-black surface with the one accent on it: the tile is `#101013` (the
+room list's grey until Lattice Dark's three steps of 1.12.36-lattice.22) with a border of `#26262d`, the outer bars and the dots are the accent `#6875f5`, the
 middle bar is `#eef0ff`. At 32 px and below the dots are left out and only the bars remain; in
 the tray on Linux the bars stand alone in white.
 
@@ -117,21 +118,38 @@ The Android app takes its copies from `element-web/apps/web/res/media/intercom/`
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/brand/palette-dark.svg">
-  <img src="images/brand/palette-light.svg" alt="The colours of Lattice Dark as swatches: rail, room list, timeline, hairline, selected, text, secondary text, accent, speaking, leave">
+  <img src="images/brand/palette-light.svg" alt="The colours of Lattice Dark as swatches: base, raised, selected, pressed, text, secondary text, accent, speaking, leave">
 </picture>
 
 Lattice Dark and Lattice Light are custom themes in the desktop configuration
 (`element-web/apps/desktop/intercom/config.json`), on top of a flat layer of CSS shared by every
 theme. The call (Element Call) takes the same values in `element-call/src/intercom.css`.
 
+Lattice Dark has three greys since 1.12.36-lattice.22, the same on Android since 26.11.1-lattice.22:
+
+- **Base** `#0e0e11`: the rail, the room list, the timeline, the room's header, both halves of
+  the settings, dialogs, the call. One surface, parted by hairlines.
+- **Raised** `#17171b`: what sits on the base (the composer, link cards, code blocks and inline
+  code, the user panel, the room list's search, filter chips, the bars for older and new
+  messages, menus, the composer's suggestions, the message action bar), and the hover of a row
+  or a message.
+- **Selected** `#212126`: the open room or tab, a chosen suggestion, the button on a raised bar;
+  also every hairline and the border of what floats.
+
+A fourth grey, `#32323a`, is only pressed or pointed at on top of *selected*. Before, Lattice
+Dark had a grey per surface: the rail `#0a0a0c`, the room list `#101013`, the timeline
+`#151518`, hover `#1a1a1e`, the composer `#1f1f24`, selected `#27272d`. Lattice Light keeps its
+grey per surface.
+
 | Role | Lattice Dark | Lattice Light |
 | --- | --- | --- |
-| Rail of spaces | `#0a0a0c` | `#eceef2` |
-| Room list | `#101013` | `#f6f7f9` |
-| Timeline | `#151518` | `#ffffff` |
-| Hairlines, separators | `#202025` | `#e1e6ec` |
-| Hover, highlight | `#1a1a1e` | `#f3f5f8` |
-| Selected, menu focus | `#27272d` | `#e9ecf1` |
+| Rail of spaces | `#0e0e11` | `#eceef2` |
+| Room list | `#0e0e11` | `#f6f7f9` |
+| Timeline | `#0e0e11` | `#ffffff` |
+| Composer, cards, menus | `#17171b` | per surface, as before |
+| Hairlines, separators | `#212126` | `#e1e6ec` |
+| Hover, highlight | `#17171b` | `#f3f5f8` |
+| Selected, menu focus | `#212126` | `#e9ecf1` |
 | Text | `#f0f0f3` | `#1b1d22` |
 | Secondary text | `#8d8d97` | `#656d77` |
 | Accent | `#6875f5` | `#4f5bd5` |
@@ -139,8 +157,9 @@ theme. The call (Element Call) takes the same values in `element-call/src/interc
 
 | Call | Value |
 | --- | --- |
-| Call background | `#0a0a0c`, the darkest surface |
-| Tile | `#1a1a1e`, 12 px radius, a one-pixel border instead of a shadow |
+| Call background | `#0e0e11`, the app's base, so the call does not sit darker than the room around it |
+| Tile | `#17171b`, the raised step, 12 px radius, a one-pixel border instead of a shadow |
+| What is chosen in the call | `#212126` |
 | Controls on a tile | 8 px radius |
 | Name on a tile | a dark pill, `rgb(10 10 12 / 72%)` |
 | Who speaks | a green ring, the room list's green |
@@ -156,8 +175,11 @@ theme. The call (Element Call) takes the same values in `element-call/src/interc
 
 Lattice for Android has the same values as Compound's semantic colours
 (`element-x-android/libraries/compound/…/theme/InterComPalette.kt`), which every component of
-Element X reads: the canvas is the room list's surface (`#101013`), what is raised from it the
-timeline's (`#151518`), what is pressed or selected the hover and selected greys, separators
-the hairline, and Compound's accent roles the one accent. Text in the accent is a step lighter
+Element X reads: the canvas is the base (`#0e0e11`), what is raised from it (the message field,
+link cards, code, other people's messages, the bars for older and new messages) the raised step
+(`#17171b`), your own messages, what is selected and the separators the selected step
+(`#212126`), and Compound's accent roles the one accent. The native call wears the same greys
+(`latticeCallColors` in `features/callnative/impl`): the call on the base, a tile raised, the
+control bar's pill the selected step. Text in the accent is a step lighter
 (`#8089f7`) for a contrast of 6:1 on the dark surfaces; a unit test holds text to WCAG AA on
 every surface. Material's corners are 6, 8, 12 and 16 dp.

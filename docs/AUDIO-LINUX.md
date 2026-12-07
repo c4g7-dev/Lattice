@@ -21,13 +21,14 @@ monitor:
 ```sh
 pactl load-module module-remap-source master=<sink>.monitor \
     source_name=intercom-share-<sink> \
-    source_properties="device.description='InterCom share: <sink description>'"
+    source_properties="device.description='Lattice share: <sink description>'"
 ```
 
 The source exists while it is shared and is unloaded afterwards. Lattice only unloads modules it
 loaded itself; a source left behind by a crash is recognised by its `intercom-share-` name, used
 again the next time that output is shared and removed afterwards. These sources are kept out of
-the microphone list.
+the microphone list. Up to 1.12.36-lattice.21 they were described as `InterCom share: …`; the
+call still takes such a source as a share's.
 
 Shared audio is sent in stereo at 48 kHz, without echo cancellation, noise suppression or
 automatic gain.

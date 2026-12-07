@@ -6,6 +6,343 @@ release since 1.12.36-lattice.21 also goes out under that label as a bridge for 
 from before ([docs/UPDATES.md](docs/UPDATES.md#the-version-label)). The app was called InterCom
 up to 1.12.35-intercom.14; the entries below say what the app was called when they were written.
 
+## 1.12.36-lattice.22
+
+### Highlights
+
+- New · **Change what you share without stopping.** While you share, *Edit stream* beside the share button puts another window or screen into the stream, and the people watching keep watching with the sound you chose.
+- New · **Sideways screens are turned upright.** A rotated monitor whose picture reached the others on its side is turned the right way before it is sent, by itself on Hyprland before 0.57 and with *Rotate* in Edit stream anywhere else.
+- Fixed · **The sound of a share can be switched on Windows while you share.** *Share audio* no longer locks once a share has started: No audio and System audio switch at any time, without picking the window again.
+- Fixed · **A stream with your camera on stays within the server's budget.** Your screen share, its sound and your camera now divide what the server can send, instead of each taking all of it.
+- Fixed · **A message with a link shows at once.** It is in the chat the moment you press Enter and its card comes in under it, without the chat jumping or the message vanishing and coming back.
+- Improved · **A darker, calmer Lattice Dark.** The rail, the room list, the chat and the call are one near-black surface, and what sits on it is one step lighter: three greys instead of seven.
+- Fixed · **Lattice is called Lattice in the Linux launcher.** A launcher entry written for InterCom, and the app's own "start at login" entry, now say "Lattice" and "Chat, voice and video, built on Matrix".
+- Fixed · **Exporting a chat keeps its pictures and files.** Since 1.12.36-intercom.20 an HTML export with attachments saved none of them, each replaced by "Error fetching file"; they are in it again.
+
+### Details
+
+Based on Element Web 1.12.36 and Element Call 0.29.0, as 1.12.36-lattice.21; the call is
+Lattice's package of it, 0.29.0-intercom.3. Installs up to 1.12.36-intercom.20 get it through
+its bridge, `v1.12.36-intercom.22`, as they got .21
+([how](https://github.com/c4g7-dev/Lattice/blob/v1.12.36-lattice.22/docs/UPDATES.md#the-version-label)).
+
+#### Screen share: Edit stream
+
+- **Edit stream.** The chevron beside the share button, and the one in the user panel, is called
+  *Edit stream* while you share. It shows what is shared ("Screen: DP-3", "Window: …" where the
+  app can tell), **Change window or screen**, the turn of a screen, and the share's sound.
+- **Changing the source.** The window or screen you pick is captured with the same quality
+  settings and sent on the same stream, sized and encoded for its own resolution, and the
+  server's budget is applied to it again: the people watching keep watching, the sound you chose
+  stays as it was, and the stop button and the marks of a running share carry on. If the new one
+  cannot be shared, the stream goes on as it was and the dialog says so; closing the picker
+  changes nothing.
+- **The share's sound while you share.** On Windows, *No audio* and *System audio* switch at any
+  time: turning System audio on again makes a second, sound-only capture of the window or screen
+  you picked, without the picker, and the call's own sound stays out of it as before; if it
+  cannot be captured, the choice goes back to what is sent and the dialog says so. Elsewhere the
+  sound can still be turned off, or switched to the sources you chose; where the system's sound
+  only comes with a new share (macOS 15 and later, and the browser), the dialog says so in one
+  sentence.
+- **On Linux** the desktop app's picker never gives the system's sound, so *System audio* is no
+  longer offered there: the outputs and apps are picked one by one, as before. The sources Lattice
+  makes for them are now called *Lattice share: …* in the system's sound settings (*InterCom
+  share: …* before); the call takes both, so a source left over from an older run still works. On
+  Windows and macOS the share dialog's hint for System audio no longer talks about Linux, and
+  *Chosen sources* says that single apps cannot be picked on those systems yet: they are the
+  input devices (a microphone, a virtual cable).
+- **Sideways screens.** A screen whose picture comes on its side is turned upright before it is
+  encoded, on the graphics card where there is one, so viewers need nothing new. At 60 fps it
+  costs about 6 % of one processor core more at 1080p and 30 % more at 1440p. Where the app knows
+  the screen's rotation and its picture already comes upright (X11, Windows, macOS, GNOME, KDE,
+  Hyprland 0.57 and later) nothing is turned. **Rotate** in Edit stream turns it by 90°, 180° or
+  270° wherever the app cannot tell, and the choice is remembered for that screen. A screen turned
+  upright is no longer halved in resolution by the automatic size limit.
+- **Hyprland.** Before 0.57, Hyprland delivers a rotated monitor's picture on its side; the app
+  now reads from Hyprland which monitor is shared and turns it back. Updating Hyprland to 0.57 or
+  later also fixes it, for every app.
+- **The server's budget, per person.** The figure a Lattice server publishes for what it can send
+  (`io.lattice.media`) is shared by everything you send: the screen share's sound is counted
+  first, then the share and the camera divide the rest in proportion to their quality, neither
+  going below the floor that keeps it readable. A camera that is turned off takes nothing. The
+  share dialog's estimate counts the camera and the sound too. Two people streaming at once still
+  each count the whole budget.
+- **Screen capture without the picker is the call's alone.** The second capture for System audio
+  above is granted without the picker, once, right after the call asks for it. That grant is now
+  given only to the call Lattice bundles, in its own frame of the main window: a request from any
+  other frame of the window (a room's widget, a video playing in a link card) gets the system's
+  picker as always, and can neither use the grant nor use it up. The grant came with this
+  release's Edit stream and was closed before it went out; no released version had it.
+
+Checked: Element Call's unit tests (1,790 then, 7 skipped, in 176 files), among them the live
+audio steps on every system (Windows, the Linux desktop, macOS 14 and 15, the browser), the live
+share controls (another source, a closed picker, a failure, turning, remembering per screen), the
+detection of a rotated screen, the host's capture channel, the Edit stream dialog, the swap of a
+source and the changes of its sound against LiveKit's participant, and the budget divided
+between a member's share, its sound and camera (the split, its floors, a camera turned off, the
+configuration's budget, the share dialog's estimate); in headless Chromium the turn of a
+640 × 360 picture by 90°, 180° and 270°, a turn changed while it runs, the output kept across a
+new capture, and a swap over a WebRTC loopback through LiveKit's own track (one sender, one
+transceiver, the size received following). The cost of turning was measured in headless
+Chromium 152 at 60 fps, with and without a GPU, and the cheaper of two methods kept (the 2D
+canvas). The desktop's tests of the frame allowed the grant (the bundled call only; a room's
+widget, an embedded player, the page itself, another scheme or host and another window refused).
+Edit stream and the share dialog were drawn for Windows, Linux and macOS 15 and looked at, and
+Hyprland's request socket was read on a Linux machine (0.56.2, two monitors turned). Not
+testable here: on Windows and macOS the live system sound, the second capture without the picker
+and upright frames are reasoned from Chromium's and Electron's source; the direction of
+Hyprland's turn is reasoned, and *Rotate* overrides it.
+
+#### Sending links
+
+- **What was wrong.** In an encrypted chat a link card's picture is encrypted and uploaded before
+  the message goes. Lattice (as Element) showed a stand-in of the message meanwhile, which was
+  taken away and replaced by a new one once the picture was up: the message vanished and came
+  back with its card, later the slower the upload. And a link sent before the message box had
+  looked it up (it waits until you stop typing) went with an empty list of previews, which tells
+  everybody's app to show no card for it at all, not even one their own homeserver could make.
+- **Now.** When the previews are ready, which they are when you type or paste a link and send a
+  moment later, the message goes at once with them, as before. When one is still being fetched,
+  the message is in the chat at once, marked as being sent, and is the very message that is then
+  sent: it waits there up to 1.5 seconds for its previews (in an encrypted chat up to 1.5 seconds
+  more for their pictures to be uploaded) and then goes with those that are in. Sending the
+  message also starts the lookup of a link you have just pasted, instead of waiting for you to
+  stop typing.
+- **A preview that misses that moment** is left to the readers: in an unencrypted chat their app
+  may ask their homeserver for it, and your own chat shows it from yours once it is in; in an
+  encrypted chat nobody looks it up, so the message stays without a card, as the privacy rules
+  have it. A message is never edited afterwards to add one.
+- **The card grows into place** under its message (in a fifth of a second; at once with reduced
+  motion), and a chat scrolled to the end stays at the end while it does.
+- **Order and cancelling.** A message sent while another one waits for its previews shows at once
+  too and goes after it. A waiting message can be cancelled from the chat like any message being
+  sent, and is then not sent.
+
+Checked: 17 new unit tests (the message in the chat, as being sent, in the same task as the
+keypress while its preview is still being fetched, and sent with it once it is in; previews that
+were ready going at once with their pictures; after 1.5 s the message going without the preview,
+with no list at all rather than an empty one, or with the previews that are in and the late link
+named alone; in an encrypted chat the wait for the picture's upload, and the message going
+without the picture once that takes too long; a waiting message cancelled; a second message
+shown at once and sent after the first; a link pasted just before sending looked up at once; a
+waiting message's tile drawing no card and asking no server, then the cards it carries, or in an
+unencrypted chat the homeserver's), with upstream's composer tests of the old wait changed to
+test the hand-over. In headless Chromium against a made-up homeserver whose preview of a link
+takes 2 seconds, the link pasted and sent at once, three runs each: before, the message was in
+the chat 33–37 ms after Enter and sent at once with an empty list of previews, so no card ever
+came, and in an encrypted room whose picture upload takes 1 s its tile was replaced at 1.1 s;
+now the message is in the chat 32–36 ms after Enter in every case, sent at 1.51–1.53 s without
+previews (in the unencrypted room the card comes from the homeserver at 2.05 s), with a preview
+of 0.8 s sent at 0.85–0.88 s with it, a preview that was ready sent at once as before, and in the
+encrypted room with a 1 s upload the same tile from Enter to the card, sent at 1.08 s; the chat
+stayed at its end in every frame, and the message's tile was never replaced.
+
+#### Lattice Dark: three greys
+
+- **One surface.** The rail of spaces, the room list and the chat used to be three different
+  greys, with the chat the lightest. They are now the same near-black (`#0e0e11`), with a thin
+  line between them, as are the room's header and both halves of Settings.
+- **One step up.** What sits on that surface is one step lighter (`#17171b`): the message box,
+  link cards, code, menus, the suggestions over the message box, the *You're viewing older
+  messages* and *New messages* bars, the search field of the room list, and the card with your
+  name and status at the foot of the room list, which used to be darker than the list. A link card
+  keeps the coloured bar on its left.
+- **One more for what is chosen.** The open room, the open settings tab, a chosen suggestion and
+  the lines between surfaces share one grey (`#212126`). Pointing at a room or a message lights it
+  up one step.
+- **The call too.** The call sits on the same near-black (`#0e0e11`; it was `#0a0a0c`, a shade
+  darker than the room around it), its tiles one step up (`#17171b`, were `#1a1a1e`), and what is
+  chosen in it, such as the buttons on a tile, on the third grey (`#212126`).
+- **No more blue-grey.** Code blocks and inline code used Element's blue-tinted greys; they now
+  use Lattice's neutral ones.
+- **Readability.** Every text colour keeps a contrast of at least 4.5:1 on every surface, and is a
+  little higher than before (the lowest, secondary text on the selected grey, 4.9:1).
+- Only Lattice Dark changes. Lattice Light and Element's own themes look as they did.
+
+Checked: in the real web app, built and driven in Playwright against a made-up homeserver with
+made-up people, every surface measured before and after: the rail, the room list, the room's
+header and the timeline are `#0e0e11`; the composer, the link card, code blocks, inline code, the
+user panel, the search field, menus, the "older messages" bar and a message pointed at
+`#17171b`; the open room, the open settings tab, the bar's button and the hairlines `#212126`.
+Lattice Light renders as before, with no line at the rail. The call, drawn in headless Chromium
+with made-up people (a share with its strip and a grid, the controls shown), paints its canvas
+`#0e0e11` and its tiles `#17171b`. The tests of role colours and themes (57) and of the jump bars
+and the update status (49) pass; Stylelint and the formatting of the changed files are clean.
+
+#### The Linux launcher
+
+- **The name in the launcher.** The tar.gz comes without a desktop entry, so an entry written for
+  it before the rename kept saying "InterCom — Matrix client based on Element". At every start the
+  app now puts the new name into that entry (`intercom.desktop` in `~/.local/share/applications`)
+  and into the one it writes itself when *Start automatically after system login* is on
+  (`~/.config/autostart/intercom.desktop`, which said "intercom"): Name "Lattice", the
+  description "Chat, voice and video, built on Matrix", GenericName "Messenger" and
+  StartupWMClass `intercom`, which is what the app's windows are called (the entry's file name
+  stays, so launchers and docks keep matching the windows to it).
+- **Only what was written for the old name is changed**: a name of your own stays, and so do the
+  command, the icon and the link types. No entry is made where there is none
+  ([details](https://github.com/c4g7-dev/Lattice/blob/v1.12.36-lattice.22/docs/UPDATES.md#from-intercom-to-lattice)).
+  The .deb's entry has the same name, description and generic name, and "intercom" among its
+  keywords finds the app under its old name.
+
+Checked: 11 new tests in a temporary home directory (an entry written for InterCom and the
+autostart entry get the new values under their own file names, with mode, command, icon and link
+types kept; translations of the old name too; a name, description or window class of your own
+stays; nothing is written when the entry is up to date, nothing is made where there is none, a
+linked entry's file is written and the link kept, an entry that cannot be written is left as it
+was). The window class was read off a plain Electron 44 window under Xvfb: `intercom`, before and
+after the app takes the name Lattice. Not checked: the change on a real desktop, since the
+installed app was not run.
+
+#### Fixed along the way
+
+- **Exporting a chat as HTML keeps its pictures and files.** Since roles came in
+  (1.12.36-intercom.20), an HTML export with *Include attachments* saved none of them: each
+  picture or file was replaced by "Error fetching file". The export draws such a message apart
+  from the app, and the colour of the sender's roles could not be drawn there. It can now, so the
+  export has the files again, and the names in it the colours of their roles.
+
+Checked: upstream's four tests of an export's attachments, which failed on it, pass again, and so
+do the tests of the export, the sender's name, the roles, the member list and the info panel.
+
+#### The whole release
+
+Checked on the final code of both forks: Element Web's unit tests (9,501, 23 skipped, in 887
+files) and browser tests (5, 12 skipped), the desktop app's (701, 2 skipped, in 41 files) and the
+shared components' (1,411, 6 skipped, in 151 files); Element Call's unit tests (1,790, 7 skipped,
+in 176 files) and browser tests (44 in 5 files); the type checks of the web app, the desktop app
+and Element Call, knip, oxlint and oxfmt (in Element Web on what changed since .21), Stylelint,
+and Element Call's translations. The full run found two older failures, both fixed: the HTML
+export above, and two tests of the thread list that waited for a loading state the timeline no
+longer has since 1.12.36-lattice.21.
+
+Not checked for any of the above: the desktop app was not built, packaged or started. Edit
+stream's other window or screen, the live system sound on Windows, a turned screen on Hyprland,
+the launcher's new name, a link sent to a real homeserver and an HTML export with attachments are
+to be tried in the installed app.
+
+## Android 26.11.1-lattice.22
+
+### Highlights
+
+- Fixed · **A message with a link shows at once.** It used to stay out of the chat for up to three seconds, longer in an encrypted chat, while its link card was made; now the card is made while you type, and the message goes the moment you send it.
+- Fixed · **Nothing under the call's controls with the phone sideways.** The people beside a shared screen, the grid and the rows of a small call now fit above the control bar, so the lowest person's name and mute icon are never covered, whether the bar is showing or not.
+- Improved · **Tablets and split screen keep the share and the people together.** On a wide screen the shared screen and the column of people beside it sit together in the middle, with a second column instead of a strip to scroll when there is room.
+- Improved · **The call's controls fade in and out.** They fade where they are, as on the desktop, instead of sliding off the edge, and nothing in the call moves when they come and go.
+- Improved · **A darker, calmer dark theme.** The chat list and the chats are a darker near-black, and what sits on them (messages, link cards, the message box) is one step lighter, in the same three greys as the desktop app.
+- Improved · **The call in the same greys.** The call screen is no longer bluish: the call sits on the app's near-black, a tile one step lighter and the control bar one more, as on the desktop.
+
+### Details
+
+`android-v26.11.1-lattice.22`, based on Element X Android 26.11.1, version code 2026110142. Call
+library 0.1.2-intercom.12, RTC core 0.5.0-intercom.5 (26.11.1-lattice.21 had the call library
+0.1.2-intercom.11). Installs up to 26.11.1-intercom.20 get it through its bridge,
+`android-v26.11.1-intercom.22`, as they got .21.
+
+#### Messages with links
+
+- **What was wrong.** Before sending a message with a link, the app asked the homeserver for the
+  link's preview and, in an encrypted chat, downloaded its picture, encrypted it and uploaded it
+  again, all before the message was handed to the send queue. Until then the message was nowhere:
+  the message box was already empty, and the chat showed nothing for up to three seconds (more
+  with a slow upload).
+- **Now.** The preview is made while you write: half a second after you stop typing, the app asks
+  your homeserver for the previews of the links in the message, and in an encrypted chat encrypts
+  and uploads their pictures. Sending never waits: the message is in the chat at once, with the
+  card when its preview was ready.
+- **A link sent before its preview is in** (pasted and sent straight away) goes without a card of
+  its own: in an unencrypted chat everybody's app, yours included, may ask its homeserver for the
+  card, which then comes in under the message; in an encrypted chat nobody looks it up, as the
+  privacy rules have it. The message names such a link without a preview, so that its other links
+  that were ready keep their cards. A message is never edited afterwards to add one. The send
+  queue cannot hold a message back or add to one it holds, which is why the app does not wait for
+  the preview as the desktop app does.
+- **In an encrypted chat**, a preview whose picture is not uploaded yet goes without its picture;
+  a picture that could not be loaded or uploaded is tried again as you go on typing.
+- **No jump.** The chat is laid out from the bottom, so a card that comes in under the newest
+  message pushes the chat up and the chat stays at its end.
+
+#### Calls
+
+- **What stays clear of the bar.** With the phone sideways, the small tiles beside the large one,
+  every tile in the grid and in the equal grid, and the large tile's name, people count and
+  buttons (grid, full screen, switch camera) keep out of the control bar's way, shown or not. Only
+  the large picture itself still runs under the bar.
+- **A long column or grid.** With more people than fit, the column and the grid still scroll as
+  before: the tiles that fit sit whole above the bar, the next one peeks out under it, and
+  scrolling to the end brings the last person clear of the bar. Tiles keep their size as people
+  join or leave.
+- **Tablets and split screen.** On a wide screen the shared screen and the column of people sit
+  together in the middle with the usual gap, instead of the share in the middle of a wide space
+  and the people at the far edge; when there is room, the people get a second column instead of a
+  strip to scroll.
+- **A very short window.** Where the bar would take more than half the window's height (a phone
+  sideways in split screen), the tiles keep half the height rather than shrink to nothing, so
+  there the bar can still overlap the lowest names.
+- **Your own picture stays put.** In a call of two, your small picture no longer moves up and down
+  as the controls come and go, and the large tile's buttons no longer jump with them. The
+  controls fade where they are instead of sliding off the edge. Upright phones look as before.
+- **The call's colours.** The call wore the call library's own greys, Compound's bluish ones, with
+  the control bar's pill darker than the tiles. It now has Lattice's, as the desktop's call: the
+  call on the near-black of the app (`#0e0e11`), a tile one step up (`#17171b`), the control bar's
+  pill the step above (`#212126`), text, icons, borders and shades in the same neutral greys. Who
+  speaks, hang up and sharing keep their colours, and the call stays dark in the light theme.
+
+#### Dark theme
+
+- **The same greys as the desktop.** The screen is `#0e0e11`; the message box, link cards, code,
+  the "older messages" and "new messages" bars and the bottom bar are one step lighter
+  (`#17171b`); what is selected, and the lines between surfaces, one more (`#212126`).
+- **Messages.** Other people's messages sit on the lighter step and yours on the next, in neutral
+  greys rather than Compound's blue-tinted ones, so the chat is darker and the bubbles match the
+  link cards under them. A link card keeps the coloured bar on its left.
+- **Readability.** Every text colour keeps a contrast of at least 4.5:1 on every surface, and is a
+  little higher than before.
+- Only the dark theme changes. The light theme looks as it did.
+
+#### Checks and limitations
+
+- **Not tested on a phone.** No phone, tablet or emulator was used for any of this, and nothing
+  was tried against a real server from the app: the timing of a link on a real network, a card
+  coming in from the homeserver in a real chat, and a call sideways or on a tablet are still to
+  be tried. What was checked:
+  - *Messages with links:* unit tests of the message handed to the timeline with no time passing
+    while its preview is still being made; a message sent after its preview was made going at once
+    with it, nothing asked of the homeserver at sending; text written in two steps looked up once;
+    a link pasted and sent at once going without a card; a link not looked up yet named alone
+    beside the previews that are ready; an encrypted chat's picture uploaded once and one that
+    failed tried again; a preview whose picture is not uploaded going without it. A Robolectric
+    test of the timeline: a card that comes in under the newest message moves it and what is above
+    it up by the card's height, the card is in full view at the end, and the timeline neither
+    scrolls nor shows the jump-to-bottom button.
+  - *Calls:* Paparazzi pictures of the call screen with made-up people, in four window shapes
+    (phone upright 412 × 915, phone sideways 915 × 412, tablet 1280 × 800, a tablet's half in split
+    screen 1280 × 400) and seven arrangements each, recorded before and after and compared by eye:
+    upright phones are unchanged to the pixel, sideways no name or mute icon of a whole tile is
+    under the bar, on the tablet's half the share and the people sit centred together. New unit
+    tests of the arrangement sideways, the small call's rows and the equal grid; the call library's
+    device tests compile. The call's colours: the call screen drawn in Paparazzi with the app's
+    style, upright and sideways, before and after: the canvas, the tiles and the pill read
+    `#0e0e11`, `#17171b` and `#212126`, three steps up where the pill used to sit below the tiles.
+  - *Dark theme:* the app's previews drawn in Paparazzi before and after (the chat list, a room
+    with its message box, link cards, roles in the timeline, the room's menu, the unread and "Jump
+    to present" bars) show the new greys; in the light theme 129 of 132 drawings are identical to
+    the pixel, and the other three are What's new, whose dark band takes the dark theme's surface.
+    The palette's unit test holds the three steps and WCAG AA for text on every surface.
+  - *The whole release, on the final code:* the unit tests of every module changed since
+    26.11.1-lattice.21 (the call 30, the messages 758 with 1 skipped, Compound 11, the design
+    system 80), the call library's (279), both projects' Konsist rules (50 and 49), ktlint and
+    detekt on those modules and the UI tests, and the F-Droid build compiles.
+  - The screenshot goldens of the dark previews were not recorded again here (their files need
+    git-lfs).
+- Known limitations: a link pasted and sent at once goes without a card of its own (the send
+  queue cannot hold a message back, as the desktop does for up to 1.5 seconds). With the phone
+  sideways in split screen, where the bar would take more than half the window, the bar can still
+  overlap the lowest names. The known limitations of 26.11.1-lattice.21 remain: the welcome screen
+  cannot be set up on Android, a space's invite links cannot be listed or revoked there, replies,
+  edits and messages in threads are sent without link previews, and a card's video plays only in
+  the mini player.
+
 ## 1.12.36-lattice.21
 
 | Link previews as cards | The mini player |

@@ -191,8 +191,24 @@ left behind under the old name, delete it by hand and
 [say so](https://github.com/c4g7-dev/Lattice/issues).
 
 **Your own desktop entry on Linux.** The archive has no desktop entry; one you wrote keeps
-working. To see the new name and icon in your launcher, change its `Name=` and point `Icon=` to
-`resources/build/icon.png` in the install directory.
+working, and from 1.12.36-lattice.22 on the app puts the new name into it itself. At every start
+it reads `intercom.desktop` in `~/.local/share/applications` (`$XDG_DATA_HOME/applications` where
+that is set) and the autostart entry it writes when *Start automatically after system login* is
+on (`~/.config/autostart/intercom.desktop`, which said "intercom" and "intercomstartup script").
+What was written for the old name gets the new values: `Name=Lattice` where it said `InterCom`
+or `intercom`, `Comment=Chat, voice and video, built on Matrix` where it had one of the old
+descriptions, and in the launcher entry `GenericName=Messenger` where it said `Matrix client`
+and `StartupWMClass=intercom` where it said `intercom` or `lattice`; translated names and
+descriptions with the old values too. A description, generic name or window class the entry
+lacks is added. Everything else stays as you wrote it: a name or description of your own,
+`Exec=`, `Icon=`, the link types, comments and the order of the lines. The window class stays
+`intercom`, which is what the app's windows are called, and so does the file's name, so launchers
+and docks keep matching the windows to the entry. The file is written beside the old one and
+moved over it (where it is a link, the file it points to is written); no entry is made where
+there is none, and an entry that cannot be written is left as it was. The icon is not touched:
+for the new one, point `Icon=` to `resources/build/icon.png` in the install directory. The
+.deb's own entry has the same name, description and generic name, and finds the app under
+"intercom" too.
 
 **The tray icon on Linux** is the mark alone in white, as panels show their other icons. On a
 light panel, start Lattice with `INTERCOM_TRAY_ICON=colour` for the app's icon instead.

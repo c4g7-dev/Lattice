@@ -89,6 +89,9 @@ stand-in, as there is no media server behind it. More, with every change:
 - One click on the share button shares with the settings of the last time; its chevron opens
   the dialog, which like every dialog of the call uses the whole window while the call stays as
   it is, every tile in its place
+- While you share, **Edit stream** puts another window or screen into the stream without
+  stopping it, turns a screen whose picture comes on its side upright (by itself on Hyprland
+  before 0.57), and switches the share's sound
 - The microphone stays on when you join; mute, deafen, camera and screen share on
   Ctrl+Shift+M / D / V / S and from the command line
 - Signal bars that show the connection's quality and open its details (ping, loss, server,
@@ -104,7 +107,7 @@ stand-in, as there is no media server behind it. More, with every change:
 
 - Screen share audio in stereo, without voice processing
 - Linux: share any PipeWire / PulseAudio output and mix several sources live; Windows: the
-  system's sound
+  system's sound, switched on and off while you share
 - Volume per person and per share from 0 to 200 %, with a limiter above 100 %, remembered
 - Mute and deafen for the whole app, with or without a call; Lattice's own sounds, ringtone
   included, or yours
@@ -179,6 +182,7 @@ stand-in, as there is no media server behind it. More, with every change:
   while you scroll away or change chats
 - In encrypted chats, the preview each sender sent with their link, and your messages carry the
   previews of yours, so no server has to fetch the links
+- A message with a link is in the chat the moment you send it; its card comes in under it
 
 <p><img src="docs/images/link-previews.png" width="420" alt="Three messages with link cards: a news article with a wide picture, a YouTube video with a play button, and a wiki page with a small picture beside its text"></p>
 
@@ -193,7 +197,8 @@ stand-in, as there is no media server behind it. More, with every change:
   *Later* and *Update*, readable at every width of the room list
 - After an update, **What's new** shows the release's picture and its highlights under *New*,
   *Improved* and *Fixed*, with the full notes one click away
-- A near-black theme in layers and a light one; own profile, installs next to Element
+- A near-black theme in three greys, the call included, and a light one; own profile,
+  installs next to Element
 - Settings over the whole window, one click from the cog, with their menu down the side; a call
   in its floating window stays above them
 - A room you click is marked at once, and its header and messages come in together
@@ -208,17 +213,19 @@ stand-in, as there is no media server behind it. More, with every change:
 - Native calls with screen sharing up to 1440p at 30 fps and the phone's audio in stereo
 - Shared screens with sound, a volume for every tile, an equal grid; mute and deafen that are
   kept across calls, with the app's own sounds and ringtone
-- The same near-black look; pictures sent together as one gallery, several sent at once
+- The desktop's near-black greys, the call included; pictures sent together as one gallery,
+  several sent at once
 - Pictures and files wait above the message field while you type; Discord's bars for unread
   messages above and for the way back to the newest
 - Calls as one tile in the chat; uploads with their progress and a retry; the connection's bars
   and card with a ping graph; a tile tapped large with the others in a strip; deafen in the
-  small call bar
+  small call bar; held sideways or on a tablet, nobody's name under the call's controls
 - Voice channels (Labs): who is in each under its row, one tap to join without ringing anybody,
   new text and voice channels in a space
 - The desktop's roles: names in their role's colour, roles shown separately as groups in the
   member list, a member's roles on their profile
-- Link previews, as on the desktop; a card's video plays in a small window you drag to a corner
+- Link previews, as on the desktop, made while you type so a message with a link goes at once; a
+  card's video plays in a small window you drag to a corner
 - Invite links to copy or share, and a space's welcome screen, as on the desktop
 - Notifications without ntfy or Google: a push connection of its own where no distributor app
   is installed; a chat read on another device clears its notification
@@ -234,15 +241,15 @@ stand-in, as there is no media server behind it. More, with every change:
 
 | | | Element | Lattice |
 | :-: | --- | --- | --- |
-| <img src="docs/images/brand/icons/screen.svg" width="20" alt=""> | **Screen share** | 1080p at most, 5 Mbit/s, simulcast with a half-size layer | Native resolution (up to 1440p by default), presets, about 10–15 Mbit/s, egress budget; one click shares with the last settings, the dialog uses the whole window |
-| <img src="docs/images/brand/icons/audio.svg" width="20" alt=""> | **Share audio** (desktop) | None | Linux: PipeWire / PulseAudio outputs, mixed live; Windows: system sound |
+| <img src="docs/images/brand/icons/screen.svg" width="20" alt=""> | **Screen share** | 1080p at most, 5 Mbit/s, simulcast with a half-size layer | Native resolution (up to 1440p by default), presets, about 10–15 Mbit/s, egress budget; one click shares with the last settings, the dialog uses the whole window; another window or screen without stopping, sideways screens turned upright |
+| <img src="docs/images/brand/icons/audio.svg" width="20" alt=""> | **Share audio** (desktop) | None | Linux: PipeWire / PulseAudio outputs, mixed live; Windows: system sound, switched while sharing |
 | <img src="docs/images/brand/icons/volume.svg" width="20" alt=""> | **Volume** | 0–100 % in a menu, forgotten | 0–200 % on the tile, +12 dB through a limiter, remembered |
 | <img src="docs/images/brand/icons/grid.svg" width="20" alt=""> | **Layouts and windows** | Grid and spotlight | Equal grid, click to focus, fullscreen and pop-out per tile, the call above the chat |
 | <img src="docs/images/brand/icons/voice.svg" width="20" alt=""> | **Voice** | Video rooms with a lobby; mute per call; the browser's noise suppression, on or off | Voice channels: one click, no ringing, who is in them; mute and deafen for the whole app, with shortcuts; voice activity or push to talk; RNNoise as *Strong* noise suppression |
 | <img src="docs/images/brand/icons/roles.svg" width="20" alt=""> | **Spaces and roles** | Invites by name, or a public space's address; power levels: Admin, Moderator, a number | Invite links that open private spaces too (with Lattice Server); a welcome screen for new members; roles with a name, colour and rank on top of the power levels: coloured names, groups in the member list, chips on a profile; on the desktop and Android |
 | <img src="docs/images/brand/icons/messages.svg" width="20" alt=""> | **Links** | Previews from the homeserver in unencrypted rooms (Element X: none); videos open in the browser | Cards in the site's colour; YouTube, Vimeo and video links play in the card and go on in a mini player; in encrypted chats the sender's own previews, and yours sent with your links; on the desktop and Android |
 | <img src="docs/images/brand/icons/picture.svg" width="20" alt=""> | **Pictures and files** | A dialog per upload, one tile per picture | Attachments above the composer while you type; galleries with a lightbox; faster uploads |
-| <img src="docs/images/brand/icons/look.svg" width="20" alt=""> | **Look** | Element's themes | Near-black layers, one accent, no shadows, a Discord-like arrangement, settings over the whole window |
+| <img src="docs/images/brand/icons/look.svg" width="20" alt=""> | **Look** | Element's themes | Three near-black greys, one accent, no shadows, a Discord-like arrangement, settings over the whole window |
 | <img src="docs/images/brand/icons/desktop.svg" width="20" alt=""> | **Desktop app** | Squirrel updates on Windows and macOS | Self-updater on Linux and Windows that finds a release within minutes and shows what is new, call diagnostics, VA-API video on Linux |
 | <img src="docs/images/brand/icons/android.svg" width="20" alt=""> | **Android** | Calls in a web view; the native path (off) shares 1280 px / 15 fps without audio | Native calls, 1440p / 30 fps share with phone audio, per-tile volume, deafen, the same look and sounds, galleries, push without Firebase or an extra app, a self-updater that finds a release within minutes |
 
@@ -330,12 +337,13 @@ Building from source: [docs/BUILDING.md](docs/BUILDING.md).
 </p>
 
 Lattice is meant to be calm to sit in and easy to read when somebody shares text. The surfaces
-are near black and neutral, in three layers a step apart, with hairlines between them instead of
-shadows. One accent marks what is selected or unread; green marks who speaks.
+are near black and neutral: one base for the rail, the room list, the chat and the call, parted by
+hairlines instead of shadows, one step up for what sits on it, and one more for what is chosen.
+One accent marks what is selected or unread; green marks who speaks.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/brand/palette-dark.svg">
-  <img src="docs/images/brand/palette-light.svg" alt="The colours of Lattice Dark: rail #0a0a0c, room list #101013, timeline #151518, hairline #202025, selected #27272d, text #f0f0f3, secondary #8d8d97, accent #6875f5, speaking #129a78, leave #ff5b55">
+  <img src="docs/images/brand/palette-light.svg" alt="The colours of Lattice Dark: base #0e0e11, raised #17171b, selected #212126, pressed #32323a, text #f0f0f3, secondary #8d8d97, accent #6875f5, speaking #129a78, leave #ff5b55">
 </picture>
 
 | Lattice Dark | Lattice Light |

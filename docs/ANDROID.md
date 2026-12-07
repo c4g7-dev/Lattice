@@ -63,6 +63,9 @@ After that the app [updates itself](UPDATES.md#android).
   outside a call they set how the next one starts.
 - **The call bar** at the top of the app during a call has the camera and the screen share beside
   mute and deafen.
+- **The call held sideways** keeps every name, mute icon and button clear of its controls, which
+  fade in and out where they are; on a tablet or in split screen the shared screen and the
+  column of people sit together in the middle.
 - **Decline a ringing call** from its tile in the chat: a round red button beside *Join*, which
   stops the ringing on your other devices too.
 - **Calls without a microphone**: a refused or missing microphone no longer ends the call; you
@@ -74,8 +77,8 @@ After that the app [updates itself](UPDATES.md#android).
 - **Lattice's own sounds**: the chimes for joining and leaving, cues for mute and deafen, the
   ringback of a call you start, and the ringtone of one that comes in (Settings →
   Notifications → *Call ringtone* also offers the phone's own). They are the desktop's.
-- **Lattice's look**: the desktop's near-black surfaces, hairlines and single accent, and a
-  light variant.
+- **Lattice's look**: the desktop's three near-black greys (the screen, what sits on it, what is
+  selected), the call included, hairlines and a single accent, and a light variant.
 - **Lattice's own animations**: the icon's bars rise and fall while the app starts and a room
   loads, its ring of dots turns while a call connects, and somebody speaking has three moving
   bars beside their name. They stand still when Android's animations are turned off.
@@ -95,7 +98,8 @@ After that the app [updates itself](UPDATES.md#android).
 - **Link previews**, as on the desktop: a card under a message with the site's name, the title,
   a description and a picture, loaded only from your own server. In encrypted chats only the
   preview the sender's app sent is shown, and your messages carry the previews of your links
-  (Settings → *Chat*).
+  (Settings → *Chat*). The previews are made while you type, so a message with a link goes the
+  moment you send it; a link pasted and sent at once goes without a card of its own.
 - **Videos in a mini player**: a YouTube, Vimeo or video-file link has a ▶ on its card, and the
   video plays in a small window you drag to any corner, which stays while you move between chats.
   Nothing is loaded from the video site before ▶.
