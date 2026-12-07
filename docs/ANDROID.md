@@ -48,6 +48,11 @@ After that the app [updates itself](UPDATES.md#android).
   stream's tile, in full screen and in its long-press menu. An eye and a number on a stream, and
   in the *You're sharing your screen* banner, open the list of who watches; the desktop and the
   phone tell each other in end-to-end encrypted messages, so the counts agree.
+- **Several screens from one person**: when someone on the desktop shares two or three screens or
+  windows at once, each has a tile of its own, "Ada: screen 1", "Ada: screen 2", and is watched,
+  stopped, counted and given a volume on its own; a screen you do not watch is paused on the
+  call's server while the person's others go on. A fourth, or a second one under a number already
+  shown, is ignored, as on the desktop. The phone itself shares one screen.
 - **A volume for every tile**: press and hold a tile for a slider from 0 to 200 % and *Mute for
   me*; hold a shared screen's tile for the volume of its audio. Only your phone hears the
   difference, and it is remembered per person, as on the desktop.
@@ -57,6 +62,16 @@ After that the app [updates itself](UPDATES.md#android).
 - **Deafen**, next to the microphone in a call: nobody is heard, voices and shared screens
   alike, and the microphone is muted with it; undeafen brings it back as it was. Mute and deafen
   are kept across calls: the next one is joined as the last was left.
+- **Voice activity or push to talk**, as on the desktop, in Settings → Calls → *Voice* and in the
+  call's Preferences sheet, which share them. *Voice activity* (the default) sends your voice only
+  while you speak, with the desktop's numbers: the threshold sits 14 dB above the noise around
+  you by itself, or is set by hand on a meter that shows your level live and turns green while
+  you are heard; below it the call sends silence, and the speaking ring follows what is sent. *Push to talk* puts a
+  wide *Talk* button above the call's controls (beside them held sideways), and can give a volume
+  key the same job while the call screen is in front (*None*, *Volume up* or *Volume down*), with
+  a release delay (200 ms by default) and two short sounds. Muted or deafened, holding sends
+  nothing. *Noise suppression* is *Standard*, the phone's own for calls, or *Off*; echo
+  cancellation and gain control can be turned off in the call's Developer options.
 - **Alone in a private call, you stay for five minutes.** When the other person leaves a call in
   a direct chat, the call goes on with "You're alone in this call · disconnecting in 4:59",
   *Stay* (which starts the time over) and *Leave now*. If they come back the countdown goes
@@ -91,6 +106,21 @@ After that the app [updates itself](UPDATES.md#android).
 - **Lattice's own animations**: the icon's bars rise and fall while the app starts and a room
   loads, its ring of dots turns while a call connects, and somebody speaking has three moving
   bars beside their name. They stand still when Android's animations are turned off.
+- **The desktop's message layout**: everyone's messages on the left, yours too; a group starts
+  with the sender's 40 dp avatar, their name in their role's colour and the time, and the text
+  runs under it across the width, without bubbles. Groups follow the desktop's rules (the same
+  person within five minutes of the message above, the same kind of message; a date or a room
+  change ends one). A message's time shows in the avatars' column while you press it; replies are
+  quoted behind a thin line in their writer's colour; pictures and videos are up to 360 dp wide.
+  Settings → *Message layout* (under the theme and the dark style) goes back to Element's
+  *Bubbles*.
+- **Your spaces down the side**, as on the desktop: a rail with your account, Home (direct
+  messages and the rooms in no space), your top-level spaces and "+", and beside it the channels
+  of the space you pick in categories, *Invites*, *Favourites*, *People*, *Text channels*, *Voice
+  channels* and *Low priority*, which fold with a tap. Each space has a badge with its
+  notifications, red for a mention or an invite, counted as on the desktop; unread channels are
+  bold with a marker at the edge. The bar above the channels has the space's name, which opens the
+  space's own screen. Settings → *Home layout* goes back to Element's single list, *Classic*.
 - **Pictures sent together are one gallery**, as on the desktop: a grid of up to five tiles
   with "+N", and a tap pages through them. Several pictures can be chosen at once; they are
   sent as a message each, marked as one batch, so every client shows them and Lattice shows
@@ -106,14 +136,17 @@ After that the app [updates itself](UPDATES.md#android).
   per item.
 - **Link previews**, as on the desktop: a card under a message with the site's name, the title,
   a description and a picture, loaded only from your own server, with a thin line round it; a
-  YouTube Short stands upright, and a card that would say only the site's name (TikTok's, for
-  one) is left out. In encrypted chats only the
+  YouTube Short stands upright in a card as wide as its frame, and a card that would say only the
+  site's name (TikTok's, for one) is left out. In encrypted chats only the
   preview the sender's app sent is shown, and your messages carry the previews of your links
   (Settings → *Chat*). The previews are made while you type, so a message with a link goes the
   moment you send it; a link pasted and sent at once goes without a card of its own.
 - **Videos in a mini player**: a YouTube, Vimeo or video-file link has a ▶ on its card, and the
-  video plays in a small window you drag to any corner, which stays while you move between chats.
-  Nothing is loaded from the video site before ▶.
+  video plays in a small window you drag to any corner, which stays while you move between chats;
+  a Short plays in an upright one, which keeps clear of the message field and the top bar. The
+  button in the top right corner of a video's card plays it over the whole screen at once, and the
+  player's own full screen button (YouTube's, Vimeo's) works too; Back puts the mini player back
+  as it was. Nothing is loaded from the video site before ▶.
 - **Invite links**, as on the desktop: *Invite people* in a space's menu gives a link to copy or
   share, and *Join with an invite link* in the ⋮ menu of the Chats and Spaces tabs, a tap on an
   invite link in a message or the invite page's *Open in Lattice* show the space before you join,
@@ -158,9 +191,11 @@ After that the app [updates itself](UPDATES.md#android).
 
 <sub>Drawn from the app's own previews, with made-up people, links and spaces.</sub>
 
-Voice channels of the desktop app are rooms of the type `org.matrix.msc3417.call`. With Labs →
-*Voice channels* on, the Android app shows them as the desktop does, with who is in each and one
-tap to join; otherwise as ordinary rooms with a call button.
+Voice channels of the desktop app are rooms of the type `org.matrix.msc3417.call`. Since
+26.11.1-lattice.24 the Android app shows them as the desktop does, with who is in each (speaking,
+muted, sharing) and one tap to join that rings nobody, in a *Voice channels* category of their own
+and on a space's screen. Labs → *Voice channels* turns that off (it was off by default up to
+26.11.1-lattice.23), and they are listed as ordinary rooms with a call button.
 
 ## Push notifications
 
@@ -299,6 +334,12 @@ that line, the phone and its Android version into an
 - A shared screen's audio is played as part of the call, so over a Bluetooth headset it is in
   the headset's call mode, mono and narrow.
 - A 1440p or 1080p share at 30 fps is demanding for a phone.
+- The rail of spaces has neither the desktop's own sections nor its dragging of spaces, sections
+  and rooms (Element X cannot read those settings), no *People* inside a space, and no subspaces
+  in the rail: a subspace's rooms are listed with its parent's.
+- The desktop's *Strong* noise suppression (RNNoise) is not on the phone; some phones keep their
+  own suppression on with *Off*. In the message layout, read receipts stay at the right edge under
+  a message rather than in a column of their own.
 
 ## From InterCom to Lattice
 

@@ -6,6 +6,396 @@ release since 1.12.36-lattice.21 also goes out under that label as a bridge for 
 from before ([docs/UPDATES.md](docs/UPDATES.md#the-version-label)). The app was called InterCom
 up to 1.12.35-intercom.14; the entries below say what the app was called when they were written.
 
+## 1.12.36-lattice.24
+
+### Highlights
+
+- New · **Share more than one screen or window at once.** While you share, *Share another screen or window* under the share button's arrow adds a second or a third (both monitors, say, or a game and its map), and everyone sees each as a stream of its own, "Ada: screen 2", with its own Watch stream, viewers, volume, focus, full screen and pop-out.
+- New · **Your streams in one bar.** With two or three running, a bar above the call's controls lists them with who watches each, *Edit* and *Stop*, and a stream that nobody watches is not sent at all.
+- Improved · **Bigger Shorts.** A YouTube Short's card shows it 560 px high instead of 340 (less in a short window), and the card is only as wide as the clip, its title wrapping above it, instead of leaving an empty band beside it.
+- New · **Full screen on every video card.** Pointing at a video's card shows a full screen button in its top right corner that plays the video over the whole screen, Shorts included, and Escape brings it back still playing.
+- Improved · **An upright mini player for upright videos.** A Short, or a video you filmed upright with your phone, goes on in an upright mini player (180 × 320) instead of a narrow strip inside a wide one, made lower where the window is too low for it.
+- Improved · **Smoother with many rooms.** The room list's direct messages and two rules of the settings no longer use a kind of style rule that the browser checked again each time anything was added to the page, a message, a menu or a tooltip.
+
+### Details
+
+Based on Element Web 1.12.36 and Element Call 0.29.0, as 1.12.36-lattice.23; the call is
+Lattice's package of it, 0.29.0-intercom.5. Installs up to 1.12.36-intercom.20 get it through
+its bridge, `v1.12.36-intercom.24`, as they got .23
+([how](https://github.com/c4g7-dev/Lattice/blob/v1.12.36-lattice.24/docs/UPDATES.md#the-version-label)).
+
+**Still to be tried on real devices:** two or three screens shared at once from a real computer
+(they were tested against a real LiveKit server, with made-up screens in a browser), their upload
+on a home connection, and YouTube's player in full screen inside the packaged app. The list is at
+the end of these notes.
+
+#### Several screens at once
+
+- **Share another.** While you share, the arrow beside the share button has *Share another
+  screen or window*: up to three at once, say both monitors, or a game and its map. Each one asks
+  the picker on its own and remembers what it shares. The share button still stops everything at
+  once, and one stream works exactly as before.
+- **Your streams.** With two or three on, a bar above the call's controls lists them, "Screen
+  1", "Screen 2" (with the monitor or window where the desktop app knows it), each with who is
+  watching it, *Edit* and *Stop*. It has a row of its own, so nothing of the call goes under it.
+  The eye beside the share button counts the people watching any of your streams.
+- **Edit stream, per stream.** The arrow's menu has *Edit screen 1*, *Edit screen 2*: each one
+  changes window or screen, and turns a sideways screen, on its own.
+- **Sound.** Your first stream keeps its sound as before: the system's, or the sources and apps
+  you chose, mixed. A further stream can send the system's sound only while no other stream does,
+  so that nothing is heard twice; in its Edit stream, *Send the sound of this screen or window*
+  turns it on or off (in the desktop app on Windows). Chosen sources and apps stay with your first
+  stream, so on Linux, where a share's sound is the sources you choose, a further stream has none.
+- **Watching.** Everyone sees each of your streams as its own, "Ada: screen 2", with its own
+  *Watch stream*, viewer count, volume, focus, full screen and pop-out. Each is watched on its
+  own: *Watch stream* on screen 2 receives screen 2 only, and a stream nobody watches costs
+  nothing, as its sender sends nothing for it. Who is watching is told per stream.
+- **Bandwidth.** The server's budget for each viewer is divided between your streams and your
+  camera, each in proportion to what it would be sent at and never below what keeps text sharp,
+  as one stream and the camera already divided it.
+- **Older apps.** Lattice before this version, Element Call and Element X see one stream of
+  someone who sends several, the first; their watching counts for that one. Lattice for Android
+  shows each of them from 26.11.1-lattice.24 on.
+- **The desktop app.** The system's sound and an app's sound are armed for the stream they
+  belong to only, and only for the call built into the app. On Wayland one portal picker opens
+  at a time; on Hyprland each stream knows its monitor, for a screen that is turned.
+
+Checked: against a real LiveKit server (1.13.11) in headless Chromium, Ada published a camera
+and two 1080p screens through the call's own publisher (the second named `screen:2`), and Bo,
+joining as the app does, saw two shares, each a tile of its own. With nobody watching, both
+screens sent 0 kbit/s. Bo watching screen 2 only: subscribed in about 0.1 s, its first picture
+in 0.2 s; screen 2 sent its small layer (960 wide for a 960 × 540 tile, about 1.2 Mbit/s) while
+screen 1 stayed at 0 kbit/s with every layer off. Ada stopping screen 1 left screen 2 going,
+still number 2 and still watched; once Bo stopped watching, screen 2 sent nothing again. New
+unit tests cover the share numbers and track names, the watching message in both forms both ways
+(with its limits), who watches which screen, the budget divided between several screens,
+starting and stopping further screens and their sound, two screens of one person as two tiles
+with one stopping alone, and the desktop app's grants, arming, pickers and Hyprland monitors per
+share. Every test from before passes unchanged, and one screen is sent and received exactly as
+in .23. Pictures of the call with made-up people (the bar with two screens, each with what it
+shows and who watches it; the share menu; someone else's two screens in the spotlight and in the
+equal grid, one of them watched) were looked at.
+
+#### Shorts, full screen and the mini player
+
+- **Bigger Shorts.** A YouTube Short's card shows it 560 px high instead of 340, and at most 70 %
+  of the window's height in a short window. The card is only as wide as the clip, its title
+  wrapping above it, instead of leaving an empty band beside it.
+- **A full screen button on every video card**, in its top right corner when you point at the
+  card or reach it with the keyboard. The video starts, or goes on, over the whole screen; Escape
+  brings it back, still playing. YouTube's own upright player for Shorts has no full screen
+  button, so this one is Lattice's: real full screen, not a lightbox, so that Escape works even
+  while YouTube's frame has the keys, and the player is not moved, so it goes on playing. It sits
+  in the card's corner and not over the video because the playing video's frame covers the
+  video. The player's frame allows YouTube's own full screen button as before (nothing changed
+  there since .22; a test now checks it).
+- **The upright mini player.** A Short, or an upright video sent as a file, goes on in an
+  upright mini player: the wide one turned on its side, 180 × 320 (the 320 px side kept), at
+  least as wide as its bar needs for its buttons. If the app's window is too low for it under the
+  call's window and above the bottom bar, its picture is made lower (down to 160 px) and the clip
+  gets bars at its sides, rather than the mini player going out of view.
+
+Checked: the web app's tests of the embeds, the link cards' and the mini player's view models,
+the settings layer and the floating window (532 then, in 31 files), among them the frame's full
+screen attributes, the card's full screen button (it plays the video, or makes the one playing
+full screen, once its frame is there), an upright video's window and its height in a low window,
+and an upright uploaded video. In the shared components, the link cards' and the mini player's
+views (26): the Short's frame 560 px high and the card as wide as it, the button shown when
+pointed at and on focus, the upright window 180 × 320 and lowered. The pictures before and after
+were looked at.
+
+#### Smoother with many rooms
+
+- **Rules the browser had to check again.** A style rule with `:has()` in it can make the browser
+  check it again across the page each time anything is added to it: a message, a menu, a
+  tooltip. The face of a direct message's row is now sized on the face itself, and two rules for
+  the settings and the floating call window that asked for `:root:has(…)` now ask for a class
+  the app puts on the page (`mx_SettingsLayer_rootPresent`, `mx_PictureInPictureDragger_shown`).
+- **What it saves.** The direct messages' rule alone cost 1.7 ms each time anything was added (8
+  to 9 ms on a computer four times slower). Leaving Element's own rules aside, adding an element
+  now costs 1.3 ms instead of 2.8 (6 ms instead of 16). One rule of Element's, in the message
+  action bar, costs more (3 to 6 ms, 18 to 22 ms) and is left as it is, so in a room with
+  messages the gain is smaller.
+
+Checked: the room list was drawn in the release build with the old and the new rules: the same
+pixels and row heights (direct messages 44 px, channels 36), with and without the pointer on a
+direct message. The settings layer's and the floating window's tests check the classes on the
+page.
+
+#### The whole release
+
+Checked on the final code of both forks: Element Web's unit tests (9,615, 23 skipped, in 890
+files) and browser tests (13, 12 skipped), the desktop app's (735, 2 skipped, in 42 files) and the
+shared components' (1,422, 6 skipped, in 151 files); Element Call's unit tests (1,996, 7 skipped,
+in 182 files) and browser tests (47 in 7 files); the type checks of the web app, the desktop app,
+the shared components and Element Call, knip, oxlint and oxfmt (in Element Web this time on the
+whole repository, not only on what changed), Stylelint, the strings of both, and Element Call's
+check of what its library builds leave to the app around them. Nothing that the branches of this
+round did failed. What failed had already failed before this round, and is fixed without changing
+anything the app does: in Element Web, four files that were not formatted, a variable marked as
+changing that never changes, and knip's list of what is unused (`pactl`, which the share's sound
+runs on Linux, is part of the system and not a package; upstream's call tiles, which Lattice's own
+replace, are kept as upstream has them; eight functions that only tests use are marked as such);
+in Element Call, a part of the Matrix SDK that upstream's code imports was missing from the list
+of what its component and SDK builds leave to the app around them (the build that Lattice ships
+does not use that list). The tests of what these fixes touched were run again after them. The
+Windows installer and the Linux build were then made as for a release and looked into, with the
+web app built for .23 (`--skip-web`): they hold only the app, as .23's did (175 and 190 MB),
+koffi's Windows binaries are in the installer, and nothing of koffi is in the Linux build.
+
+Not checked: the desktop app was not started (the Windows installer and the Linux build were
+made only to look inside them). To be tried on real devices, in the installed app:
+
+- **Two or three screens at once** on real computers: Wayland's portal picker for each and
+  Hyprland's monitor for each (a turned screen), the sound of a second screen on Windows, and the
+  upload of three screens on a home connection.
+- **A phone in the call** (Lattice for Android 26.11.1-lattice.24): each of the desktop's screens
+  a tile of its own there, and the counts of each screen agreeing on both sides.
+- **YouTube's player in the packaged app:** its own full screen button on a normal video, and
+  full screen from the card while a Short plays.
+
+## Android 26.11.1-lattice.24
+
+### Highlights
+
+- New · **The desktop's message layout.** Messages look as they do on the desktop: everyone's on the left, a group starts with the sender's avatar, their name in their role's colour and the time, and the text sits under it across the whole width without bubbles; Settings → *Message layout* → *Bubbles* brings Element's back.
+- New · **Your spaces down the side.** The home screen is the desktop's: a rail of your spaces on the left, each with a badge for what is new in it, and beside it the channels of the space you pick, in categories that fold with a tap; Settings → *Home layout* → *Classic* brings Element's list back.
+- New · **Voice channels on by default.** Call rooms are voice channels without a trip to Labs, as on the desktop: a speaker and the people in their call under them, one tap to join, and nobody rung.
+- New · **Push to talk.** Settings → Calls → *Voice* and the call's Preferences offer push to talk, as on the desktop: your voice goes out while you hold a wide Talk button on the call screen, or a volume key you choose.
+- New · **Voice activity with a level meter.** In voice activity, the default, your voice is sent only while you speak and the room's noise is not, with a sensitivity set by itself or by hand on a meter that shows your level live.
+- New · **Several screens from one person.** When someone on the desktop shares two or three screens at once, each one has a tile of its own on your phone, "Ada: screen 2", which you watch, stop watching and turn up or down on its own.
+- Improved · **Full screen for videos.** YouTube's own full screen button now works in the app, and every video's card has a button that plays the video over the whole screen at once.
+- Improved · **Shorts fit the phone.** A Short's card is only as wide as its upright frame, its title wrapping above it, and the mini player plays it upright instead of in a wide window with bars at its sides.
+
+### Details
+
+`android-v26.11.1-lattice.24`, based on Element X Android 26.11.1, version code 2026110144. Call
+library 0.1.2-intercom.15, RTC core 0.5.0-intercom.6 (26.11.1-lattice.23 had the call library
+0.1.2-intercom.13 and the core 0.5.0-intercom.5). Installs up to 26.11.1-intercom.20 get it
+through its bridge, `android-v26.11.1-intercom.24`, as they got .23.
+
+**Not tried on a phone yet:** the message layout and the rail under a thumb (a long room, a long
+list of spaces), push to talk with a real volume key and the phone's own noise suppression, a
+desktop sharing two or three screens to a phone in a real call, and YouTube's player in full
+screen. The list is at the end of these notes.
+
+#### The message layout
+
+- **As on the desktop.** Everyone's messages are on the left, yours too. A group of messages
+  starts with the sender's avatar, then their name in their role's colour and the time on one
+  line, and the text under it across the whole width, without bubbles. Further messages from the
+  same person go straight under it.
+- **Settings → Message layout**, under the theme and the dark style, chooses between Lattice (the
+  default) and Bubbles, Element's layout with your own messages on the right, unchanged. The
+  change shows at once in every room.
+- **Groups follow the desktop's rules.** A message joins the one above it when it comes from the
+  same person, with the same name and avatar, at most five minutes after the message above (not
+  after the first of the group). Both must be removed messages, or neither, and of the same kind:
+  text, pictures, videos, files, voice messages and stickers count as one kind; polls and messages
+  that can't be decrypted are others. A date line ends a group, and so does a room change or a
+  call; the "New" line does not. When threads are on, a thread's summary ends the group around
+  its first message. In Pinned messages, every message shows who sent it.
+- **The time** of a message inside a group appears in the avatars' column while you press the
+  message, as the desktop shows it when you point at it. A long press still opens the actions,
+  with the full date. "Edited", a failed send and the encryption shield come after the text and
+  open their details, as before. A pinned message has a small pin.
+- **Replies** show the quoted message behind a thin line in the colour of whoever wrote it; tap it
+  to go to that message. Link cards, reactions and a thread's summary sit under the text, on the
+  left.
+- **Pictures and videos** are up to 360 dp wide, with rounded corners and no time drawn over them.
+  Voice messages, files and polls sit on a card with a thin border, as on the desktop. Your own
+  pictures that are still sending show their progress and a retry button, as before.
+- **Room changes** are small grey lines with a small avatar, in line with the text, and a run of
+  them still folds into "N room changes". The date sits between two thin lines. The "New" line
+  is a line in the accent colour with a small "NEW" at its end.
+- **What stays.** Swipe right to reply, long-press for the actions, selecting several messages and
+  TalkBack work as before. Read receipts stay at the right edge under the message: a column of
+  their own, as on the desktop, would take a quarter of a phone's width from every message.
+
+#### Spaces down the side
+
+- **The rail.** The home screen is the desktop's: your account at the top (tap for the settings,
+  swipe for another account), then Home, your top-level spaces, and "+" to create a space or join
+  one with an invite link. The open space is a rounded square with a long marker beside it. Home
+  has your direct messages and the rooms that are in no space; a subspace's rooms are listed with
+  its parent's.
+- **The channels** of the space you pick are beside the rail, in the desktop's categories:
+  Invites, Favourites, People (your direct messages), Text channels, Voice channels and Low
+  priority. Tap a category's title to fold it; a folded category with something new in it shows a
+  dot. Each space remembers which categories you folded while the app runs. Tap a channel to open
+  it; Back brings you to the same place in the list, and Back from a space goes to Home.
+- **The bar over the channels** has the space's name: tap it for the space's own screen, with its
+  settings, its invite link and the channels you have not joined yet. Search and the filter chips
+  are there as before, and *Start a chat* is on Home.
+- **What is new at a glance.** Each space's icon has a badge with the number of notifications in
+  its rooms, red when someone mentioned or invited you, and a short marker at the rail's edge.
+  Unread channels are brighter and bolder, with a marker at the list's edge; mentions show an "@"
+  and their number. Badges are counted as on the desktop: a muted room adds nothing, a room its
+  notifications, an invite one, and a low-priority room's new messages without notifications
+  nothing. They come from the room list the app already keeps, so nothing more is synced.
+- **Switching spaces** never shows the previous space's rooms, not even for a frame: until the new
+  space's list arrives, its rooms are taken at once from the list of all your rooms the app
+  already has.
+- **Its colours.** In Midnight and Dark the rail is the darkest surface, a step under the channel
+  list, with a thin line between them; in Light it is the desktop's light grey.
+- **Settings → Home layout**, next to Message layout, chooses between Lattice (the default) and
+  Classic, Element's single list of chats with spaces in their own tab.
+- **Voice channels are on by default**, as on the desktop: call rooms have their own category,
+  with a speaker and the people in their call (who is speaking, muted or sharing their screen),
+  one tap joins, and their calls ring nobody. They are in both home layouts and on a space's
+  screen, with *New voice channel* in a space's menu. Labs → *Voice channels* still turns them
+  off; then call rooms are listed with the text channels.
+
+#### Push to talk, voice activity and noise suppression
+
+- **Where.** Settings → Calls → *Voice*, and the call's Preferences sheet, offer *Voice activity*
+  (the default) or *Push to talk*, as on the desktop. The settings are kept in one place: a change
+  on the settings page shows in the call's sheet and applies at once to a call that is on.
+- **Voice activity.** Your voice is sent only while you speak: below the threshold the call sends
+  digital silence, so the room's noise is not heard, and the ring around your tile, for you and
+  for everyone, follows what is actually sent. The microphone opens within 2 ms when you reach the
+  threshold, stays open 220 ms after the last loud moment and fades out over 40 ms, the same
+  numbers as the desktop's. The threshold sits 14 dB above the noise around you, by itself, or is
+  set by hand on a meter that shows your level live, turns green while you are heard and marks the
+  threshold with a line.
+- **Push to talk.** The call screen has a wide *Talk* button above the control bar (beside it
+  with the phone sideways): your voice goes out while you hold it and for the release delay after
+  (200 ms by default, 0 to 1000 ms). A volume key (*None* by default, or *Volume up* or *Volume
+  down*) does the same, only while the call screen is in front and not in picture in picture;
+  everywhere else the volume keys change the volume as usual. Muted or deafened, holding sends
+  nothing, and the button says so. Two short sounds, the desktop's rising and falling glides, say
+  when the microphone opens and closes; they can be turned off.
+- **The level meter** in Settings → Calls → *Voice* opens the microphone only while that page is
+  shown, and only if Lattice may use it; otherwise the page offers to ask. During a call it shows
+  the call's own microphone.
+- **Noise suppression**: *Standard* (the default) is the phone's own noise suppression for calls,
+  as the desktop's Standard is the browser's, or *Off*; some phones keep their own on even then.
+  The desktop's *Strong* (RNNoise) is not offered on the phone: it would add about 3.5 MB to the
+  app and its cost to every call, and phones already run their own suppression on call audio.
+  Echo cancellation and automatic gain control can be turned off in the call's Developer options.
+
+#### Several screens from one person
+
+- **A tile each.** When someone on the desktop shares two or three screens or windows at once, each
+  has a tile of its own, "Ada: screen 1", "Ada: screen 2". Before, the phone showed only one of
+  them. Someone sharing a single screen looks exactly as before. In a small tile the person's name
+  is shortened rather than the number ("Ada Mo…: screen 2").
+- **Watched on its own.** *Watch stream*, *Stop watching*, the eye with its count, the list of who
+  is watching and the volume all belong to one screen: you can watch Ada's game and leave her
+  second monitor paused. A screen you do not watch is paused on the call's server, its picture and
+  its sound, from before it starts; her other screens are not affected.
+- **When a screen is watched by itself**: the same rules as for one, applied to each, with *Watch
+  streams automatically* on, in a call with one other person, and when the same screen comes back
+  within a minute after you watched it. That minute follows the screen's number: if Ada's screen 2
+  stops and starts again, your choice for it is kept; a screen 3 you have never seen starts
+  paused.
+- **Stopping one screen** leaves the others as they are. A screen you stop watching leaves full
+  screen and closes its volume sheet; the others' stay open.
+- **Volume.** Each screen's sound has its own volume, kept on the phone; the first screen keeps the
+  volume you had set for that person's screen.
+- **Who is watching** is counted per screen, the same as on the desktop. Lattice from the previous
+  version, which shows one screen per person, is counted for the screen it shows (the person's
+  first running screen); Element and Element X, which say nothing, receive everything and are
+  counted for every screen, marked *Older app*.
+- **Up to three screens per person**, as many as the desktop sends. A fourth screen, or a second
+  one under a number already shown, is ignored as on the desktop: no tile, no sound, nothing
+  received for it, until the first one ends. The phone itself still shares one screen.
+- **Voice channels** show someone as sharing when any of their screens runs, a second or third
+  alone included.
+
+#### Shorts and full screen
+
+- **YouTube's full screen button works.** In a YouTube or Vimeo video playing in the app, the
+  player's own full screen button now shows the video over the whole screen; Back, or the button
+  again, puts the mini player back as it was. Before, the button did nothing.
+- **A full screen button on every video card**, in the top right corner of its picture, plays the
+  video over the whole screen at once.
+- **Shorts fit the phone.** A Short's card is only as wide as its upright frame, its title wrapping
+  above it, instead of a wide card with an empty band beside the clip; on a small phone the frame
+  is lower (at most 45 % of the screen's height, 340 dp on most phones).
+- **The upright mini player.** A Short plays upright in the mini player, the wide window turned on
+  its side but at least as wide as its bar needs for its three buttons: about 152 × 270 dp, with
+  its bar under it. It stays clear of the message field and the top bar, and is made lower when
+  the keyboard leaves too little room.
+
+#### Checks and limitations
+
+- **Not tested on a phone.** No phone, tablet or emulator was used for any of this, and nothing was
+  tried against a real server from the app. To be tried on real devices: the message layout in a
+  long room (how scrolling feels, the time on a press, swipe to reply and selecting messages,
+  TalkBack reading a group); the rail and the channel list under a thumb (a long list of spaces,
+  the account swipe, the insets with a notch or a gesture bar, switching layout with a real
+  account); push to talk with a real volume key and the Talk button under a thumb, the phone's own
+  noise suppression, echo cancellation and gain control (which differ by maker), the meter against
+  a real microphone, the loudness of the two sounds and the speaking ring as others see it; a
+  desktop sharing two or three screens to a phone in a real call, how much data a paused second
+  screen saves, and the counts of each screen agreeing on both; YouTube's player in the web view
+  in full screen. What was checked:
+  - *The message layout:* 12 tests of the desktop's grouping rules, two of them ported from the
+    desktop's own (three messages from Ada, Ada and Ben give "starts, goes on, starts"; a thread's
+    first message ends the group only where its summary shows); the others cover exactly five
+    minutes and one millisecond more, removed messages, which kinds count as one, room changes, a
+    new name or avatar starting a group and a profile still loading not starting one, the date and
+    "New" lines, collapsed runs and the start of the room, and items copied only when their group
+    changes. The timeline's real pipeline (a group going on across the "New" line and stopping at
+    a date; Element's bubbles keeping their own grouping), the timeline following the setting, the
+    settings screen and the stored choice. Paparazzi pictures of one made-up conversation in
+    Bubbles and in Lattice, in Midnight, Dark and Light, and of the setting, looked at.
+  - *The rail:* the rail's presenter (the layouts, the top-level spaces and their badges, choosing
+    a space and Home, a space that goes away, folding per space, switching layout while running),
+    the badges (8), the categories (6), the room list beside the rail (its rooms in categories with
+    a voice channel, nothing listed before the rail knows its rooms, no row of the previous space
+    in any state after a switch, Classic unchanged) and the setting. Paparazzi pictures of Home
+    and of a space with its categories, a voice channel with two people in it and a folded
+    category with news, in Light, Midnight and Dark, looked at.
+  - *Voice:* the voice gate against the desktop's numbers (12: the attack, the 220 ms hold and 40
+    ms fade frame by frame, the automatic threshold for a -60 dB room and its limits, digital
+    silence, push to talk), push to talk's states (9), the settings, the store, the volume keys,
+    the call screen, the Talk button and the settings sheet, the controller (settings applied to a
+    running call, sounds only on a real change, the own tile's speaking ring following the gate),
+    and in the app the settings bridge (a change reaching the call, the meter read only while
+    shown, nothing with native calls off), the Voice page and its row in Settings. The two sounds
+    are checked against their hashes. Paparazzi pictures of the Talk button in its four states, the
+    call screen in push to talk upright and sideways, the voice settings, the meter, and the
+    Settings → Calls → *Voice* page, looked at.
+  - *Several screens:* 51 new tests in the call library (the message with its new list of screens,
+    what an older app is told, reading the new and the old form, screen numbers 1 to 16 only, the
+    32-entry cap, junk and duplicates; watching one screen of two, one ending while the other
+    runs, the minute per screen number, a sharer leaving, a call with one other person; who is
+    watching each screen from this version, the previous one and silent older apps; each screen's
+    sound and volume; the call screen with two screens from one person) and 19 in the call core
+    (telling a second and third screen from the first, their tiles and order, the second ending
+    without the first, and what is ignored as on the desktop: `screen:4` and `screen:12`, two
+    tracks numbered 2, a second unnamed share and its sound). The message was checked field by
+    field against the desktop's, so both count the same viewers for each screen. Paparazzi
+    pictures of Ada sharing two screens, both watched, one watched, and paged in the spotlight
+    ("1 of 2"), looked at, which found and fixed one thing: in a small tile the name was cut off
+    before the screen's number.
+  - *Shorts and full screen:* the mini player's tests (a video started over the whole screen, a
+    Short upright and others not, the upright window's size, as wide as its bar and lowered to
+    fit; the page's full screen shown and ended from either side, and the window put back as it
+    was) and the messages module's (the card's full screen button, the Short's frame on a small
+    phone). The card and the mini player drawn with Paparazzi before and after, dark and light,
+    and looked at.
+  - *The whole release, on the final code:* the unit tests of every module changed since
+    26.11.1-lattice.23 (the messages 787 with 1 skipped, the settings 305, home 202, spaces 109,
+    the design system 80, the call 34, the mini player 18 and its API 9, preferences 15, Compound
+    13), Lattice's render tests through Paparazzi (307 pictures), the call library's (311 for its
+    screens, 558 for the rest), both projects' Konsist rules (50 and 49), ktlint and detekt on
+    those modules and the UI tests, and the F-Droid build compiles. Nothing failed.
+  - No screenshot golden was recorded again (their files need git-lfs), and the pictures above are
+    not committed.
+- Known limitations: some of the desktop's room list is not on Android yet: its own sections,
+  dragging spaces, sections or rooms to reorder them (Element X cannot read those settings), the
+  People section inside a space, and subspaces in the rail. The desktop's *Strong* noise
+  suppression is not offered. Read receipts stay at the right edge rather than in a column of
+  their own. The known limitations of 26.11.1-lattice.23 remain: a link pasted and sent at once
+  goes without a card of its own; with the phone sideways in split screen the call's bar can
+  overlap the lowest names; a space's welcome screen cannot be set up and its invite links cannot
+  be listed or revoked on Android; replies, edits and messages in threads are sent without link
+  previews; a card's video plays in the mini player or over the whole screen, not in the card; and
+  a role is moved with up and down buttons, not dragged.
+
 ## 1.12.36-lattice.23
 
 ### Highlights

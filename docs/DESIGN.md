@@ -67,13 +67,16 @@ Lattice keeps everything Matrix and Element do, and arranges it the way people k
 Discord:
 
 - **A rail of spaces** on the far left: round icons that become rounded squares for the open
-  space, with a marker at the edge for unread and open.
+  space, with a marker at the edge for unread and open. Android has it too since
+  26.11.1-lattice.24, beside the open space's channels.
 - **Text and voice channels.** A space's rooms are listed as text channels (`#`) and voice
   channels (a speaker); a conversation with one person shows their face and presence.
 - **Voice channels you drop into.** One click joins, nobody is rung, and the people in the call
   are listed under the channel: who speaks, who is muted, who is live.
 - **Grouped messages.** A sender's first message carries the avatar and the time; the following
   ones sit close under it, with the time in the gutter on hover. Days are parted by a hairline.
+  Everyone is on the left, you included: a conversation reads down one edge. Android lays a room
+  out the same way since 26.11.1-lattice.24, the time shown on a press instead of on hover.
 - **A user panel at the bottom left**, with your microphone and deafen, and, while you are in a
   call, the call's own controls and a way back to it.
 - **The call above the chat**, so a shared screen and the conversation about it are on screen
@@ -83,6 +86,13 @@ Discord:
   the app's own dialogs are.
 - **Buttons in two parts** where an action has settings: the button does it at once (mute,
   camera, share with the settings of the last time), the chevron beside it opens the choices.
+- **Your streams in a row of their own.** With two or three screens shared, a bar above the
+  call's controls lists them, each with who watches it, *Edit* and *Stop*; the call gives it a row
+  rather than letting it cover a tile.
+- **Videos keep their shape.** A Short stands in an upright frame and its card is only as wide as
+  it, the title wrapping above; an upright video goes on in an upright mini player, the wide one
+  turned on its side. Full screen is a button in the card's top right corner rather than over the
+  video, whose playing frame takes the pointer.
 
 ## Sound
 
@@ -208,3 +218,13 @@ follows the style (`latticeCallColors` in `features/callnative/impl`): the call 
 colour, a tile raised, the control bar's pill the selected step. Text in the accent is a step
 lighter (`#8089f7`) for a contrast of 6:1 on the dark surfaces; a unit test holds text to WCAG AA
 on every surface of both styles. Material's corners are 6, 8, 12 and 16 dp.
+
+Since 26.11.1-lattice.24 the home screen and the timeline are arranged as on the desktop. The rail
+of spaces is 72 dp wide and the darkest surface, as the desktop's (`#040405` in Midnight, `#060608`
+in Dark, `#eceef2` in Light), with a hairline between it and the channel list in the dark styles;
+its icons are 48 dp, the open space a square with 16 dp corners and a 40 dp marker at the edge, an
+unread one an 8 dp marker. The timeline's measures are the desktop's fitted to a phone: a 40 dp
+avatar 16 dp from the edge, the text 68 dp from it and 16 dp from the other edge, 14 dp above a
+group and 2 dp around each message; pictures and videos up to 360 dp wide with 8 dp corners, voice
+messages, files and polls on a card of the card colour with a hairline, up to 320 dp. Every colour
+comes from the style's palette.
