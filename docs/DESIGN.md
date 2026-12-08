@@ -27,8 +27,9 @@ colour that means "this is active", and an arrangement people already know from 
   own colours next to them.
 - **Rounded, not soft.** Corners are 6 px for small controls, 8 px for rows, buttons and menus,
   12 px for cards, tiles and the composer, 16 px for dialogs.
-- **Quiet motion.** People joining a voice channel slide in, leavers fade; with reduced motion
-  nothing moves.
+- **Quiet motion.** People joining a voice channel slide in, leavers fade. Menus and dialogs
+  appear where they belong and fade in there, without Compound's slide towards their place, and
+  never show first somewhere else (since 1.12.36-lattice.25). With reduced motion nothing moves.
 
 ## The mark
 
@@ -86,13 +87,29 @@ Discord:
   the app's own dialogs are.
 - **Buttons in two parts** where an action has settings: the button does it at once (mute,
   camera, share with the settings of the last time), the chevron beside it opens the choices.
+- **Controls that give way in order.** On a narrow screen the call's controls first get smaller
+  and closer together, then the least needed leave: who is watching beside the share button
+  (your stream's tile still says it), raising a hand, the layout switch, and the share button
+  last. Nothing runs past the window's edge, and the stream floating over the grid shrinks with
+  the window.
+- **Looking closer at a stream.** A focused or full-screen stream zooms up to 4× where the
+  pointer is and is moved by dragging; a small bar centred at the tile's foot, on the call's
+  background with a hairline and the controls' 8 px corners, says how far in ("2×") with
+  *Reset zoom* beside it, and nothing else on the tile changes. A pop-out window can stay on top
+  of the others, from a button in its own bar.
 - **Your streams in a row of their own.** With two or three screens shared, a bar above the
   call's controls lists them, each with who watches it, *Edit* and *Stop*; the call gives it a row
   rather than letting it cover a tile.
 - **Videos keep their shape.** A Short stands in an upright frame and its card is only as wide as
   it, the title wrapping above; an upright video goes on in an upright mini player, the wide one
   turned on its side. Full screen is a button in the card's top right corner rather than over the
-  video, whose playing frame takes the pointer.
+  video, whose playing frame takes the pointer, and the pop-out button sits beside it, of the same
+  kind.
+- **One player per video, where it was posted.** A video plays in its card and waits there when
+  you leave the chat, at the time it reached; the mini player is something you ask for. While it
+  plays there, the card shows the video's picture dimmed with "Playing in the mini player" and
+  *Bring back*, so the same video is never in two places. A video stopped part way shows its time
+  in the card's corner and a thin bar of how far it got.
 
 ## Sound
 
@@ -228,3 +245,11 @@ avatar 16 dp from the edge, the text 68 dp from it and 16 dp from the other edge
 group and 2 dp around each message; pictures and videos up to 360 dp wide with 8 dp corners, voice
 messages, files and polls on a card of the card colour with a hairline, up to 320 dp. Every colour
 comes from the style's palette.
+
+Since 26.11.1-lattice.25 a link's video plays in its card on the phone too, with the desktop's
+pop-out button beside full screen, the dimmed picture with *Bring back*, and the time and its thin
+bar where it stopped. Held sideways, the column of people beside a shared screen keeps its usual
+tiles where the call's controls are beside it; where they would reach under it, its tiles get
+slightly smaller so that the top of the next one shows, and if they still would, the column ends
+above the controls rather than letting a tile show through them. The top bar ends beside the
+column where its settings button would sit on a tile.

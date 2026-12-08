@@ -6,6 +6,363 @@ release since 1.12.36-lattice.21 also goes out under that label as a bridge for 
 from before ([docs/UPDATES.md](docs/UPDATES.md#the-version-label)). The app was called InterCom
 up to 1.12.35-intercom.14; the entries below say what the app was called when they were written.
 
+## 1.12.36-lattice.25
+
+### Highlights
+
+- New · **Change a stream's quality while it runs.** Edit stream has a Quality section, Text, Motion or Low bandwidth with the resolution and the frame rate as in the share dialog, and a change applies at once to the stream that is on while the people watching it keep watching.
+- New · **Zoom into a shared screen.** On a stream you focused or put in full screen, scroll or pinch to zoom up to 4× where the pointer is, drag to move around, and double-click or press 0 to see the whole screen again.
+- Improved · **No mini player popping up on its own.** Leaving a chat pauses a video playing in its card instead of sending it to the mini player, and coming back you find it where it stopped, ready to go on from the same moment.
+- New · **A pop-out button on every video card.** Beside the full screen button, it sends the video on to the mini player from the same moment, which keeps it across chats, while the card shows its picture dimmed with *Bring back*.
+- New · **The old way, if you liked it.** Settings → Preferences → Chat → *Pop out a playing video when I leave the chat* (off by default) sends a video that is playing when you leave its chat on to the mini player, as before.
+- New · **Stay on top for pop-outs.** In the desktop app a tile's pop-out window has *Stay on top*, so that a stream floats over your other windows, and Lattice remembers it for the next pop-out.
+- Fixed · **Menus and dialogs open in their place.** The menus of the app and of the call, and the call's settings, share dialog and Edit stream, fade in where they belong instead of sliding in, or showing first far to the left of their button or in the middle of the call.
+- Fixed · **Call controls on a narrow screen.** On a phone-sized screen the call's controls get smaller and the least needed give way instead of running off the edge, and the stream floating over the grid stays inside the window.
+
+### Details
+
+Based on Element Web 1.12.36 and Element Call 0.29.0, as 1.12.36-lattice.24; the call is
+Lattice's package of it, 0.29.0-intercom.6. Installs up to 1.12.36-intercom.20 get it through
+its bridge, `v1.12.36-intercom.25`, as they got .24
+([how](https://github.com/c4g7-dev/Lattice/blob/v1.12.36-lattice.25/docs/UPDATES.md#the-version-label)).
+
+**Still to be tried on real devices:** a stream's quality changed while it runs, against a real
+LiveKit server and with real windows and screens (it was measured in a real browser over a direct
+connection), Stay on top in the installed app, zoom with a touchpad or a touch screen, the
+controls on a real phone, and YouTube's and Vimeo's own players in the packaged app. The list is
+at the end of these notes.
+
+#### Quality while you stream
+
+- **Quality in Edit stream.** Each of your streams has a *Quality* section in its own Edit
+  stream: *Text / sharp*, *Motion / smooth* or *Low bandwidth*, and the resolution and the frame
+  rate, as in the share dialog. The change applies at once to that stream, which keeps its window
+  or screen, its sound and its viewers, who keep watching. The share dialog keeps its own choices
+  for your next stream.
+- **What changes** is only how the stream is captured and sent: the capture's size and frame
+  rate, the bitrate, and what a slow connection takes first (Text and Low bandwidth keep the
+  picture sharp and give up frames, Motion gives up a little of both). The server's budget per
+  viewer is worked out again with the new settings. If a change fails, the stream goes on as it
+  was and Edit stream says so.
+- **When the capture can't follow.** A window or screen gives at most its own size and frame
+  rate. If it gives less than you asked for (30 fps when you asked for 60, say), the desktop app
+  captures the same window or screen again without the picker, on Windows and on Linux with X11.
+  Where it can't (Wayland, a browser), Edit stream says what the stream is sent at, and sharing it
+  again gives more.
+- **What you picked goes with the stream.** The desktop app captures a stream's window or screen
+  again without the picker only while that stream is on: once it stops, or the call ends or
+  reloads, the app forgets what you picked for it. Before, it remembered the pick (used for a
+  share's sound) for as long as it ran.
+
+Checked: in a real Chromium, over a direct WebRTC connection with the call's own capture and
+encoding code, one stream was changed three times while it was watched, and each change arrived
+on the same received track, with no new negotiation and nothing holding it back: *Low bandwidth*
+at 1280 × 720 and 15 fps (1.5 Mbit/s), *Motion* with 1080p and 60 fps at the source's own
+1600 × 900 and 60 fps (8.3 Mbit/s), *Text* with 720p and 30 fps at 1280 × 720 and 30 fps
+(4.6 Mbit/s). A real LiveKit server could not be used this round (its Docker service was off
+after the machine restarted). New unit tests cover the publisher changing a running stream's
+encodings (bitrate, frame rate, scale and what gives way), the Quality section, a change reaching
+the stream that is on with the budget worked out again, a change that fails, and in the desktop
+app the capture again without the picker, armed only for a stream that is on and forgotten when it
+stops, when the call ends and when the page reloads. Pictures of Edit stream with its Quality
+section, and with a stream sent at less than asked, were looked at.
+
+#### Zoom, Stay on top and narrow screens
+
+- **Zoom.** On a stream that is focused (clicked) or in full screen, scroll or pinch to zoom from
+  1× to 4× where the pointer is, drag to move around, and double-click or press 0 to see the whole
+  screen again; + and − zoom around the middle. The picture never shows past the screen's edge,
+  and a small "2×" with *Reset zoom* sits at the foot of the tile. While you are zoomed in, a click
+  or a drag moves the picture and doesn't unfocus it; *Reset zoom* and Escape leave the zoom too,
+  and so does leaving the focus or full screen. Streams only, not cameras. Only the picture is
+  enlarged: nothing more is downloaded.
+- **Pop-outs.** Each of someone's streams has its own pop-out window (screen 2's used to replace
+  screen 1's). In the desktop app the pop-out's bar has *Stay on top*, which keeps the window above
+  your other windows, and Lattice remembers it for the next pop-out. It is offered only where the
+  app can keep a window on top: not on Wayland (unless Lattice runs on X11 there), and not in a
+  browser. The app does it only for the pop-out windows of its own call.
+- **Narrow screens.** The call's controls are measured as they are drawn. When they don't fit,
+  they first get smaller and closer together, then who is watching beside the share button gives
+  way (your stream's tile still shows it), then raising a hand, then the layout switch, and last
+  the share button. Element's own narrow rules stay (no raising a hand under 320 px); the share
+  button, which Element hides under 370 px, stays where it fits, down to 320 px. The stream
+  floating over the grid shrinks to fit a phone held upright instead of being cut off at the side.
+
+Checked: tests of the zoom (1× to 4×, around the pointer and around the middle, never past the
+edge, the keys, a click while zoomed in, leaving the focus) and, in a real browser, a focused
+stream zoomed with the wheel and the keys and moved with the mouse; *Stay on top* offered only
+when the app says it can and remembered, and the desktop app's answer (the call's own pop-outs
+only, not on Wayland); the controls in a real browser at 320, 360, 390 and 430 px wide, upright
+and on the side, with nothing past the window's edge and the floating stream inside it. Pictures
+of the controls at 320, 360 and 390 px, a zoomed stream and a pop-out with Stay on top were
+looked at.
+
+#### The mini player
+
+- **Nothing pops out on its own.** Leaving a chat no longer sends its video to the mini player. A
+  video playing in its card pauses and keeps its place; a paused one is left as it is. Coming back,
+  the card shows the video where it stopped, still paused, and ▶ goes on from the same moment. A
+  card scrolled out of view keeps its video playing, and the settings, which cover the chat
+  without leaving it, change nothing.
+- **Pop-out, by hand.** A button beside the full screen button, in the card's corner when you
+  point at it, sends the video on to the mini player from the same moment. The card then shows its
+  picture dimmed with "Playing in the mini player" and *Bring back*, so that there is never a
+  second player for the same video. The mini player stays across chats until you close it or bring
+  the video back. A video sent in the room has the same button over its player, and a Short pops
+  out into the upright mini player.
+- **The time kept.** Closing the mini player, or playing another video, keeps where the video
+  stopped: the card shows that time in its corner with a thin bar of how far it got, and ▶ starts
+  there (YouTube's `start=`, Vimeo's `#t=`, the time of a file). The last 50 are kept while the app
+  runs, none under 1 s or in the last 2 s, so a video played to its end starts again from the
+  beginning; signing out forgets them.
+- **The old way**, for those who liked it: Settings → Preferences → Chat → *Pop out a playing video
+  when I leave the chat*, after the link preview switches, off by default and kept on this device.
+  On, a video playing when you leave its chat goes on in the mini player; a paused one never pops
+  out. It stays available with link previews off, as a video sent in the room plays in its card
+  too.
+- **What counts as playing** is what YouTube's player tells the app (its state, time and length,
+  in the messages that have told the end of a video since .22), and the app's own player for a
+  video sent in the room. A player that tells nothing, any Vimeo video or a YouTube video whose
+  messages something blocks, is never popped out: leaving its chat stops it, keeping the last time
+  known, as it could be neither paused nor seen.
+- **The same player throughout.** The video's frame is never moved: it is hidden while its chat is
+  out of view, and drawn over the card, or in the mini player, when it is seen again. Pausing,
+  coming back, the pop-out and *Bring back* keep the very same moment, without loading anything
+  again. A chat counts as left once the timeline has stopped showing the card for 0.3 s (another
+  chat, home, a space's home), and a video far up a long chat counts as left when the timeline lets
+  go of it.
+- **Other cases.** Two videos never play at once: playing another stops the first and keeps its
+  time. A thread showing the same message takes the video over from the timeline, and gives it
+  back. Leaving a room, or being removed from it, closes its video.
+
+Checked: the web app's tests of the embeds, the link cards' view model and the settings (460 in 35
+files): leaving a chat with a video playing (paused through YouTube's player, or the app's own
+player paused, with no pop-out), with one paused (nothing sent to it) and with a player that tells
+nothing (stopped); the setting both ways, the pop-out and *Bring back*, closing the mini player,
+the times kept and the start times, a thread, a removal, signing out. The shared components' link
+cards and mini player (30): the pop-out button beside full screen, shown when pointed at and on
+focus, the dimmed picture with *Bring back*, the time and its bar. Then the whole flow in headless
+Chromium, with the app's real cards, store, player and mini player and a stand-in page that
+answers as YouTube's player does: a video played in its card and the chat left (paused, no mini
+player; back, the same player at the same time), left while paused (nothing sent to the player),
+popped out (it stays through another chat, and *Bring back* returns the same player to the card),
+the mini player closed (the card shows the time, and ▶ asks for `start=` at it), the setting on (a
+playing video pops out on leaving, a paused one does not), a player that tells nothing (never
+popped out, stopped on leaving), and a second video replacing the first, which keeps its time.
+Pictures of that run, with made-up people and pictures, were looked at.
+
+#### Menus and dialogs in their place
+
+- **No slide.** Compound, the design system of the app and the call, slides every menu 12 px
+  towards its place while it fades in (0.18 s). Lattice keeps the fade and drops the slide, in the
+  app (a room's menu, the user menu, a space's menu, a room's right-click menu) and in the call
+  (the arrow beside the share button, the microphone and camera menus, a tile's menu). Tooltips, a
+  message's options, a space's right-click menu and the reaction picker were already drawn in their
+  place.
+- **No jump in the call.** When a menu of the call opens, the app gives the call its whole window
+  for a moment, so that a long menu can reach past the call, as for its dialogs. The menu was drawn
+  for one picture as far to the left and up from its button as the call is from the window's
+  corner. The call's menus and tooltips now float in a layer kept in place with the call, so they
+  never leave their button; a dialog's menus stay with the dialog.
+- **The call's dialogs** (settings, sharing your screen, Edit stream) were shown before the call
+  had the window: for a picture or two in the middle of the call, then in the middle of the window
+  (160 px to the left and 24 px up for a call beside the room list). A dialog now stays hidden
+  until the call has the window, a few hundredths of a second, and zooms in there. Closing, the call
+  keeps the window until the dialog has faded out, where it used to jump back to the middle of the
+  call.
+- **The microphone menu without a microphone** opens at the size it keeps. With no microphone, or
+  no permission to use it, a line saying so took the level meter's place a moment after the menu
+  opened; it is taller, so the menu's top moved up 15 px. The meter keeps room for that line from
+  the start, so with a working microphone its row is a little taller than before.
+
+Checked in headless Chromium, recording where each menu and dialog is drawn in every picture
+after it opens: the share menu alone and with the call given the whole window as the app does,
+the microphone menu without a microphone, settings and the share dialog opening and closing, a
+tile's menu and right-click menu, a tooltip, and in the web app the user menu, a room's menu and
+right-click menu, a tooltip, a message's options, a space's right-click menu and the reaction
+picker. New browser tests open the share menu, the microphone menu without a microphone and the
+share dialog (each alone and with the call given the window), and a menu of the app with motion
+not reduced: each is in the same place from its first visible picture until 0.3 s later, and the
+share dialog in the middle of the window until it is gone. The stories of the meter, the device
+buttons, the share dialog, the call's footer and the window given to the call (55) pass.
+
+#### The whole release
+
+Checked on the final code of both forks: Element Web's unit tests (9,654, 23 skipped, in 891
+files) and browser tests (15, 12 skipped), the desktop app's (747, 2 skipped, in 43 files) and the
+shared components' (1,426, 6 skipped, in 151 files); Element Call's unit tests (2,031, 7 skipped,
+in 184 files) and browser tests (65 in 9 files); the type checks of the web app, the desktop app,
+the shared components and Element Call, knip (both passes, the strict one too), oxlint and oxfmt
+(in Element Web on the whole repository), Stylelint, the strings of both, and Element Call's check
+of what its library builds leave to the app around them. One test failed, and is fixed: the
+picture the tests keep of Settings → Preferences had not been taken again when Chat gained *Pop
+out a playing video when I leave the chat*, and the new switch is the only change in it. The
+shared components' first run stopped before any test ran, as the test runner met the pop-out
+button's new icon, prepared it and reloaded its page (a cache of this machine, not the code); run
+again, every test passed. The Windows installer and the Linux build were then made as for a
+release and looked into, with the web app built for .24 (`--skip-web`): they hold only the app,
+as .24's did (175 and 190 MB), its version reads 1.12.36-lattice.25, koffi's Windows binaries are
+in the installer, and nothing of koffi is in the Linux build.
+
+Not checked: the desktop app was not started (the Windows installer and the Linux build were
+made only to look inside them). To be tried on real devices, in the installed app:
+
+- **Quality while you stream:** a real window and a real screen changed in Edit stream, against
+  a real LiveKit server and on a home connection; the capture again without the picker on Windows
+  and on Linux with X11, and Edit stream's line on Wayland.
+- **Stay on top** on Windows and on Linux with X11, and that it is not offered on Wayland.
+- **Zoom** with a touchpad's pinch and a touch screen (the tests used the wheel, the keys and a
+  mouse).
+- **The controls on a real phone**, in a phone's browser (checked in a browser at 320, 360, 390
+  and 430 px).
+- **The videos' own players in the packaged app:** YouTube's messages while an ad plays, its pause
+  when you leave a chat, and `start=` after the mini player is closed; Vimeo's, which tells nothing,
+  so leaving its chat should stop it; and a long chat that lets go of a card while you scroll far
+  away.
+- **Menus and dialogs** where the app itself gives the call its window (the tests grew the call's
+  frame as the app does).
+
+## Android 26.11.1-lattice.25
+
+### Highlights
+
+- New · **Videos play in their card.** A YouTube, Vimeo or video file link now plays right in its card instead of opening the mini player, pauses when you leave the chat, and goes on later from where it stopped, which the card shows in its corner.
+- New · **A pop-out button on every video card.** Beside the full screen button, it sends the video on to the mini player from the same moment, which keeps it across chats, while the card shows its picture dimmed with *Bring back*.
+- New · **The old way, if you liked it.** Settings → Chat → *Pop out a playing video when I leave the chat* (off by default) sends a video that is playing when you leave its chat on to the mini player instead of pausing it.
+- New · **Change your stream's quality without stopping it.** While you share your screen its sheet is *Edit stream*, where Text, Motion or Low bandwidth, the resolution, the frame rate and your phone's sound change at once and the people watching keep watching.
+- Improved · **Your share follows the call's bandwidth.** Where your server sets a budget for calls, the phone divides it between your screen, your camera and your screen's sound as the desktop does, and adjusts them while you share instead of working it out once at the start.
+- New · **A sound when someone starts sharing.** The desktop's short sound plays when someone else in the call starts sharing their screen, at the call's sound level and not while you are deafened.
+- Fixed · **Held sideways, the controls no longer cover the people beside a share.** On a small phone, or with push to talk beside the controls, the column of people next to a shared screen or a focused tile stops above the controls, and the settings button and *Stop watching* keep clear of the tiles and the other buttons.
+
+### Details
+
+`android-v26.11.1-lattice.25`, based on Element X Android 26.11.1, version code 2026110145. Call
+library 0.1.2-intercom.16, RTC core 0.5.0-intercom.7, which changes a stream's bitrate and frame
+rate while it is sent (26.11.1-lattice.24 had the call library 0.1.2-intercom.15 and the core
+0.5.0-intercom.6). Installs up to 26.11.1-intercom.20 get it through its bridge,
+`android-v26.11.1-intercom.25`, as they got .24.
+
+**Not tried on a phone yet:** the videos in their cards with YouTube's and Vimeo's real pages, a
+share's quality changed in a real call, the budget with real viewers, the sound of a new share,
+and the column held sideways on real phones and tablets. The list is at the end of these notes.
+
+#### Videos in their card
+
+- **In the card.** A link's video plays in the card's own frame; a linked video file plays there
+  with the app's player and its controls. A video you sent or received, opened from the media
+  viewer and minimised, still plays in the mini player alone.
+- **Leaving the chat** (another chat, home, the settings, a thread, a picture opened full screen)
+  pauses a playing video and keeps its time; a paused one is left alone. The card shows the time in
+  its corner with a thin bar of how far it got, and ▶ goes on from there. The app going to the
+  background pauses the video where it is. A card scrolled out of the timeline stops its video,
+  keeping the time, as the timeline lets go of what it doesn't show.
+- **Pop-out and Bring back.** The pop-out button, beside full screen in the frame's corner, plays
+  the video on in the mini player from the time it had reached; *Bring back*, or *Back to the
+  message* in the mini player, plays it on in its card. A web player can't move between the two,
+  so the video loads again in the other place at that time. The mini player stays across chats
+  until you bring the video back or close it, which leaves the card at the time it reached.
+- **One at a time.** Playing another video, in its card or in the mini player, stops the one that
+  played and keeps its time. A video that reaches its end shows its picture and ▶ again, from the
+  start. The last 50 times are kept until the app is closed.
+- **What tells "playing"** is the player's own `<video>`, which the app reads every half second
+  with a script it runs itself; nothing of the app is handed to the page. While YouTube shows an
+  ad, or before the video has loaded, there is no answer, and a video in that state never pops
+  out: it stops where it was last known to be.
+- **The setting** sits last under Settings → Chat → Link previews and is greyed out while link
+  previews are off. On, only leaving the chat pops a video out, never scrolling.
+
+#### Sharing your screen
+
+- **Edit stream.** While you share, the share sheet is *Edit stream*: *Text / sharp*, *Motion /
+  smooth* or *Low bandwidth*, the resolution, the frame rate and your phone's sound, changed at
+  once. *Edit* on the "You're sharing your screen" banner, a long press on the share button, or
+  More opens it; its Stop button ends the share. The size and frame rate change on the capture you
+  already allowed, and the bitrate on the same stream, so viewers see it change without a gap.
+  Your phone's sound is a stream of its own: turning it on or off starts or stops it, and a new
+  quality starts it again, which viewers hear as a short gap.
+- **The server's budget, live.** Where the server sets a budget for calls, the phone uses the
+  desktop's own sums: what each viewer can be sent goes first to your screen's sound, and your
+  screen and camera divide the rest in proportion to what each would be sent at, neither below the
+  minimum that keeps it watchable nor above what you chose. It is worked out again as people join
+  or leave and your camera goes on or off, and only ever lowers what you send. Both count everyone
+  in the call, watching or not, as the desktop counts them. The sheet's line *Limited by the
+  server to …* says what your running share is held to.
+- **The sound of a new share** is Element Call's own, the file the desktop plays. It plays when
+  someone else starts sharing, once for several starting together, at the call's sound level; not
+  while you are deafened, and not for your own share. Neither app plays one when a share stops.
+
+#### Held sideways
+
+- **The column beside a share** or a focused tile keeps its usual tiles where the controls are
+  beside it, as on most phones and tablets. Where they would reach under it (a small phone, push
+  to talk beside them), its tiles get slightly smaller and the top of the next one shows, so you
+  can see there is more to scroll; where they still would, the column ends above them, shown or
+  not, and a tile scrolled past disappears there instead of showing through them.
+- **The top bar** ends beside the column where its settings button would sit on the first tile,
+  which centres the room's name over the shared screen, and a shared screen's buttons at its top
+  left (who is watching, *Stop watching*, a raised hand) move right of the minimise button. Upright,
+  and sideways without a share or focus, nothing changes.
+
+#### Checks and limitations
+
+- **Not tested on a phone.** No phone, tablet or emulator was used for any of this, and nothing was
+  tried against a real server from the app. To be tried on real devices: YouTube's and Vimeo's real
+  pages in the web view (their `<video>` found and read, the pause when you leave, the start time
+  after a pop-out and after *Bring back*, the ad check, YouTube's own full screen button in a card),
+  the order in which a phone's screens stop and the timeline lets go of a card when you leave a
+  chat, on a phone and a tablet, and the sound after the app goes to the background with a video in
+  its card; a share's bitrate and frame rate changed on a real media server and kept after the
+  connection is renegotiated, the capture resized and the phone's sound started again on the same
+  permission, and what viewers see and hear during a change; the budget with real viewers, the same
+  as the desktop sends for the same call, and how often it changes in a large call; the moment and
+  loudness of the sound of a new share; the column, the top bar and *Stop watching* on real phones
+  and tablets, with real controls, push to talk, system bars, display cutouts and right to left.
+  What was checked:
+  - *Videos in their card:* the mini player's tests (48: leaving a chat while a video plays, is
+    paused or its state is unknown, the setting both ways, the pop-out, *Bring back*, closing, the
+    end of a video, another video, leaving the room, the 50 times kept, the page's answers read,
+    the start times for YouTube and Vimeo), the timeline and link cards (790, 1 skipped as before:
+    the card's state from the player and the times written), the settings (306, with the new
+    switch), the preferences store (15) and the media viewer (164). Paparazzi pictures of the cards
+    and the Chat settings, day and night, looked at.
+  - *Sharing your screen:* the budget against every case of the desktop's own tests, with the same
+    results to the bit per second (16); applying it again (14: people coming and going, the camera
+    on and off, the sound, a change of the share, only what changed sent again); what a change of
+    the share does (8: a new size, a new bitrate, the sound on, off or at another quality,
+    nothing); the sound's rules (5) and its file, byte for byte the desktop's (1). The call
+    controller (a running share following new choices without stopping, the sheet's line, the share
+    counted for everyone, the sound for others only, once, and not while deafened) and the call
+    screen (Edit stream, its Stop button and how it opens). In the core, 7 new tests of changing a
+    running stream's encoding, beside its 69 others; those that need the media engine are compiled
+    for the phone only, as there is none for this computer.
+  - *Held sideways:* 5 new tests of the column (the controls beside it on a 915 × 412 phone and a
+    1280 × 800 tablet, under whole tiles only at 915 × 412 with push to talk, and under it at
+    640 × 360 with push to talk, at 600 × 360 and on the tablet with push to talk) and 2 on the
+    call screen (the controls as wide as the column is told; the settings button and *Stop
+    watching* clear of the column and the minimise button). Paparazzi pictures with made-up people,
+    before and after, on the phone, the tablet and a 640 × 360 phone with push to talk, with and
+    without a focused tile, and of the Edit stream sheet and the banner with its Edit button,
+    looked at.
+  - *The whole release, on the final code:* the unit tests of every module changed since
+    26.11.1-lattice.24 (the messages 790 with 1 skipped, the settings 306, the mini player 38 and
+    its API 10, the preferences store 15) and of those that use what changed (the media viewer 164,
+    the call 34), Lattice's render tests through Paparazzi (309 pictures), the call library's (324
+    for its screens, 597 for the rest), both projects' Konsist rules (50 and 49), ktlint and detekt
+    on those modules and the UI tests, and the F-Droid build compiles. Nothing failed.
+  - No screenshot golden was recorded again (their files need git-lfs), and the pictures above are
+    not committed.
+- Known limitations: your share's budget counts everyone in the call, watching or not, as the
+  desktop's does; counting only those who watch, which would let a share few people watch go at a
+  higher quality, is built into the call library but off, for both apps to turn on together. Those
+  of 26.11.1-lattice.24 remain, except that a card's video now plays in its card: some of the
+  desktop's room list is not on Android yet (its own sections, reordering by dragging, the People
+  section inside a space, subspaces in the rail); *Strong* noise suppression is not offered; read
+  receipts stay at the right edge; a link pasted and sent at once goes without a card of its own;
+  with the phone sideways in split screen the call's bar can overlap the lowest names; a space's
+  welcome screen cannot be set up and its invite links cannot be listed or revoked on Android;
+  replies, edits and messages in threads are sent without link previews; and a role is moved with
+  up and down buttons, not dragged.
+
 ## 1.12.36-lattice.24
 
 ### Highlights

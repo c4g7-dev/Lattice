@@ -34,13 +34,26 @@ After that the app [updates itself](UPDATES.md#android).
   720p and 15 fps can be chosen in the sheet the share button opens, or the desktop's presets,
   *Text / sharp*, *Motion / smooth* and *Low bandwidth*. The choice is remembered, and after the
   first share the button goes straight to Android's prompt with it; a long press opens the sheet.
-  When the server's budget holds the share lower, the sheet says so.
+- **Edit stream**: while you share, the sheet changes the preset, the resolution, the frame rate
+  and your phone's sound at once, without stopping the share, and the people watching keep
+  watching. It opens from *Edit* on the *You're sharing your screen* banner, a long press on the
+  share button, or More; its Stop button ends the share. The size and frame rate change on the
+  capture you already allowed and the bitrate on the same stream, so viewers see the change
+  without a gap; the phone's sound is a stream of its own, started again when its quality
+  changes, with a short gap.
+- **The server's budget, followed while you share**: where the server sets a budget for calls
+  (`io.lattice.media` in its `.well-known`), your screen's sound, your screen and your camera
+  divide it with the desktop's own sums, each at least what keeps it watchable and never above
+  what you chose, and the phone works it out again as people join or leave and your camera goes
+  on or off. *Limited by the server to …* in the sheet says what your share is held to.
 - **Share phone audio** (Android 10 or newer, on by default): viewers also hear what the phone
   plays, music, videos, games, as stereo Opus at 160 kbit/s (128 or 192 under *Audio quality*).
   Apps that forbid being recorded (many streaming and banking apps) and phone calls stay silent;
   that is Android's rule. On the desktop the share's sound has its own volume slider.
 - **Shared screens have sound**: the audio of a screen somebody else shares is played with the
-  voices, through the call's output (earpiece, speaker, headset).
+  voices, through the call's output (earpiece, speaker, headset). When somebody else starts
+  sharing, the desktop's short sound says so, at the call's sound level; not for your own share,
+  and not while you are deafened.
 - **Streams you choose to watch**, as on the desktop: somebody else's share shows their picture
   and *Watch stream*, and nothing of it reaches the phone until you tap it (it is paused on the
   call's server). In a call with one other person it shows at once, and *Watch streams
@@ -87,7 +100,10 @@ After that the app [updates itself](UPDATES.md#android).
   mute and deafen.
 - **The call held sideways** keeps every name, mute icon and button clear of its controls, which
   fade in and out where they are; on a tablet or in split screen the shared screen and the
-  column of people sit together in the middle.
+  column of people sit together in the middle. On a small phone, or with push to talk beside the
+  controls, the column beside a shared screen or a focused tile has slightly smaller tiles, the
+  next one showing, and ends above the controls; the top bar and a share's own buttons keep clear
+  of the column and of the minimise button.
 - **Decline a ringing call** from its tile in the chat: a round red button beside *Join*, which
   stops the ringing on your other devices too.
 - **Calls without a microphone**: a refused or missing microphone no longer ends the call; you
@@ -141,12 +157,18 @@ After that the app [updates itself](UPDATES.md#android).
   preview the sender's app sent is shown, and your messages carry the previews of your links
   (Settings → *Chat*). The previews are made while you type, so a message with a link goes the
   moment you send it; a link pasted and sent at once goes without a card of its own.
-- **Videos in a mini player**: a YouTube, Vimeo or video-file link has a ▶ on its card, and the
-  video plays in a small window you drag to any corner, which stays while you move between chats;
-  a Short plays in an upright one, which keeps clear of the message field and the top bar. The
-  button in the top right corner of a video's card plays it over the whole screen at once, and the
-  player's own full screen button (YouTube's, Vimeo's) works too; Back puts the mini player back
-  as it was. Nothing is loaded from the video site before ▶.
+- **Videos in their card**: a YouTube, Vimeo or video-file link has a ▶ on its card, and the video
+  plays right there; nothing is loaded from the video site before ▶. Leaving the chat pauses it
+  and keeps its time, which the card shows in its corner with a thin bar of how far it got, and ▶
+  goes on from there; scrolled out of the timeline it stops, keeping the time. The buttons in the
+  top right corner of the card play it over the whole screen at once (the player's own full screen
+  button works too), or pop it out into the **mini player**, a small window you drag to any corner
+  that stays while you move between chats (an upright one for a Short, clear of the message field
+  and the top bar); the card then shows the video's picture dimmed with *Bring back*. One video
+  plays at a time, and the last 50 times are kept until the app is closed. Settings → *Chat* → *Pop out a playing video when I leave the
+  chat* (off by default) sends a playing video on to the mini player when you leave its chat
+  instead. A video you sent or received, minimised from the media viewer, plays in the mini player
+  alone, as before.
 - **Invite links**, as on the desktop: *Invite people* in a space's menu gives a link to copy or
   share, and *Join with an invite link* in the ⋮ menu of the Chats and Spaces tabs, a tap on an
   invite link in a message or the invite page's *Open in Lattice* show the space before you join,
@@ -329,8 +351,13 @@ that line, the phone and its Android version into an
 - Welcome screens are set up, and a space's invite links listed, revoked or turned off, on the
   desktop only. A `lattice://` invite link opened with no account signed in is not kept through
   the login.
-- Replies, edits and messages in threads are sent without link previews; a card's video plays in
-  the mini player, not in the card, and a hidden card shows again after a restart.
+- Replies, edits and messages in threads are sent without link previews, and a hidden card shows
+  again after a restart. Moving a link's video between its card and the mini player loads it again
+  there at the time it had reached, as a web player cannot be moved; a video's state is not known
+  while YouTube shows an ad, and a video in that state stops rather than popping out.
+- Your share's budget counts everyone in the call, watching or not, as the desktop's does;
+  counting only those who watch is built into the call library but off, for both apps to turn on
+  together.
 - A shared screen's audio is played as part of the call, so over a Bluetooth headset it is in
   the headset's call mode, mono and narrow.
 - A 1440p or 1080p share at 30 fps is demanding for a phone.
