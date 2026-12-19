@@ -80,6 +80,15 @@ Discord:
   out the same way since 26.11.1-lattice.24, the time shown on a press instead of on hover.
 - **A user panel at the bottom left**, with your microphone and deafen, and, while you are in a
   call, the call's own controls and a way back to it.
+- **Bars that line up.** At the top, the room's header and the header of the side panel beside it
+  (a thread, the room's info, its people, …) are one height, 48 px, with one hairline under both
+  that runs across the window and meets at the panel's border without a step (since
+  1.12.36-lattice.26; the side panel's was 64 px). At the foot, the composer and the user panel are
+  as high as each other, 52 px at the default text size, and as far from the window's edge.
+- **The whole room takes a drop.** While files are dragged over the window, *Drop file here to
+  upload* covers the room, its header and side panel included, as wherever they are dropped they
+  go to the room's attachments; an open thread shows its own over its card (since
+  1.12.36-lattice.26).
 - **The call above the chat**, so a shared screen and the conversation about it are on screen
   together.
 - **Dialogs of the call over the whole window.** The call has a part of the window; what it
@@ -244,7 +253,9 @@ unread one an 8 dp marker. The timeline's measures are the desktop's fitted to a
 avatar 16 dp from the edge, the text 68 dp from it and 16 dp from the other edge, 14 dp above a
 group and 2 dp around each message; pictures and videos up to 360 dp wide with 8 dp corners, voice
 messages, files and polls on a card of the card colour with a hairline, up to 320 dp. Every colour
-comes from the style's palette.
+comes from the style's palette. A conversation with one person in the channel list shows its own
+picture where it has one and that person's otherwise, as on the desktop (since 26.11.1-lattice.26;
+before, only its own, which such a conversation rarely has).
 
 Since 26.11.1-lattice.25 a link's video plays in its card on the phone too, with the desktop's
 pop-out button beside full screen, the dimmed picture with *Bring back*, and the time and its thin

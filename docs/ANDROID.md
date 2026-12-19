@@ -69,7 +69,11 @@ After that the app [updates itself](UPDATES.md#android).
 - **A volume for every tile**: press and hold a tile for a slider from 0 to 200 % and *Mute for
   me*; hold a shared screen's tile for the volume of its audio. Only your phone hears the
   difference, and it is remembered per person, as on the desktop.
-- **Equal grid**: in a call, settings → Preferences → Layout → *Equal grid* shows every tile at
+- **The call's settings in one tap**: the gear at the top right of the call screen opens its
+  Preferences at once, upright and held sideways (until 26.11.1-lattice.25 a menu with a single
+  *Preferences* entry came first). In developer mode, *Developer options* is the last row of
+  Preferences and opens in its place.
+- **Equal grid**: in a call, settings → Layout → *Equal grid* shows every tile at
   the same size, shared screens included and uncropped, as large as the screen allows in either
   orientation. A double tap still fills the screen with one tile.
 - **Deafen**, next to the microphone in a call: nobody is heard, voices and shared screens
@@ -90,8 +94,8 @@ After that the app [updates itself](UPDATES.md#android).
   *Stay* (which starts the time over) and *Leave now*. If they come back the countdown goes
   away; if nobody does you are disconnected and told so the next time you look at the app. Only
   in direct chats: a room's call or a voice channel is never left for you. The time can be
-  chosen in Settings → *Calls* or in a call under settings → Preferences → *Alone in a private
-  call*: 3, 5 or 10 minutes, or never.
+  chosen in Settings → *Calls* or in a call under settings → *Alone in a private call*: 3, 5 or
+  10 minutes, or never.
 - **Settings → Calls** also has the call's layout (Auto or Grid) and the camera's quality: 720p,
   or 1080p at up to 6 Mbit/s as the desktop sends it, which makes the phone warmer.
 - **Mute and deafen without a call**, two switches in Settings, as in the desktop's user panel:
@@ -135,8 +139,10 @@ After that the app [updates itself](UPDATES.md#android).
   of the space you pick in categories, *Invites*, *Favourites*, *People*, *Text channels*, *Voice
   channels* and *Low priority*, which fold with a tap. Each space has a badge with its
   notifications, red for a mention or an invite, counted as on the desktop; unread channels are
-  bold with a marker at the edge. The bar above the channels has the space's name, which opens the
-  space's own screen. Settings → *Home layout* goes back to Element's single list, *Classic*.
+  bold with a marker at the edge. A conversation with one person shows their picture, or its own
+  where it has one, as on the desktop (since 26.11.1-lattice.26; before, mostly a letter). The bar
+  above the channels has the space's name, which opens the space's own screen. Settings → *Home
+  layout* goes back to Element's single list, *Classic*.
 - **Pictures sent together are one gallery**, as on the desktop: a grid of up to five tiles
   with "+N", and a tap pages through them. Several pictures can be chosen at once; they are
   sent as a message each, marked as one batch, so every client shows them and Lattice shows
@@ -221,11 +227,22 @@ and on a space's screen. Labs → *Voice channels* turns that off (it was off by
 
 ## Push notifications
 
-The app contains no Google Firebase. Since 26.11.1-lattice.21 it needs nothing else either:
-where no [UnifiedPush distributor](https://unifiedpush.org/users/distributors/) is installed, it
+The app contains no Google Firebase. Since 26.11.1-lattice.21 it needs nothing else either: it
 keeps **a connection of its own** to an ntfy server, and notifications arrive straight after
-login. With ntfy or another distributor installed, that one is used as before.
+login. Since 26.11.1-lattice.26 this built-in connection comes first where your homeserver runs its
+own push server, as [Lattice Server](../server/README.md#push-iolatticepush-in-well-known) does:
+a new sign-in uses it even with ntfy, another
+[UnifiedPush distributor](https://unifiedpush.org/users/distributors/) or Google's services
+installed. Elsewhere a distributor that is installed is used as before, and the built-in connection
+where there is none.
 
+- **Which one a new sign-in gets.** The app asks your homeserver for its push server
+  (`io.lattice.push` in `.well-known/matrix/client`). If it names one that is not known to be
+  unusable, the built-in connection to it; otherwise, as before, Google (Play Store build), then a
+  distributor such as ntfy, then the built-in connection with ntfy.sh, also when the homeserver
+  cannot be reached at that moment. A sign-in that already has a provider keeps it, whether you
+  chose it or the app did before 26.11.1-lattice.26; only when its distributor goes (the ntfy app
+  uninstalled, say) does the app choose again, in the same order.
 - **How it works.** Each account gets a random topic on the push server. Your homeserver posts to
   the server's Matrix gateway, and the app holds one long connection that receives the posts. A
   push names only the event to fetch, which the app then fetches from your homeserver: the push
@@ -258,11 +275,15 @@ login. With ntfy or another distributor installed, that one is used as before.
   background* asks Android to exempt Lattice from battery optimisation, and on Xiaomi turn on
   Autostart for Lattice too.
 - The troubleshooter (Settings → Notifications) offers *Use the built-in connection* when it finds
-  no distributor, and checks the connection and running in the background.
+  no distributor (where Google comes first, it moves there, as a new sign-in would), checks the
+  connection and running in the background, and says under *Current push provider* whether the
+  provider in use is the one your homeserver recommends, or which one it does and where to switch.
 
 To use a distributor instead: install [ntfy](https://f-droid.org/packages/io.heckel.ntfy/) (or
-another), open it once, and choose it under Settings → Notifications → *Push notification
-provider*. The homeserver must reach the distributor's Matrix gateway over HTTPS (for ntfy.sh:
+another), open it once, and choose it under Settings → Notifications → Advanced settings → *Push
+notification provider*. Where your homeserver runs its own push server, the built-in connection is
+marked there *Recommended: your server runs its own push server*, and nothing switches until you
+choose. The homeserver must reach the distributor's Matrix gateway over HTTPS (for ntfy.sh:
 `https://ntfy.sh/_matrix/push/v1/notify`).
 
 **Read elsewhere.** A chat you read on the desktop, the web or another phone takes its

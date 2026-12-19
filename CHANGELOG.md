@@ -6,6 +6,233 @@ release since 1.12.36-lattice.21 also goes out under that label as a bridge for 
 from before ([docs/UPDATES.md](docs/UPDATES.md#the-version-label)). The app was called InterCom
 up to 1.12.35-intercom.14; the entries below say what the app was called when they were written.
 
+## 1.12.36-lattice.26
+
+### Highlights
+
+- Improved · **A chat opens at its newest message.** Opening a chat takes you to the newest message, scrolled all the way down, also when you left it scrolled up, so you no longer have to click *Jump to present* to see what came since.
+- New · **Remember where I was in each chat.** For the old way, turn this on in Settings → Preferences → Timeline (it is off by default), and a chat you left scrolled up opens where you left it.
+- Improved · **Paste and drop anywhere in a room.** With nothing focused, Ctrl+V (Cmd+V on macOS) goes to the message box as on Discord, text after what you have written and pictures and files to the attachments, and files dropped anywhere in the window go to the open room.
+- Improved · **The side panel's header lines up with the room's.** Threads, room info, people, pinned messages and the other cards of the side panel have a header as high as the room's, so the line under both runs across the window in one.
+- Fixed · **Moving text in the message box.** Selected text in the message box can be dragged to another place in it again.
+
+### Details
+
+Based on Element Web 1.12.36 and Element Call 0.29.0, as 1.12.36-lattice.25; the call is
+Lattice's package of it, 0.29.0-intercom.6, unchanged since .25. Installs up to
+1.12.36-intercom.20 get it through its bridge, `v1.12.36-intercom.26`, as they got .25
+([how](https://github.com/c4g7-dev/Lattice/blob/v1.12.36-lattice.26/docs/UPDATES.md#the-version-label)).
+
+**Still to be tried on real devices:** none of this was tried in the installed app, only in tests
+and in a browser: what other apps put on the clipboard, files dragged from a file manager on
+Windows, macOS and Linux, a paste with nothing focused in Firefox and Safari, and how a chat opens
+on screen. The list is at the end of these notes.
+
+#### A chat opens at its newest message
+
+- **Always at the bottom.** Opening a chat from the channel list, a notification, the spaces bar
+  or a keyboard shortcut shows its newest message, scrolled all the way down, also a chat you left
+  scrolled up. Until .25 such a chat opened where you had left it.
+- **What still opens at a message:** a link to a message, a search result, a reply's quote, a
+  pinned message and a thread, as before.
+- **Unread messages** above still show the bar at the top (*12 new messages since 14:32*), which
+  takes you to the first of them, and the line where you stopped reading stays in the timeline.
+  Opening a chat at the bottom marks it read up to the newest message, as for a chat you had never
+  opened.
+- **No jump.** A chat you come back to is drawn as a new one is, the newest messages first and
+  kept at the bottom (from .23). Before, a chat left scrolled up drew all its messages at once and
+  then jumped to the old place.
+- **The old way:** Settings → Preferences → Timeline → *Remember where I was in each chat*, off by
+  default. On, a chat opens where you left it, as in Element.
+- **Android** already opened every chat at its newest message, and is unchanged.
+
+Checked: new unit tests open a chat, scroll it up, open another and come back. The chat comes back
+at the bottom (this test failed before the change), and with the setting on at the old message and
+offset; a link to a message still opens at it, and the unread bar still shows with its count. The
+picture the tests keep of Settings → Preferences was taken again with the new switch. No browser
+test was added, as the app's browser tests cannot load a Matrix client; the chat is drawn as on a
+first visit, which was checked frame by frame in .23.
+
+#### Paste and drop anywhere
+
+- **A paste with nothing focused** (Ctrl+V, Cmd+V on macOS) goes to the room's message box, or to
+  the thread's when a thread is open and has the focus or the last click. Text goes after what you
+  have written, pictures and files to the attachments above the box, cleaned up as a paste in the
+  box itself is, in the classic box and in the rich text editor. Typing with nothing focused goes
+  to the same box. Before, a paste did nothing unless something in the room had the focus, and then
+  its text went to the start of the message.
+- **Left where it is.** A paste in a text field stays there: the search, a dialog, the call's own
+  fields. Nothing is redirected while a dialog or menu is open, while text is selected in the
+  messages (so that you can copy it), or where you cannot write (no permission, an upgraded room).
+  The call's picture is the call's own page: a paste or a drop there is the call's, as before.
+- **Files dropped anywhere in the window** go to the open room's attachments: on the header, the
+  messages, the message box, the side panel, the chat beside a call or the room list (where they go
+  to the open room, not to the room under the pointer). Files dropped on an open thread go to the
+  thread's reply. *Drop file here to upload* covers the whole room while files are dragged, and
+  reordering rooms by dragging them is unaffected.
+- **A missed drop**, on a dialog, a notice, a room you cannot write in or with no room open, is
+  ignored: the window no longer opens the file in place of the app.
+- **Moving text.** Selected text in the message box can be dragged to another place in it again.
+  Before, the room refused the drag, as it was not a file.
+
+Checked in headless Chromium, in a frame laid out like a room with the app's style sheets: a real
+Ctrl+C and Ctrl+V, with the messages focused and with nothing focused, adds the text once, at the
+end of the draft; a paste in the search stays there; a picture, and a paste with a dialog open,
+behave as above; files dropped on the header, the messages, the message box, the room list and the
+side panel reach the room's attachments, and on a thread the thread's; the hint covers the room; a
+real drag of text moves it within the box. Without the change the text landed at the start of the
+draft and the drag of text did nothing. Unit tests hand the paste to the real classic message box,
+the real rich text editor and the real attachment tray.
+
+#### The side panel's header
+
+- **One line across the window.** The header of every card of the side panel (a thread, threads,
+  room info, people, a profile, pinned messages, files, notifications, extensions, a widget, the
+  chat beside a call) is as high as the room's header beside it, 48 px instead of 64 px, with the
+  same hairline in the theme's colour. The two lines meet at the panel's border without a step,
+  also while the panel is dragged wider or narrower and beside a call in a voice channel.
+- **What is in it** (the back button, the title, a card's "…" or the room info's search, the close
+  button) stays centred in the lower header. The cards' content starts 16 px higher; nothing else
+  moves.
+
+Checked in headless Chromium against a made-up homeserver, in Lattice Midnight, Lattice Dark and
+Lattice Light: the line under every card's header is on the same rows as the room header's, 0 px
+apart (16 px before), beside a call and while the panel is resized. A new browser test draws each
+card's header beside the room's with the app's style sheets and checks the height, the line's
+place, width and colour (a custom theme's too), where the two lines meet, and the contents centred;
+against the old style sheets 82 of its 124 checks fail.
+
+#### The whole release
+
+Checked on the final code: Element Web's unit tests (9,704, 23 skipped, in 893 files) and browser
+tests (154, 12 skipped, in 5 files), the desktop app's (747, 2 skipped, in 43 files) and the shared
+components' (1,426, 6 skipped, in 151 files); the type checks of the web app, its browser tests and
+its Playwright tests, the desktop app and the shared components; knip (both passes, the strict one
+too), oxlint and oxfmt on the whole repository, Stylelint, the strings, and the check for unused
+settings. Element Call has not changed since .25, and its checks of .25 stand. Two problems were
+found and fixed. The web app's type check failed with 7 errors in two older tests: the new paste
+browser test, whose name ends in `.tsx`, was taken into the unit tests' type check, which left out
+only the browser tests ending in `.ts`, and brought the browser's types with it, Electron's among
+them; it is now checked with the browser tests, whose own check had not looked at it. And the
+browser tests failed twice on this machine's fresh cache before passing: the test runner found
+what the paste test loads only while it ran, prepared it and reloaded the page. It is now prepared
+before they run, and from an empty cache they pass the first time. The Windows installer and the
+Linux build were then made as for a release and looked into, with the web app built for .25
+(`--skip-web`): they hold only the app, as .25's did (175 and 190 MB), its version reads
+1.12.36-lattice.26, koffi's Windows binaries are in the installer, and nothing of koffi is in the
+Linux build.
+
+Not checked: the desktop app was not started (the Windows installer and the Linux build were
+made only to look inside them). To be tried on real devices:
+
+- **Pasting** in the installed app what other apps put on the clipboard: a screenshot tool, a
+  picture copied from a browser, a file copied in a file manager; and the plain text mode of the
+  rich text editor, whose paste the browser inserts (checked against a stand-in).
+- **Dropping** files dragged from the file manager on Windows, macOS and Linux (X11 and Wayland),
+  and a file dropped on the call itself.
+- **The web app in Firefox and Safari**, where a paste with nothing focused may not reach the page
+  at all.
+- **Opening a chat** at its newest message on screen, from the channel list, a notification and
+  the spaces bar, and with *Remember where I was in each chat* on.
+- **The side panel's header** in the desktop app's own window (checked in Chromium).
+
+## Android 26.11.1-lattice.26
+
+### Highlights
+
+- Improved · **In a call, the settings button opens the settings at once.** The gear at the top right of the call screen opens the call's Preferences straight away, upright and held sideways, instead of a small menu with a single *Preferences* entry to tap first.
+- New · **Notifications through your server's own push server first.** Where your Lattice server runs its own push server, a new sign-in on the phone gets its notifications through the built-in connection to it, even with the ntfy app or Google services installed, while a provider you already use is kept.
+- Fixed · **People's pictures in the channel list.** In the Lattice home layout, a conversation with a person shows their profile picture, as the desktop and their profile do, instead of the first letter of their name.
+
+### Details
+
+`android-v26.11.1-lattice.26`, based on Element X Android 26.11.1, version code 2026110146. Call
+library 0.1.2-intercom.17, which opens Preferences from the gear, and RTC core 0.5.0-intercom.7
+(26.11.1-lattice.25 had the call library 0.1.2-intercom.16 and the same core). Installs up to
+26.11.1-intercom.20 get it through its bridge, `android-v26.11.1-intercom.26`, as they got .25.
+
+**Not tried on a phone yet:** the gear in a real call, a new sign-in against a real Lattice server
+that runs its own push server, an install updating from .25, and the pictures in the channel list
+with a real account. The list is at the end of these notes.
+
+#### The call's settings button
+
+- **One tap.** The gear at the top right of the call screen opens Preferences at once, upright and
+  held sideways. It used to open a menu with a single *Preferences* entry, and *Developer options*
+  in developer mode.
+- **Developer options** (developer mode only) is now the last row of Preferences, with a chevron,
+  and opens in Preferences' place.
+- A rotation keeps Preferences or Developer options open. Picture-in-picture closes them, as
+  before, and back in the app one tap on the gear opens Preferences again.
+
+#### Your server's push server first
+
+- **A new sign-in** asks your server for its push server (`io.lattice.push` in its
+  `.well-known/matrix/client`, as Lattice Server publishes it). If there is one and it is not known
+  to be unusable, the built-in connection to it is chosen, ahead of Google (Play Store build) and of
+  an installed ntfy app. Otherwise the order is as before: Google, then a UnifiedPush app such as
+  ntfy, then the built-in connection with ntfy.sh; the same when your server cannot be reached at
+  that moment.
+- **Who is not moved.** A sign-in that already has a provider keeps it, whether you picked it or
+  the phone did before this version. When the provider in use loses its app (ntfy uninstalled, for
+  one), the phone chooses again as for a new sign-in, your server's connection first.
+- **In the settings** (Notifications → Advanced settings → Push notification provider), the
+  built-in connection is marked *Recommended: your server runs its own push server*, and while
+  another provider is in use its row says *Recommended by your server: Built-in connection*.
+  Nothing switches until you choose it.
+- **The troubleshooter's** *Current push provider* says whether the connection in use is the one
+  your server recommends, or which one it does and where to switch, without turning a working
+  provider into a failure. Its quick fix when no UnifiedPush app is installed moves to the
+  connection a new sign-in would get, and no longer says "built-in" when that is Google.
+
+#### Pictures in the channel list
+
+- **A person's picture.** In the Lattice home layout (new in .24), a conversation with one person
+  shows its own picture if it has one, and the person's otherwise, as Element X's room list and the
+  desktop do. It showed only its own, which such a conversation rarely has, so almost every
+  conversation under *People* showed a letter.
+- **Unchanged:** your own picture at the top of the rail, the people in a voice channel, the
+  pictures beside messages and the member list.
+
+#### Checks and limitations
+
+- **Not tested on a phone.** No phone, tablet or emulator was used, and nothing was tried against
+  a real server from the app. To be tried on real devices: the gear in a real call, upright,
+  sideways and on a tablet, Developer options opening in Preferences' place, and back from
+  picture-in-picture; a new sign-in against a Lattice server with `io.lattice.push`, on the F-Droid
+  and the Play Store builds, with and without the ntfy app, the notifications arriving through the
+  built-in connection, and a sign-in while the server cannot be reached; an install updating from
+  .25 and keeping its provider; the channel list with people who have a picture and who have none,
+  and a conversation with a picture of its own.
+  What was checked:
+  - *The settings button,* in the call library: one tap opens Preferences, upright and sideways,
+    with and without developer mode, and the sheet appears; Developer options is Preferences' last
+    row only in developer mode, and opens in its place; Preferences closes in picture-in-picture
+    and opens again with one tap.
+  - *Push:* a new sign-in with your server's push server gets the built-in connection ahead of
+    Google and ntfy, and without one Google or ntfy as before; a provider already chosen, ntfy or
+    Google, is kept; a provider that loses its app moves to your server's connection first, or
+    without one to the first other provider; a server known to be unusable is not recommended; the
+    recommendation in the settings and the troubleshooter, and none when the server has no push
+    server; the quick fix's target and its button.
+  - *Pictures:* new tests record which pictures the views ask to load. A conversation with no
+    picture of its own asks for the person's (this test failed before the fix: no picture was asked
+    for at all), one with its own asks for that, and the rail asks for your picture as soon as your
+    profile brings it.
+  - Paparazzi pictures of the call screen upright and sideways with Preferences over it and the
+    Developer options row, of the notification settings' row and choice, day and night, and of the
+    rail and the Home list with made-up people and a placeholder photo, looked at.
+  - *The whole release, on the final code:* the unit tests of every module changed since
+    26.11.1-lattice.25 (the home screen 205, the notification settings 310, the push service 372,
+    the built-in connection 101, UnifiedPush 85) and of those that use what changed (the native call
+    34, the app's navigation 114, the troubleshooter 26), Lattice's render tests through Paparazzi
+    (309 pictures), the call library's (329 for its screens, 597 for the rest), both projects'
+    Konsist rules (50 and 49), ktlint and detekt on the app's changed modules, and the F-Droid build
+    compiles. Nothing failed.
+  - No screenshot golden was recorded again (their files need git-lfs), and the pictures above are
+    not committed.
+- Known limitations: those of 26.11.1-lattice.25 remain.
+
 ## 1.12.36-lattice.25
 
 ### Highlights

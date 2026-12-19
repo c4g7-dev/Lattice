@@ -185,8 +185,13 @@ stand-in, as there is no media server behind it. More, with every change:
 - Attachments wait above the composer: paste, drop or add pictures and files, keep typing,
   take one out again, and Enter sends them all, the pictures as one gallery with your text as
   the caption
+- Paste and drop anywhere in a room, as on Discord: Ctrl+V with nothing focused goes to the
+  message box, and files dropped anywhere in the window, the room list and the side panel
+  included, go to the open room
 - Pictures sent together are one gallery with a lightbox
 - Pictures start uploading at once; a failed upload is tried once more
+- A chat opens at its newest message, scrolled all the way down, also one you left scrolled up
+  (*Remember where I was in each chat* brings back Element's way)
 - Discord's way back: *You're viewing older messages* and **Jump to present** above the composer,
   *12 new messages since 14:32* and **Mark as read** along the top, which stays gone once read
 - Links become quiet cards with the site's name, the page's title, a description and its
@@ -214,6 +219,8 @@ stand-in, as there is no media server behind it. More, with every change:
   *Improved* and *Fixed*, with the full notes one click away
 - Two near-black themes, Lattice Midnight and Lattice Dark in steps, the call following them,
   and a light one; own profile, installs next to Element
+- The room's header and the side panel's are one height, with one line under both across the
+  window, as the composer and the user panel are at the foot
 - Settings over the whole window, one click from the cog, with their menu down the side; a call
   in its floating window stays above them
 - A room you click answers in the same frame, with its name in place at once; its newest
@@ -252,11 +259,13 @@ stand-in, as there is no media server behind it. More, with every change:
   card's video plays in the card and waits there when you leave the chat, pops out into a small
   window you drag to a corner (upright for a Short), or plays over the whole screen
 - Invite links to copy or share, and a space's welcome screen, as on the desktop
-- Notifications without ntfy or Google: a push connection of its own where no distributor app
-  is installed; a chat read on another device clears its notification
+- Notifications without ntfy or Google: a push connection of its own, used first where your
+  server runs its own push server (as Lattice Server does) and wherever no distributor app is
+  installed; a chat read on another device clears its notification
 - The desktop's call controls: Decline on a ringing call, camera and screen share in the call
   bar, the share presets and one-tap sharing, mute and deafen without a call, a 1080p camera and
-  a Calls section in Settings; a call goes on without a microphone
+  a Calls section in Settings, the call's settings one tap on its gear; a call goes on without a
+  microphone
 - Updates itself and finds a release within minutes; after an update, What's new with the
   release's picture and highlights; no Firebase
 
@@ -273,7 +282,7 @@ stand-in, as there is no media server behind it. More, with every change:
 | <img src="docs/images/brand/icons/voice.svg" width="20" alt=""> | **Voice** | Video rooms with a lobby; mute per call; the browser's noise suppression, on or off | Voice channels: one click, no ringing, who is in them; mute and deafen for the whole app, with shortcuts; voice activity or push to talk, on the desktop and Android; RNNoise as *Strong* noise suppression |
 | <img src="docs/images/brand/icons/roles.svg" width="20" alt=""> | **Spaces and roles** | Invites by name, or a public space's address; power levels: Admin, Moderator, a number | Invite links that open private spaces too (with Lattice Server); a welcome screen for new members; roles with a name, colour and rank on top of the power levels: coloured names, groups in the member list, chips on a profile; on the desktop and Android |
 | <img src="docs/images/brand/icons/messages.svg" width="20" alt=""> | **Links** | Previews from the homeserver in unencrypted rooms (Element X: none); videos open in the browser | Quiet cards, empty ones left out; YouTube, Vimeo and video links play in the card and wait there when you leave the chat, Shorts upright and large, full screen from the card, and a button that pops them out into a mini player, upright for upright videos; in encrypted chats the sender's own previews, and yours sent with your links; on the desktop and Android |
-| <img src="docs/images/brand/icons/picture.svg" width="20" alt=""> | **Pictures and files** | A dialog per upload, one tile per picture | Attachments above the composer while you type; galleries with a lightbox; faster uploads |
+| <img src="docs/images/brand/icons/picture.svg" width="20" alt=""> | **Pictures and files** | A dialog per upload, one tile per picture | Attachments above the composer while you type, pasted or dropped anywhere in the room; galleries with a lightbox; faster uploads |
 | <img src="docs/images/brand/icons/look.svg" width="20" alt=""> | **Look** | Element's themes | Two near-black themes, Midnight and Dark in steps, one accent, no shadows, a Discord-like arrangement, settings over the whole window |
 | <img src="docs/images/brand/icons/desktop.svg" width="20" alt=""> | **Desktop app** | Squirrel updates on Windows and macOS | Self-updater on Linux and Windows that finds a release within minutes and shows what is new, call diagnostics, VA-API video on Linux |
 | <img src="docs/images/brand/icons/android.svg" width="20" alt=""> | **Android** | Calls in a web view; the native path (off) shares 1280 px / 15 fps without audio | Native calls, 1440p / 30 fps share with phone audio, its quality changed while it runs, per-tile volume, deafen, push to talk, the desktop's look, message layout, rail of spaces and sounds, voice channels, galleries, push without Firebase or an extra app, a self-updater that finds a release within minutes |
